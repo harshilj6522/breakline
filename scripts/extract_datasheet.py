@@ -103,7 +103,7 @@ def ask_claude(pdf: bytes, kind: str, parts: str) -> dict:
     which = {"fuse": "the fuse", "contactor": "the contactor"}.get(kind, "the fuse or contactor")
     which += f" part(s) {parts}" if parts else " parts in this document (at most 20)"
     client = anthropic.Anthropic()
-    response = client.beta.messages.create(
+    with client.beta.messages.stream(
         model=MODEL,
         max_tokens=32000,
         betas=["server-side-fallback-2026-07-01"],
@@ -114,7 +114,8 @@ def ask_claude(pdf: bytes, kind: str, parts: str) -> dict:
                                             "data": base64.standard_b64encode(pdf).decode()}},
             {"type": "text", "text": PROMPT.format(which=which)},
         ]}],
-    )
+    ) as stream:
+        response = stream.get_final_message()
     if response.stop_reason == "refusal":
         raise RuntimeError("Claude declined to read this document.")
     if response.stop_reason == "max_tokens":
