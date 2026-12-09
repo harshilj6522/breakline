@@ -1272,14 +1272,19 @@
   },
   {
    "part": "GER-150ST",
-   "maker": "LS ELECTRIC",
+   "maker": "LS e-Mobility Solutions",
    "i_cont": 150,
    "v_max": 500,
    "break_repeatable": [
     {
      "voltage": 450,
-     "current": 300,
-     "note": "switch-off life, 100 cycles"
+     "current": 150,
+     "note": "Electrical life 1,000 ops. (at 150A, 450VDC, 1200 cycles/h)"
+    },
+    {
+     "voltage": 450,
+     "current": 15,
+     "note": "Electrical life 50,000 ops. (at 15A, 450VDC, 1200 cycles/h)"
     }
    ],
    "break_one_time": [
@@ -1304,9 +1309,9 @@
     ]
    ],
    "i2t_withstand": null,
-   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "source": "GER-150ST Automotive Relay (LS e-Mobility Solutions), p.1; values read by Claude (claude-opus-5-5), checked by a reviewer",
    "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
-   "source_short": "LS EV relay catalog (attached), p.7"
+   "source_short": "GER-150ST Automotive Relay (LS e-Mobility Solutions), p.1"
   },
   {
    "part": "GER-200ST",
