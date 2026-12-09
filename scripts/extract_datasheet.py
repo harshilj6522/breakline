@@ -238,12 +238,28 @@ def main() -> int:
         if existing is None:
             lib[key].append(x)
         else:
-            lib[key][existing] = {**lib[key][existing], **x}
-            problems.insert(0, "this part is already in the library: these values REPLACE the old ones")
+            old = lib[key][existing]
+            # Chart readings by eye are rough: keep a curve or derating table that's already in the library.
+            kept = [f for f in ("curve", "derate", "graph") if old.get(f)]
+            # A value Claude didn't find never wipes one the library already has.
+            missing = [f for f, v in x.items() if v in (None, [], {}) and old.get(f) not in (None, [], {})]
+            x = {**old, **{f: v for f, v in x.items() if f not in missing}, **{f: old[f] for f in kept}}
+            lib[key][existing] = x
+            for f in kept + missing:
+                cites[f] = "kept from library"
+            problems = [q for q in problems if not any(q.startswith(f"required rating {m} ") for m in missing)]
+            if "curve" in kept:
+                problems = [q for q in problems if not q.startswith("melting curve read from the chart")]
+            notes = ["this part is already in the library: ratings Claude read REPLACE the old ones"]
+            if kept:
+                notes.append(f"kept the library's existing {', '.join(f for f in kept if f != 'graph')} (chart values read by Claude are rougher, so they weren't used)")
+            if missing:
+                notes.append(f"Claude didn't find {', '.join(missing)}, so the library's values were kept")
+            problems = notes + problems
         body += [f"### {x['part']} ({x['maker']}, {k})", "", "| Rating | Value | Datasheet |", "|---|---|---|"]
-        skip = {"part", "maker", "source", "source_short", "datasheet_url", "curve_kind", "placeholder"}
+        skip = {"part", "maker", "source", "source_short", "datasheet_url", "curve_kind", "placeholder", "graph"}
         for f, v in x.items():
-            if f not in skip:
+            if f not in skip and not f.startswith("_"):
                 cite = cites.get(f) or cites.get(f + "_ms", "")
                 body.append(f"| `{f}` | {fmt(v)} | {cite} |")
         body += ["", "**Check these:**" if problems else "No problems found by the automatic checks."]
