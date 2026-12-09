@@ -52,7 +52,7 @@
   function negativeMsg(panelId) {
     const bad = [];
     $(panelId).querySelectorAll('input[type="number"]').forEach((n) => {
-      const neg = !SIGNED.has(n.id) && parseFloat(n.value) < 0;
+      const neg = !SIGNED.has(n.id) && !n.closest("[hidden]") && parseFloat(n.value) < 0;
       if (neg) {
         const l = document.querySelector(`label[for="${n.id}"]`);
         bad.push(l ? l.textContent.replace("*", "").trim() : n.id);
@@ -78,6 +78,10 @@
       if (v == null && AUTO[k] && !missingReq.length) { v = AUTO[k](raw); if (v != null) autos.push(k); }
       p[k] = v == null ? null : v * (SCALE[k] || 1);
     }
+    // the cable check is optional: "No" hides its fields and skips the check
+    const cableOn = $("cable_yes").checked;
+    $("cable-fields").hidden = !cableOn;
+    if (!cableOn) { p.cable_area_mm2 = null; p.cable_off = true; }
     // placeholders show what a blank field will use
     for (const k of Object.keys(AUTO)) {
       const hint = AUTO_HINT[k] || (raw.v_nom ? (() => { const v = AUTO[k](raw); return v && isFinite(v) ? `${+v.toPrecision(4)}` : ""; })() : "");
@@ -96,7 +100,7 @@
     c.contactor_break_basis = document.querySelector("[data-basis][aria-pressed=true]").dataset.basis;
     c.weld_when_missing = $("weld_when_missing").value;
     try { localStorage.setItem(STORE, JSON.stringify({ fields: Object.fromEntries([...PACK_KEYS, ...CRIT_KEYS].map((k) => [k, $(k).value])),
-      basis: c.contactor_break_basis, weld: c.weld_when_missing, freq: c.overload_freq, aux: c.aux_fuse })); } catch (e) { /* storage unavailable */ }
+      basis: c.contactor_break_basis, weld: c.weld_when_missing, freq: c.overload_freq, aux: c.aux_fuse, cable: cableOn })); } catch (e) { /* storage unavailable */ }
     const msg = $("input-msg"), neg = negativeMsg("view-check");
     if (neg) {
       msg.replaceChildren(el("div", { class: "warn", style: "margin-top:10px", text: neg }));
@@ -110,8 +114,9 @@
       text: `Using auto values: ${autos.map((k) => AUTO_LABEL[k](p[k])).join(", ")}.` }) : "");
     S.pack = p; S.crit = c; return true;
   }
-  function writeInputs(fields, basis, weld, freq, aux) {
+  function writeInputs(fields, basis, weld, freq, aux, cable) {
     $(aux ? "aux_yes" : "aux_no").checked = true;
+    $(cable === false ? "cable_no" : "cable_yes").checked = true;
     $("weld_when_missing").value = weld || S.lib.reference.criteria.weld_when_missing || "derive";
     $("overload_freq").value = freq || S.lib.reference.criteria.overload_freq || "daily";
     for (const k of [...PACK_KEYS, ...CRIT_KEYS]) $(k).value = fields[k] != null ? fields[k] : (k === "cable_k" ? "143" : "");
@@ -145,7 +150,7 @@
     $("d-worst").textContent = `${fmt(p.v_max)} V, ${fmt(p.i_cont)} A`;
     $("d-isc").textContent = `${fmt(E.faultCurrent(p.v_max, p.r_pack, p.r_ext) / 1e3, 2)} kA`;
     $("d-tau").textContent = p.l_loop == null ? "not entered" : `${fmt(E.timeConstant(p.l_loop, p.r_pack, p.r_ext) * 1e3, 2)} ms`;
-    $("d-k2s2").textContent = p.cable_area_mm2 == null ? "not entered" : `${sci(E.adiabaticLimit(p.cable_k, p.cable_area_mm2))} A²s`;
+    $("d-k2s2").textContent = p.cable_off ? "check turned off" : p.cable_area_mm2 == null ? "not entered" : `${sci(E.adiabaticLimit(p.cable_k, p.cable_area_mm2))} A²s`;
     $("d-prof").textContent = S.prof ? `RMS ${fmt(S.prof.rms)} A, worst ${fmt(S.prof.window / 60, 0)} min ${fmt(S.prof.rms_window)} A` : "none (Load profile tab)";
 
     const fs = [], cs = [], dropped = [];
@@ -1151,7 +1156,7 @@
     }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
-    if (saved && saved.fields) writeInputs(saved.fields, saved.basis, saved.weld, saved.freq, saved.aux);
+    if (saved && saved.fields) writeInputs(saved.fields, saved.basis, saved.weld, saved.freq, saved.aux, saved.cable);
     else writeInputs(referenceFields(), S.lib.reference.criteria.contactor_break_basis);
 
     let pending;

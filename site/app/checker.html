@@ -257,7 +257,12 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
         <details class="optional" id="opt-details">
           <summary>Optional checks and pass criteria</summary>
           <h3>Main cable (short-circuit withstand)</h3>
-          <div class="fields two">
+          <fieldset class="aux">
+            <legend>Check the main cable?</legend>
+            <label><input type="radio" name="cable" id="cable_yes" value="yes" checked> Yes</label>
+            <label><input type="radio" name="cable" id="cable_no" value="no"> No</label>
+          </fieldset>
+          <div class="fields two" id="cable-fields">
             <div class="field"><label for="cable_area_mm2">Area (mm²)</label><input id="cable_area_mm2" type="number" min="0" step="any"></div>
             <div class="field"><label for="cable_k">Conductor, insulation</label>
               <select id="cable_k">
