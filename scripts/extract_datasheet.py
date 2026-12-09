@@ -288,8 +288,10 @@ def main() -> int:
             kept = [f for f in ("curve", "derate", "graph") if old.get(f)]
             # A value Claude didn't find never wipes one the library already has.
             missing = [f for f, v in x.items() if v in (None, [], {}) and old.get(f) not in (None, [], {})]
+            silent = [f for f in missing if f == "datasheet_url"]   # not a rating: keep it without a note
             x = {**old, **{f: v for f, v in x.items() if f not in missing}, **{f: old[f] for f in kept}}
             lib[key][existing] = x
+            missing = [f for f in missing if f not in silent]
             for f in kept + missing:
                 cites[f] = "kept from library"
             problems = [q for q in problems if not any(q.startswith(f"required rating {m} ") for m in missing)]

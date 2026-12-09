@@ -26,3 +26,5 @@ web/
 # Datasheet workflow scratch files
 pr_body.md
 error.txt
+worker/.wrangler/
+worker/node_modules/
