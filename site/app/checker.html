@@ -556,14 +556,30 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
   <section class="view" id="view-add" role="tabpanel" aria-labelledby="tab-add" tabindex="0" hidden>
     <section class="panel" aria-labelledby="share-h" style="margin-bottom:16px">
       <h2 id="share-h">Add a part for everyone</h2>
-      <p class="note">Paste a link to the maker's datasheet on GitHub. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. Needs a free GitHub account.</p>
-      <a class="btn primary" href="https://github.com/harshilj6522/breakline/issues/new?template=datasheet.yml" target="_blank" rel="noopener">Submit a datasheet</a>
+      <p class="note">Paste a link to the maker's PDF datasheet. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. No account needed.</p>
+      <form id="sub-form" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
+        <div class="field" style="grid-column:1/-1"><label for="sub-url">Datasheet link (PDF) <span class="req">*</span></label>
+          <input id="sub-url" type="url" required placeholder="https://www.maker.com/datasheets/part.pdf" maxlength="490"></div>
+        <div class="field"><label for="sub-kind">Part type <span class="req">*</span></label>
+          <select id="sub-kind" required><option value="">Choose…</option><option value="fuse">Fuse</option><option value="contactor">Contactor</option></select></div>
+        <div class="field"><label for="sub-parts">Part number(s)</label>
+          <input id="sub-parts" type="text" maxlength="200" placeholder="Blank = every part in the datasheet"></div>
+        <div class="field"><label for="sub-name">Your name (optional, shown publicly)</label>
+          <input id="sub-name" type="text" maxlength="80" autocomplete="name"></div>
+        <div class="field" style="grid-column:1/-1"><label for="sub-notes">Notes for the reviewer (optional)</label>
+          <textarea id="sub-notes" rows="2" maxlength="1000" placeholder="e.g. use the table on page 3"></textarea></div>
+        <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGnQ8_QKDi53wU-y"></div>
+          <button class="btn primary" type="submit" id="sub-send">Submit datasheet</button>
+        </div>
+      </form>
+      <div id="sub-msg" aria-live="polite" style="margin-top:10px"></div>
     </section>
     <div class="two-col">
       <section class="panel" aria-labelledby="pdf-h">
         <h2 id="pdf-h">1. Read a datasheet (optional)</h2>
         <p class="note">Claude reads the PDF's text and fills the form. Every value lands in the form for you to check against the datasheet before saving.</p>
-        <div id="pdf-unavail" class="warn" hidden>Reading datasheets here needs Claude, which isn't available in this view. Use Submit a datasheet above to add a part for everyone, or fill the form by hand to check a part yourself.</div>
+        <div id="pdf-unavail" class="warn" hidden>Reading datasheets here needs Claude, which isn't available in this view. Use the "Add a part for everyone" form above to share a part, or fill the form by hand to check a part yourself.</div>
         <div class="pdfrow">
           <input type="file" id="pdf-file" accept="application/pdf">
         </div>
@@ -607,5 +623,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="submit.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>
 </html>
