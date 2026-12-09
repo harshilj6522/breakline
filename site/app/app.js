@@ -867,9 +867,10 @@
     Plotly.react(div, tr, plotBase(div, {
       margin: { ...base.margin, t: 8 },
       xaxis: logAxis("Current (A)", [2, 5]), yaxis: logAxis("Time (s)", [-4, 4]),
-      // the key sits above the plot, never over the curves: three columns (fuse, contactor, pack rows) on a wide
-      // screen, one entry per row from the container's left edge on a phone
-      showlegend: true, legend: { ...base.legend, entrywidthmode: "fraction", entrywidth: sm ? 1 : 0.33,
+      // the key sits above the plot, never over the curves: three columns on a wide chart, two on a medium one
+      // (long contactor labels would run into each other), one entry per row from the left edge on a phone
+      showlegend: true, legend: { ...base.legend, entrywidthmode: "fraction",
+        entrywidth: sm ? 1 : (div.clientWidth || 0) >= 1000 ? 0.33 : 0.5,
         x: sm ? -Math.min(1.5, (base.margin.l - 2) / Math.max(1, (div.clientWidth || 320) - base.margin.l - base.margin.r)) : 0 },
       shapes, annotations: ann, images, hovermode: "closest", hoverdistance: 20,
     }), PLOT_CFG);
