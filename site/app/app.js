@@ -310,22 +310,22 @@
     if (window.Plotly) {
       chart.style.display = "block";
       const T = r.t_99 * 1.25, xs = Array.from({ length: 121 }, (_, i) => (T * i) / 120);
-      const INK = css("--ink"), MUT = css("--muted"), LINE = css("--line");
+      // two stacked panels on one time axis (voltage over current) instead of two y-scales on one plot
+      const AC = css("--accent"), INK = css("--ink"), tms = xs.map((x) => x * 1e3), tp = r.t_pre * 1e3;
       Plotly.react(chart, [
-        { x: xs.map((x) => x * 1e3), y: xs.map((x) => v * (1 - Math.exp(-x / r.tau))), name: "Capacitor voltage (V)", line: { color: css("--accent"), width: 2.5 },
-          hovertemplate: "%{x:.0f} ms: %{y:.0f} V<extra></extra>" },
-        { x: xs.map((x) => x * 1e3), y: xs.map((x) => r.i_peak * Math.exp(-x / r.tau)), name: "Precharge current (A)", yaxis: "y2", line: { color: css("--contactor"), width: 2.5 },
-          hovertemplate: "%{x:.0f} ms: %{y:.2f} A<extra></extra>" },
-      ], {
-        margin: { l: 56, r: 56, t: 16, b: 46 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-        font: { family: "Instrument Sans, Arial, sans-serif", color: INK, size: 12 },
-        xaxis: { title: { text: "Time (ms)", font: { color: MUT } }, gridcolor: LINE, zeroline: false },
-        yaxis: { title: { text: "Voltage (V)", font: { color: MUT } }, gridcolor: LINE, zeroline: false, rangemode: "tozero" },
-        yaxis2: { title: { text: "Current (A)", font: { color: MUT } }, overlaying: "y", side: "right", showgrid: false, zeroline: false, rangemode: "tozero" },
-        shapes: [{ type: "line", x0: r.t_pre * 1e3, x1: r.t_pre * 1e3, yref: "paper", y0: 0, y1: 1, line: { color: css("--pass"), dash: "dash", width: 1.5 } }],
-        annotations: [{ x: r.t_pre * 1e3, y: 1, yref: "paper", yanchor: "bottom", showarrow: false, text: `${fmt(k)} % at ${ms(r.t_pre)}`, font: { size: 11, color: MUT } }],
-        legend: { orientation: "h", y: -0.25, font: { size: 11 } }, hovermode: "x unified",
-      }, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] });
+        { x: tms, y: xs.map((x) => v * (1 - Math.exp(-x / r.tau))), name: "Capacitor voltage", mode: "lines", line: { color: AC, width: 2 },
+          hovertemplate: "Capacitor %{y:,.0f} V<extra></extra>" },
+        { x: tms, y: xs.map((x) => r.i_peak * Math.exp(-x / r.tau)), name: "Precharge current", yaxis: "y2", mode: "lines", line: { color: AC, width: 2 },
+          fill: "tozeroy", fillcolor: rgba(AC, 0.08), hovertemplate: "Current %{y:,.2f} A<extra></extra>" },
+      ], plotBase(chart, {
+        xaxis: xAxis("Time (ms)", { anchor: "y2", range: [0, T * 1e3] }),
+        yaxis: axis("Voltage (V)", { domain: [0.44, 1], rangemode: "tozero" }),
+        yaxis2: axis("Current (A)", { domain: [0, 0.36], rangemode: "tozero" }),
+        shapes: [{ type: "line", x0: tp, x1: tp, yref: "paper", y0: 0, y1: 1, line: { color: INK, dash: "dash", width: 1 }, opacity: 0.55 }],
+        // label sits at the top of the current panel, where the decayed current leaves room
+        annotations: [refLabel(`${fmt(k)} % at ${ms(r.t_pre)}`, { x: tp, y: 0.36, yref: "paper", yanchor: "top",
+          ...(tp > 0.55 * T * 1e3 ? { xanchor: "right", xshift: -4 } : { xanchor: "left", xshift: 4 }) })],
+      }), PLOT_CFG);
     }
 
     t.replaceChildren(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail" })])));
@@ -353,10 +353,48 @@
   }
   const tile = (k, v, s2) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), s2 ? el("div", { class: "s", text: s2 }) : null]);
   const dur = (sec) => (sec >= 120 ? `${fmt(sec / 60, sec >= 600 ? 0 : 1)} min` : `${fmt(sec, sec < 10 ? 1 : 0)} s`);
-  const plotBase = () => ({ margin: { l: 56, r: 56, t: 16, b: 46 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { family: "Instrument Sans, Arial, sans-serif", color: css("--ink"), size: 12 }, legend: { orientation: "h", y: -0.25, font: { size: 11 } }, hovermode: "x unified" });
-  const axis = (title, extra) => ({ title: { text: title, font: { color: css("--muted") } }, gridcolor: css("--line"), zeroline: false, ...extra });
-  const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
+  // ---- chart theme: every Plotly chart takes its look from here, read from the design tokens ----
+  // Colour jobs: accent = the fuse / the main measured quantity, contactor = the contactor, cable = grey reference,
+  // ink = the pack's own operating points, fail = limits and the coordination gap. Grids are ink at low alpha so
+  // they stay recessive on any surface.
+  const CHART_FONT = "Instrument Sans, system-ui, sans-serif";
+  const rgba = (hex, a) => {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || "");
+    if (!m) return hex;
+    const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1], n = parseInt(h, 16);
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+  };
+  const isNarrow = (div) => (div && div.clientWidth ? div.clientWidth : window.innerWidth) < 560;
+  const gridInk = (a = 0.12) => rgba(css("--ink"), a);
+  const plotBase = (div, extra = {}) => {
+    const sm = isNarrow(div), INK = css("--ink");
+    return {
+      margin: { l: sm ? 50 : 62, r: sm ? 10 : 18, t: 10, b: sm ? 44 : 50 },
+      paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: CHART_FONT, color: INK, size: sm ? 11 : 12 },
+      showlegend: false,
+      legend: { orientation: "h", x: 0, xanchor: "left", y: 1.02, yanchor: "bottom", bgcolor: "rgba(0,0,0,0)",
+        font: { size: sm ? 11 : 12, color: INK }, itemwidth: 30, tracegroupgap: 4 },
+      hovermode: "x", hoverdistance: -1, spikedistance: -1,
+      hoverlabel: { bgcolor: css("--panel"), bordercolor: css("--line"), font: { family: CHART_FONT, size: 12, color: INK }, align: "left" },
+      ...extra,
+    };
+  };
+  const axis = (title, extra) => ({
+    title: { text: title, font: { size: 12, color: css("--muted") }, standoff: 10 },
+    tickfont: { size: 11, color: css("--muted") }, gridcolor: gridInk(), gridwidth: 1,
+    showline: true, linecolor: gridInk(0.35), linewidth: 1, mirror: false, ticks: "outside", ticklen: 4, tickcolor: gridInk(0.35),
+    zeroline: false, automargin: true, separatethousands: true, ...extra,
+  });
+  // shared x axis with a hairline crosshair that follows the cursor
+  const xAxis = (title, extra) => axis(title, { showspikes: true, spikemode: "across", spikesnap: "cursor", spikethickness: 1,
+    spikecolor: gridInk(0.45), spikedash: "solid", ...extra });
+  // a short label pinned to a reference line, so it reads without the legend
+  const refLabel = (text, o) => ({ text, showarrow: false, font: { size: 11, color: css("--muted"), family: CHART_FONT },
+    bgcolor: rgba(css("--panel"), 0.85), borderpad: 2, ...o });
+  const PLOT_CFG = { responsive: true, displaylogo: false, displayModeBar: "hover",
+    modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "toggleSpikelines", "hoverClosestCartesian", "hoverCompareCartesian"],
+    toImageButtonOptions: { format: "png", filename: "breakline-chart", scale: 2 } };
 
   // ---------------- load profile ----------------
   const LP_STORE = "fuse-coord-profile-v1";
@@ -480,12 +518,21 @@
         chart.style.display = "block";
         const xs = [], ys = []; let t = 0;
         for (const [d, i] of r.segs) { xs.push(t, t + d); ys.push(i, i); t += d; }
-        const line = (y, name, color, dash) => ({ x: [0, t], y: [y, y], name, mode: "lines", line: { color, width: 1.5, dash }, hoverinfo: "skip" });
+        const AC = css("--accent"), INK = css("--ink");
+        const line = (y, name, dash) => ({ x: [0, t], y: [y, y], name, mode: "lines", line: { color: INK, width: 1, dash }, opacity: 0.7, hoverinfo: "skip" });
         Plotly.react(chart, [
-          { x: xs, y: ys, name: "Current (A)", mode: "lines", line: { color: css("--accent"), width: 2 }, fill: "tozeroy", fillcolor: "rgba(31,45,230,0.08)", hovertemplate: "%{x:.0f} s: %{y:.0f} A<extra></extra>" },
-          line(st.rms, `RMS ${fmt(st.rms)} A`, css("--pass"), "dash"),
-          line(st.rms_window, `Worst-window RMS ${fmt(st.rms_window)} A`, css("--contactor"), "dot"),
-        ], { ...plotBase(), xaxis: axis("Time (s)"), yaxis: axis("Current (A)") }, PLOT_CFG);
+          { x: xs, y: ys, name: "Current", mode: "lines", line: { color: AC, width: 2, shape: "linear" }, fill: "tozeroy", fillcolor: rgba(AC, 0.08),
+            hovertemplate: "%{y:,.0f} A at %{x:,.0f} s<extra></extra>" },
+          line(st.rms, `RMS ${fmt(st.rms)} A`, "dash"),
+          line(st.rms_window, `Worst-window RMS ${fmt(st.rms_window)} A`, "dot"),
+        ], plotBase(chart, {
+          xaxis: xAxis("Time (s)", { range: [0, t] }), yaxis: axis("Current (A)", { rangemode: "tozero" }),
+          // direct labels: RMS at the left end, worst window at the right end, so equal values never overlap
+          annotations: [
+            refLabel(`RMS ${fmt(st.rms)} A`, { x: 0, y: st.rms, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1 }),
+            refLabel(`Worst ${dur(st.window)} RMS ${fmt(st.rms_window)} A`, { x: t, y: st.rms_window, xanchor: "right", yanchor: "bottom", xshift: -4, yshift: 1 }),
+          ],
+        }), PLOT_CFG);
       }
       const tb = $("lp-pulses");
       tb.replaceChildren(el("thead", {}, el("tr", {}, ["Start", "Duration", "I RMS", "I max"].map((h) => el("th", { text: h })))));
@@ -602,19 +649,33 @@
       if (tr) {
         const xs = [], ys = []; let tt = 0;
         for (const [d, i] of S.prof.segs) { xs.push(tt, tt + d); ys.push(i, i); tt += d; }
+        // temperature over the (input) current, stacked on one time axis rather than two y-scales on one plot
+        const AC = css("--accent"), MUT = css("--muted"), FL = css("--fail");
         Plotly.react(chart, [
-          { x: tr.ts, y: tr.Ts, mode: "lines", name: "Busbar temperature (°C)", line: { color: css("--fuse") || css("--accent"), width: 2.5 }, hovertemplate: "%{x:.0f} s: %{y:.1f} °C<extra></extra>" },
-          { x: xs, y: ys, name: "Current (A)", yaxis: "y2", line: { color: css("--muted"), width: 1 }, opacity: 0.6, hovertemplate: "%{y:.0f} A<extra></extra>" },
-          { x: [0, tt], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: css("--fail"), dash: "dash", width: 1.5 }, hoverinfo: "skip" },
-        ], { ...plotBase(), xaxis: axis("Time in the settled cycle (s)"), yaxis: axis("Temperature (°C)"),
-          yaxis2: axis("Current (A)", { overlaying: "y", side: "right", showgrid: false }) }, PLOT_CFG);
+          { x: tr.ts, y: tr.Ts, mode: "lines", name: "Busbar temperature", line: { color: AC, width: 2 }, hovertemplate: "Bar %{y:,.1f} °C<extra></extra>" },
+          { x: xs, y: ys, name: "Current", yaxis: "y2", mode: "lines", line: { color: MUT, width: 1.5 }, fill: "tozeroy", fillcolor: rgba(MUT, 0.12),
+            hovertemplate: "Current %{y:,.0f} A<extra></extra>" },
+          { x: [0, tt], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: FL, dash: "dash", width: 1.5 }, hoverinfo: "skip" },
+        ], plotBase(chart, {
+          xaxis: xAxis("Time in the settled cycle (s)", { anchor: "y2", range: [0, tt] }),
+          yaxis: axis("Temperature (°C)", { domain: [0.4, 1] }),
+          yaxis2: axis("Current (A)", { domain: [0, 0.3], rangemode: "tozero" }),
+          annotations: [refLabel(`Max ${fmt(tmax)} °C`, { x: 0, y: tmax, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1, font: { size: 11, color: FL, family: CHART_FONT } })],
+        }), PLOT_CFG);
       } else {
         const xs = Array.from({ length: 61 }, (_, i) => (2 * I * i) / 60), ys = xs.map((x) => E.barSteady(bar, x, Ta));
+        const AC = css("--accent"), INK = css("--ink"), FL = css("--fail");
         Plotly.react(chart, [
-          { x: xs, y: ys, name: "Steady temperature (°C)", line: { color: css("--accent"), width: 2.5 }, hovertemplate: "%{x:.0f} A: %{y:.1f} °C<extra></extra>" },
-          { x: [I], y: [Tss], name: `${fmt(I)} A`, mode: "markers", marker: { size: 10, color: css("--contactor") }, hoverinfo: "skip" },
-          { x: [0, 2 * I], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: css("--fail"), dash: "dash", width: 1.5 }, hoverinfo: "skip" },
-        ], { ...plotBase(), xaxis: axis("Current (A)"), yaxis: axis("Steady temperature (°C)") }, PLOT_CFG);
+          { x: xs, y: ys, name: "Steady temperature", mode: "lines", line: { color: AC, width: 2 }, hovertemplate: "%{y:,.1f} °C at %{x:,.0f} A<extra></extra>" },
+          { x: [I], y: [Tss], name: `${fmt(I)} A`, mode: "markers", marker: { size: 9, color: INK, line: { color: css("--panel"), width: 2 } }, hoverinfo: "skip" },
+          { x: [0, 2 * I], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: FL, dash: "dash", width: 1.5 }, hoverinfo: "skip" },
+        ], plotBase(chart, {
+          xaxis: xAxis("Current (A)", { range: [0, 2 * I] }), yaxis: axis("Steady temperature (°C)"),
+          annotations: [
+            refLabel(`Max ${fmt(tmax)} °C`, { x: 0, y: tmax, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1, font: { size: 11, color: FL, family: CHART_FONT } }),
+            Tss != null ? refLabel(`${fmt(I)} A → ${fmt(Tss, 1)} °C`, { x: I, y: Tss, xanchor: "right", yanchor: "bottom", xshift: -8, yshift: 6, font: { size: 11, color: INK, family: CHART_FONT } }) : null,
+          ].filter(Boolean),
+        }), PLOT_CFG);
       }
     }
     resultsTable(t, checks);
@@ -717,7 +778,7 @@
   // ---------------- chart ----------------
   function drawChart(div, p, f, c, opts = {}) {
     if (!window.Plotly) { div.textContent = "The charting library didn't load. Check your connection and reload."; return; }
-    const FU = css("--accent"), CO = css("--contactor"), CA = css("--cable"), INK = css("--ink"), MUT = css("--muted"), LINE = css("--line");
+    const FU = css("--accent"), CO = css("--contactor"), CA = css("--cable"), INK = css("--ink");
     const tr = [], shapes = [], ann = [];
     const vline = (x, color, dash, name, width = 1.5) => tr.push({ x: [x, x], y: [1e-4, 1e4], mode: "lines", name,
       line: { color, dash, width }, hovertemplate: `${name}<extra></extra>` });
@@ -726,7 +787,7 @@
       if (f.curve && f.curve.length) {
         const pts = [...f.curve].sort((a, b) => a[0] - b[0]);
         tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "lines", name: `${f.part} melting curve`,
-          line: { color: FU, width: 3 }, hovertemplate: "%{x:,.0f} A melts in %{y:.3g} s<extra>" + f.part + "</extra>" });
+          line: { color: FU, width: 2.5 }, hovertemplate: "%{x:,.0f} A melts in %{y:.3g} s<extra>" + f.part + "</extra>" });
       } else if (f.band && f.band.length) {
         for (const [i, tmin, tmax] of f.band) shapes.push({ type: "line", x0: i, x1: i, y0: tmin || 1e-4, y1: tmax || 1e4,
           line: { color: FU, width: 8 }, opacity: 0.3 });
@@ -746,7 +807,7 @@
         const xs = [], ys = [];
         pts.forEach(([i, t], n) => { xs.push(i, i); ys.push(n ? pts[n - 1][1] : 1e4, t); });
         tr.push({ x: xs, y: ys, mode: "lines", name: `${c.part} carry limit`, line: { color: CO, width: 2.5 }, hoverinfo: "skip" });
-        tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "markers", showlegend: false, marker: { color: CO, size: 7 },
+        tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "markers", showlegend: false, marker: { color: CO, size: 7, line: { color: css("--panel"), width: 1.5 } },
           hovertemplate: "Contactor carries %{x:,.0f} A for %{y:.3g} s<extra>" + c.part + "</extra>" });
       } else vline(c.i_cont, CO, "solid", `${c.part} continuous ${fmt(c.i_cont)} A`, 2.5);
       rep = E.ratingAt(c.break_repeatable, p.v_max);
@@ -765,14 +826,15 @@
         line: { color: CA, width: 1.5 }, hovertemplate: "Cable limit: %{x:,.0f} A for %{y:.3g} s<extra></extra>" });
     }
     if (!opts.preview) {
+      // the pack's own operating points wear ink: RMS current (dashed), peak (diamond), prospective fault (solid)
       shapes.push({ type: "line", xref: "x", yref: "paper", x0: p.i_cont, x1: p.i_cont, y0: 0, y1: 1,
-        line: { color: css("--pass"), width: 2 }, opacity: 0.6 });
-      ann.push({ x: Math.log10(p.i_cont), y: 1, yref: "paper", yanchor: "bottom", text: `${fmt(p.i_cont)} A RMS`,
-        showarrow: false, font: { size: 11, color: MUT } });
+        line: { color: INK, width: 1.25, dash: "dash" }, opacity: 0.7 });
+      ann.push(refLabel(`${fmt(p.i_cont)} A RMS`, { x: Math.log10(p.i_cont), y: 0, yref: "paper", xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 4 }));
       if (p.i_peak != null && p.t_peak != null) tr.push({ x: [p.i_peak], y: [p.t_peak], mode: "markers", name: `Peak ${fmt(p.i_peak)} A for ${fmt(p.t_peak)} s`,
-        marker: { symbol: "diamond", size: 12, color: INK }, hovertemplate: "Peak %{x:,.0f} A for %{y} s<extra></extra>" });
+        marker: { symbol: "diamond", size: 11, color: INK, line: { color: css("--panel"), width: 1.5 } }, hovertemplate: "Peak %{x:,.0f} A for %{y} s<extra></extra>" });
       const isc = E.faultCurrent(p.v_max, p.r_pack, p.r_ext);
       vline(isc, INK, "solid", `Prospective fault ${fmt(isc / 1e3, 1)} kA`, 1.5);
+      ann.push(refLabel(`${fmt(isc / 1e3, 1)} kA fault`, { x: Math.log10(isc), y: 0, yref: "paper", xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 4 }));
     }
     if (f && rep && f.i_min_break && rep.current < f.i_min_break)
       tr.push({ x: [null], y: [null], mode: "markers", name: "Coordination gap (repeatable)", marker: { symbol: "square", size: 12, color: css("--fail"), opacity: 0.3 } });
@@ -784,17 +846,28 @@
       if (!g) continue;
       const [i0, i1] = g.i.map(Math.log10), [t0, t1] = g.t.map(Math.log10);
       images.push({ source: g.src, xref: "x", yref: "y", x: i0, y: t1, sizex: i1 - i0, sizey: t1 - t0, sizing: "stretch",
-        xanchor: "left", yanchor: "top", layer: "below", opacity: 0.55 });
+        xanchor: "left", yanchor: "top", layer: "below", opacity: 0.4 });
     }
-    const axis = (title, range) => ({ type: "log", range, title: { text: title, font: { size: 12, color: MUT } },
-      gridcolor: LINE, zeroline: false, tickfont: { color: MUT, size: 11 }, linecolor: LINE, dtick: 1, exponentformat: "power" });
-    Plotly.react(div, tr, {
-      margin: { l: 64, r: 16, t: 24, b: 54 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-      font: { family: "Instrument Sans, Arial, sans-serif", color: INK },
-      xaxis: axis("Current (A)", [2, 5]), yaxis: axis("Time (s)", [-4, 4]),
-      legend: { font: { size: 11 }, bgcolor: css("--panel"), bordercolor: LINE, borderwidth: 1, x: 1, xanchor: "right", y: 1 },
-      shapes, annotations: ann, images, hovermode: "closest", showlegend: true,
-    }, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] });
+    // log-log paper: a labelled gridline every decade, faint minor lines at 2..9, plain numbers (no 10^n)
+    const decades = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, n) => 10 ** (lo + n));
+    const decLabel = (v) => (v >= 1e4 ? fmt(v).replace(/,/g, " ") : v >= 1 ? String(v) : String(+v.toPrecision(1)));
+    const logAxis = (title, [lo, hi], extra) => {
+      const major = decades(lo, hi), minor = [];
+      for (const d of major.slice(0, -1)) for (let m = 2; m <= 9; m++) minor.push(m * d);
+      return axis(title, { type: "log", range: [lo, hi], tickmode: "array", tickvals: major, ticktext: major.map(decLabel),
+        gridcolor: gridInk(0.16), minor: { tickmode: "array", tickvals: minor, showgrid: true, gridcolor: gridInk(0.055), ticks: "" },
+        exponentformat: "none", ...extra });
+    };
+    const sm = isNarrow(div), base = plotBase(div);
+    Plotly.react(div, tr, plotBase(div, {
+      margin: { ...base.margin, t: 8 },
+      xaxis: logAxis("Current (A)", [2, 5]), yaxis: logAxis("Time (s)", [-4, 4]),
+      // the key sits above the plot, never over the curves: three columns (fuse, contactor, pack rows) on a wide
+      // screen, one entry per row from the container's left edge on a phone
+      showlegend: true, legend: { ...base.legend, entrywidthmode: "fraction", entrywidth: sm ? 1 : 0.33,
+        x: sm ? -Math.min(1.5, (base.margin.l - 2) / Math.max(1, (div.clientWidth || 320) - base.margin.l - base.margin.r)) : 0 },
+      shapes, annotations: ann, images, hovermode: "closest", hoverdistance: 20,
+    }), PLOT_CFG);
   }
 
   // ---------------- datasheet graph overlay ----------------
