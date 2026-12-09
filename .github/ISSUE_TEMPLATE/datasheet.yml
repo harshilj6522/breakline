@@ -23,7 +23,6 @@ body:
       options:
         - Fuse
         - Contactor
-        - Not sure
     validations:
       required: true
   - type: input
