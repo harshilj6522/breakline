@@ -42,6 +42,7 @@ jobs:
       - name: Read the datasheet with Claude
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BREAKLINE_FILE_SECRET: ${{ secrets.BREAKLINE_FILE_SECRET }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: python scripts/extract_datasheet.py
 

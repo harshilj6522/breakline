@@ -1,3 +1,9 @@
 name = "breakline-submit"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+
+# Uploaded PDFs, private and temporary: the datasheet workflow fetches each one with
+# FILE_SECRET and deletes it after Claude reads it; anything left expires after 7 days.
+[[kv_namespaces]]
+binding = "UPLOADS"
+id = "0156b4a8b63541458c5cb2e3ac28ba1a"

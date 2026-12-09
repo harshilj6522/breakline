@@ -1,8 +1,9 @@
-/* "Add a part for everyone": sends a datasheet link to the Breakline submission service
-   (worker/src/index.js), which opens the GitHub submission so people don't need a GitHub account. */
+/* "Add a part for everyone": sends an uploaded datasheet PDF or a link to the Breakline submission
+   service (worker/src/index.js), which opens the GitHub submission so people don't need a GitHub account. */
 (function () {
   "use strict";
   const SUBMIT_URL = "https://breakline-submit.breakline.workers.dev";
+  const MAX_PDF = 20 * 1024 * 1024;
   const form = document.getElementById("sub-form");
   if (!form) return;
   const $ = (id) => document.getElementById(id);
@@ -18,27 +19,30 @@
     }
     $("sub-msg").replaceChildren(box);
   };
+  const invalid = (id, bad) => $(id).setAttribute("aria-invalid", String(bad));
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const url = $("sub-url").value.trim(), kind = $("sub-kind").value;
-    const bad = [];
-    if (!/^https:\/\/\S+$/i.test(url)) bad.push("a datasheet link starting with https://");
-    if (!kind) bad.push("the part type");
-    $("sub-url").setAttribute("aria-invalid", String(bad.length > 0 && !/^https:\/\/\S+$/i.test(url)));
-    $("sub-kind").setAttribute("aria-invalid", String(!kind && bad.length > 0));
-    if (bad.length) return msg("warn", `Add ${bad.join(" and ")}.`);
+    const url = $("sub-url").value.trim(), kind = $("sub-kind").value, file = $("sub-pdf").files[0];
+    const badUrl = url !== "" && !/^https:\/\/\S+$/i.test(url);
+    invalid("sub-url", badUrl || (!url && !file)); invalid("sub-pdf", !url && !file); invalid("sub-kind", !kind);
+    if (!url && !file) return msg("warn", "Upload the PDF or paste a link to it.");
+    if (badUrl) return msg("warn", "The link must start with https://.");
+    if (file && !/\.pdf$/i.test(file.name) && file.type !== "application/pdf") return msg("warn", "The file must be a PDF.");
+    if (file && file.size > MAX_PDF) return msg("warn", "The PDF is larger than 20 MB. Upload the single-product datasheet rather than a full catalogue.");
+    if (!kind) return msg("warn", "Choose the part type.");
     const token = form.querySelector('[name="cf-turnstile-response"]')?.value;
     if (!token) return msg("warn", "Tick the \"I'm human\" check first.");
 
+    const data = new FormData();
+    data.append("url", url); data.append("kind", kind); data.append("parts", $("sub-parts").value);
+    data.append("name", $("sub-name").value); data.append("notes", $("sub-notes").value); data.append("turnstile", token);
+    if (file) data.append("pdf", file, file.name);
+
     $("sub-send").disabled = true;
-    msg("note", "Sending…");
+    msg("note", file ? "Uploading…" : "Sending…");
     try {
-      const r = await fetch(SUBMIT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, kind, parts: $("sub-parts").value, name: $("sub-name").value, notes: $("sub-notes").value, turnstile: token }),
-      });
+      const r = await fetch(SUBMIT_URL, { method: "POST", body: data });
       const out = await r.json().catch(() => ({}));
       if (!r.ok || !out.ok) throw new Error(out.error || "The submission couldn't be sent. Please try again.");
       form.reset();

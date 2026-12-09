@@ -25,6 +25,7 @@ LIBRARY = ROOT / "site" / "app" / "library.json"
 PR_BODY = ROOT / "pr_body.md"
 MAX_PDF_BYTES = 30 * 1024 * 1024        # the API takes up to 32 MB per request
 MODEL = "claude-opus-5-5"
+UPLOADS = "https://breakline-submit.breakline.workers.dev/file/"   # PDFs uploaded through the website form
 
 FUSE_FIELDS = ["i_rated", "v_rated", "breaking_capacity", "tau_tested_ms", "i_min_break", "i2t_clearing", "i2t_prearc"]
 CONTACTOR_FIELDS = ["i_cont", "v_max", "i2t_withstand"]
@@ -89,6 +90,32 @@ def parse_issue(body: str) -> dict:
         value = value.strip()
         fields[label.strip().lower()] = "" if value == "_No response_" else value
     return fields
+
+
+def upload_request(key: str, method: str = "GET") -> urllib.request.Request:
+    if not re.fullmatch(r"[0-9a-f-]{36}", key):
+        raise ValueError("The uploaded PDF reference is invalid.")
+    return urllib.request.Request(UPLOADS + key, method=method, headers={
+        "Authorization": f"Bearer {os.environ['BREAKLINE_FILE_SECRET']}", "User-Agent": "breakline-workflow"})
+
+
+def fetch_upload(key: str) -> bytes:
+    try:
+        with urllib.request.urlopen(upload_request(key), timeout=60) as r:
+            data = r.read(MAX_PDF_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        raise ValueError("The uploaded PDF has expired or was already read. Please submit it again.") from None
+    if not data.startswith(b"%PDF"):
+        raise ValueError("The uploaded file isn't a PDF.")
+    return data
+
+
+def delete_upload(key: str) -> None:
+    """Uploads are private and temporary: remove the PDF once Claude has read it."""
+    try:
+        urllib.request.urlopen(upload_request(key, "DELETE"), timeout=30).close()
+    except Exception as e:  # it expires on its own after 7 days anyway
+        print(f"Couldn't delete the uploaded PDF yet: {e}", file=sys.stderr)
 
 
 def download(url: str) -> bytes:
@@ -161,7 +188,7 @@ def to_library(p: dict, kind: str, url: str, title: str) -> tuple[dict, list[str
     page_txt = f"p.{pages[0]}" if len(pages) == 1 else f"pp. {', '.join(map(str, pages))}" if pages else "pages not cited"
     base = {"part": p["part"].strip(), "maker": p["maker"].strip(),
             "source": f"{title}, {page_txt}; values read by Claude ({MODEL}), checked by a reviewer",
-            "source_short": f"{title}, {page_txt}", "datasheet_url": url}
+            "source_short": f"{title}, {page_txt}", "datasheet_url": url or None}
     if kind == "fuse":
         x = {**base, "i_rated": r.get("i_rated"), "v_rated": r.get("v_rated"), "breaking_capacity": r.get("breaking_capacity"),
              "tau_tested": r["tau_tested_ms"] * 1e-3 if r.get("tau_tested_ms") is not None else None,
@@ -223,12 +250,18 @@ def fmt(v) -> str:
 def main() -> int:
     fields = parse_issue(os.environ.get("ISSUE_BODY", ""))
     url = fields.get("datasheet link", "").strip()
+    upload = fields.get("uploaded pdf", "").strip()
     kind = fields.get("part type", "").strip().lower()
     if kind not in ("fuse", "contactor"):
         raise ValueError("Choose Fuse or Contactor as the part type.")
     parts = re.sub(r"[^\w\-\s,./]", "", fields.get("part number(s)", ""))[:200].strip()
 
-    pdf = download(url)
+    if upload:
+        pdf = fetch_upload(upload)
+    elif url:
+        pdf = download(url)
+    else:
+        raise ValueError("Upload the PDF or paste a link to it.")
     answer = ask_claude(pdf, kind, parts)
     if not answer["is_datasheet"]:
         raise ValueError(f"Claude says this document isn't a {kind} datasheet.")
@@ -239,7 +272,8 @@ def main() -> int:
     if not found:
         raise ValueError("Claude found no parts in this datasheet. Check the link and the part numbers.")
 
-    body = [f"Parts read by Claude from [{title}]({url}) for issue #{os.environ.get('ISSUE_NUMBER', '?')}.",
+    shown = f"[{title}]({url})" if url else f"{title} (uploaded PDF)"
+    body = [f"Parts read by Claude from {shown} for issue #{os.environ.get('ISSUE_NUMBER', '?')}.",
             "", "**Before merging:** check each value against the datasheet page cited. "
             "Values Claude couldn't find are left blank (—), never guessed.", ""]
     for k, p in found:
@@ -277,6 +311,8 @@ def main() -> int:
         body += [f"- {q}" for q in problems] + [""]
 
     LIBRARY.write_text(json.dumps(lib, indent=1, ensure_ascii=False) + "\n")
+    if upload:
+        delete_upload(upload)
     PR_BODY.write_text("\n".join(body))
     print(f"Added {len(found)} part(s): " + ", ".join(p["part"] for _, p in found))
     return 0

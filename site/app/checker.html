@@ -556,10 +556,12 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
   <section class="view" id="view-add" role="tabpanel" aria-labelledby="tab-add" tabindex="0" hidden>
     <section class="panel" aria-labelledby="share-h" style="margin-bottom:16px">
       <h2 id="share-h">Add a part for everyone</h2>
-      <p class="note">Paste a link to the maker's PDF datasheet. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. No account needed.</p>
+      <p class="note">Upload the maker's PDF datasheet or paste a link to it. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. No account needed.</p>
       <form id="sub-form" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
-        <div class="field" style="grid-column:1/-1"><label for="sub-url">Datasheet link (PDF) <span class="req">*</span></label>
-          <input id="sub-url" type="url" required placeholder="https://www.maker.com/datasheets/part.pdf" maxlength="490"></div>
+        <div class="field"><label for="sub-pdf">Upload the PDF</label>
+          <input id="sub-pdf" type="file" accept="application/pdf,.pdf"></div>
+        <div class="field"><label for="sub-url">…or paste a link to it</label>
+          <input id="sub-url" type="url" placeholder="https://www.maker.com/datasheets/part.pdf" maxlength="490"></div>
         <div class="field"><label for="sub-kind">Part type <span class="req">*</span></label>
           <select id="sub-kind" required><option value="">Choose…</option><option value="fuse">Fuse</option><option value="contactor">Contactor</option></select></div>
         <div class="field"><label for="sub-parts">Part number(s)</label>
