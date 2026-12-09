@@ -977,7 +977,7 @@
     if (list.some((p) => p.part.toLowerCase() === x.part.toLowerCase() && !p.team)) {
       msg.replaceChildren(el("div", { class: "err", text: `${x.part} is already a built-in part. Give it a distinct part number.` })); return;
     }
-    if (!S.db) { msg.replaceChildren(el("div", { class: "warn", text: "Team uploads aren't available in this view. Use Copy as JSON to add the part to the repo instead." })); return; }
+    if (!S.db) { msg.replaceChildren(el("div", { class: "warn", text: "Saving here isn't available in this view. Use Submit a datasheet at the top of this tab to add the part for everyone." })); return; }
     const id = (kind + "-" + x.part).replace(/[^A-Za-z0-9_.~:@+-]+/g, "-").slice(0, 120);
     const doc = { ...x, kind, added_at: new Date().toISOString(), extraction: S.lastExtraction || "manual" };
     try { const uid = S.user && (await S.user.id()); if (uid) doc.added_by = uid; } catch (e) { /* no id */ }

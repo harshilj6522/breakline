@@ -554,11 +554,16 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
 
   <!-- ADD -->
   <section class="view" id="view-add" role="tabpanel" aria-labelledby="tab-add" tabindex="0" hidden>
+    <section class="panel" aria-labelledby="share-h" style="margin-bottom:16px">
+      <h2 id="share-h">Add a part for everyone</h2>
+      <p class="note">Paste a link to the maker's datasheet on GitHub. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. Needs a free GitHub account.</p>
+      <a class="btn primary" href="https://github.com/harshilj6522/breakline/issues/new?template=datasheet.yml" target="_blank" rel="noopener">Submit a datasheet</a>
+    </section>
     <div class="two-col">
       <section class="panel" aria-labelledby="pdf-h">
         <h2 id="pdf-h">1. Read a datasheet (optional)</h2>
         <p class="note">Claude reads the PDF's text and fills the form. Every value lands in the form for you to check against the datasheet before saving.</p>
-        <div id="pdf-unavail" class="warn" hidden>Reading datasheets needs Claude, which isn't available in this view. You can still fill the form by hand.</div>
+        <div id="pdf-unavail" class="warn" hidden>Reading datasheets here needs Claude, which isn't available in this view. Use Submit a datasheet above to add a part for everyone, or fill the form by hand to check a part yourself.</div>
         <div class="pdfrow">
           <input type="file" id="pdf-file" accept="application/pdf">
         </div>

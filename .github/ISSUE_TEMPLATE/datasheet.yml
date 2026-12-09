@@ -1,0 +1,39 @@
+name: Submit a datasheet
+description: Add a fuse or contactor to the Breakline parts library. Claude reads the datasheet and a maintainer checks every value before it goes live.
+title: "Datasheet: "
+labels: ["datasheet"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paste a direct link to the maker's PDF datasheet. Claude reads it and proposes the ratings, each with the page it came from.
+        A maintainer checks the values against the datasheet before they reach the library, so nothing goes live unreviewed.
+  - type: input
+    id: url
+    attributes:
+      label: Datasheet link
+      description: A direct https link to the PDF on the maker's site (under 30 MB).
+      placeholder: https://www.example.com/datasheets/ev-fuse.pdf
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Part type
+      options:
+        - Fuse
+        - Contactor
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: parts
+    attributes:
+      label: Part number(s)
+      description: Which parts to add, comma separated. Leave blank to add every part in the datasheet (up to 20).
+      placeholder: EVR40-550, EVR40-450
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything the reviewer should know, e.g. which table or chart to use.

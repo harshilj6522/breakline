@@ -22,3 +22,7 @@ site/.claude-flow/
 site/shots/
 plots/
 web/
+
+# Datasheet workflow scratch files
+pr_body.md
+error.txt

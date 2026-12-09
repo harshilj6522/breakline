@@ -1,0 +1,71 @@
+# When a "Submit a datasheet" issue is opened, Claude reads the PDF and this opens a pull request
+# with the proposed parts. Nothing reaches the live library until a maintainer merges it.
+#
+# Cost control: issues from the repo owner and collaborators run straight away. Anyone else's issue
+# waits until a maintainer adds the "run-claude" label, so strangers can't spend the API budget.
+name: Read a datasheet with Claude
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: datasheet-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'datasheet') && (
+        (github.event.action == 'opened' && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)) ||
+        (github.event.action == 'labeled' && github.event.label.name == 'run-claude'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the Claude SDK
+        run: pip install anthropic
+
+      - name: Read the datasheet with Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python scripts/extract_datasheet.py
+
+      - name: Run every part through the Breakline engine
+        run: node scripts/check_library.js
+
+      - name: Open a pull request for review
+        run: |
+          branch="datasheet/issue-$ISSUE_NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add site/app/library.json
+          git commit -m "Add parts from datasheet (issue #$ISSUE_NUMBER)"
+          git push --force origin "$branch"
+          if url=$(gh pr view "$branch" --json url -q .url 2>/dev/null); then
+            gh pr edit "$branch" --body-file pr_body.md
+          else
+            url=$(gh pr create --head "$branch" --base main --title "Datasheet parts from issue #$ISSUE_NUMBER" --body-file pr_body.md)
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body "Claude has read the datasheet. A maintainer will check the values here before they go live: $url"
+
+      - name: Report a problem on the issue
+        if: failure()
+        run: |
+          msg=$(cat error.txt 2>/dev/null || echo "Something went wrong. The maintainer can see the details in the Actions log.")
+          gh issue comment "$ISSUE_NUMBER" --body "Couldn't add this datasheet: $msg"
