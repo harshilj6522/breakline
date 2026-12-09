@@ -1,0 +1,2213 @@
+{
+ "_note": "Contactors and fuses from the attached LS, TDK and Eaton PDFs and the PEC website. Overcurrent entries are [A, s]; 1e9 s = continuous. Fuse curves are melting (pre-arcing) time vs prospective current, digitized from catalog charts (about +/-5% in current). PEC publishes only a 4-point time band, stored as [A, min s, max s]. Industry parts added from manufacturer datasheets found by web search (TE, Sensata, Gigavac, Panasonic, Hongfa, Mersen).",
+ "fuses": [
+  {
+   "part": "EVR40-550",
+   "maker": "Eaton Bussmann",
+   "i_rated": 550,
+   "v_rated": 500,
+   "breaking_capacity": 50000,
+   "tau_tested": 0.001,
+   "i_min_break": 1100,
+   "i2t_clearing": 440600,
+   "i2t_prearc": 119080,
+   "derate": {
+    "-40": 1.25,
+    "-20": 1.17,
+    "0": 1.11,
+    "20": 1.0,
+    "40": 0.91,
+    "60": 0.81,
+    "80": 0.71,
+    "100": 0.6
+   },
+   "curve": [
+    [
+     759.0,
+     1000.0
+    ],
+    [
+     849.0,
+     562.341325
+    ],
+    [
+     950.0,
+     316.227766
+    ],
+    [
+     1073.0,
+     177.827941
+    ],
+    [
+     1192.0,
+     100.0
+    ],
+    [
+     1327.0,
+     56.234133
+    ],
+    [
+     1467.0,
+     31.622777
+    ],
+    [
+     1614.0,
+     17.782794
+    ],
+    [
+     1760.0,
+     10.0
+    ],
+    [
+     1916.0,
+     5.623413
+    ],
+    [
+     2087.0,
+     3.162278
+    ],
+    [
+     2269.0,
+     1.778279
+    ],
+    [
+     2462.0,
+     1.0
+    ],
+    [
+     2671.0,
+     0.562341
+    ],
+    [
+     2895.0,
+     0.316228
+    ],
+    [
+     3150.0,
+     0.177828
+    ],
+    [
+     3417.0,
+     0.1
+    ],
+    [
+     3673.0,
+     0.056234
+    ],
+    [
+     3947.0,
+     0.031623
+    ],
+    [
+     4260.0,
+     0.017783
+    ],
+    [
+     4732.0,
+     0.01
+    ],
+    [
+     5472.0,
+     0.005623
+    ],
+    [
+     6506.0,
+     0.003162
+    ],
+    [
+     7905.0,
+     0.001778
+    ],
+    [
+     9984.0,
+     0.001
+    ],
+    [
+     13490.0,
+     0.000562
+    ],
+    [
+     18399.0,
+     0.000316
+    ],
+    [
+     25434.0,
+     0.000178
+    ],
+    [
+     34376.0,
+     0.0001
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Eaton Bussmann EV fuse catalog EMOB0062 (attached), p.39-41; curve digitized from p.41 chart; tau listed as 1~3 ms (1 ms used); Kt from p.84",
+   "placeholder": false,
+   "datasheet_url": "https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/bussmann-electric-vehicles-fuses/catalogs/eaton-ev-fuse-catalogue-emob0062-en-us.pdf",
+   "source_short": "Eaton EV fuse catalog (attached), pp. 39–41",
+   "graph": {
+    "src": "eaton-evr40.png",
+    "i": [
+     10,
+     100000.0
+    ],
+    "t": [
+     0.0001,
+     3026
+    ],
+    "label": "Eaton EV fuse catalog p. 41, EVR40 family (350–600 A)"
+   }
+  },
+  {
+   "part": "EVR40-600",
+   "maker": "Eaton Bussmann",
+   "i_rated": 600,
+   "v_rated": 500,
+   "breaking_capacity": 50000,
+   "tau_tested": 0.001,
+   "i_min_break": 1200,
+   "i2t_clearing": 544000,
+   "i2t_prearc": 147020,
+   "derate": {
+    "-40": 1.25,
+    "-20": 1.17,
+    "0": 1.11,
+    "20": 1.0,
+    "40": 0.91,
+    "60": 0.81,
+    "80": 0.71,
+    "100": 0.6
+   },
+   "curve": [
+    [
+     848.0,
+     1000.0
+    ],
+    [
+     940.0,
+     562.341325
+    ],
+    [
+     1055.0,
+     316.227766
+    ],
+    [
+     1168.0,
+     177.827941
+    ],
+    [
+     1317.0,
+     100.0
+    ],
+    [
+     1478.0,
+     56.234133
+    ],
+    [
+     1639.0,
+     31.622777
+    ],
+    [
+     1801.0,
+     17.782794
+    ],
+    [
+     1973.0,
+     10.0
+    ],
+    [
+     2152.0,
+     5.623413
+    ],
+    [
+     2323.0,
+     3.162278
+    ],
+    [
+     2517.0,
+     1.778279
+    ],
+    [
+     2731.0,
+     1.0
+    ],
+    [
+     2958.0,
+     0.562341
+    ],
+    [
+     3220.0,
+     0.316228
+    ],
+    [
+     3499.0,
+     0.177828
+    ],
+    [
+     3786.0,
+     0.1
+    ],
+    [
+     4064.0,
+     0.056234
+    ],
+    [
+     4353.0,
+     0.031623
+    ],
+    [
+     4711.0,
+     0.017783
+    ],
+    [
+     5248.0,
+     0.01
+    ],
+    [
+     6136.0,
+     0.005623
+    ],
+    [
+     7286.0,
+     0.003162
+    ],
+    [
+     8913.0,
+     0.001778
+    ],
+    [
+     11255.0,
+     0.001
+    ],
+    [
+     14919.0,
+     0.000562
+    ],
+    [
+     20476.0,
+     0.000316
+    ],
+    [
+     28306.0,
+     0.000178
+    ],
+    [
+     38019.0,
+     0.0001
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Eaton Bussmann EV fuse catalog EMOB0062 (attached), p.39-41; curve digitized from p.41 chart; tau listed as 1~3 ms (1 ms used); Kt from p.84",
+   "placeholder": false,
+   "datasheet_url": "https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/bussmann-electric-vehicles-fuses/catalogs/eaton-ev-fuse-catalogue-emob0062-en-us.pdf",
+   "source_short": "Eaton EV fuse catalog (attached), pp. 39–41",
+   "graph": {
+    "src": "eaton-evr40.png",
+    "i": [
+     10,
+     100000.0
+    ],
+    "t": [
+     0.0001,
+     3026
+    ],
+    "label": "Eaton EV fuse catalog p. 41, EVR40 family (350–600 A)"
+   }
+  },
+  {
+   "part": "EVKR60-550",
+   "maker": "Eaton Bussmann",
+   "i_rated": 550,
+   "v_rated": 900,
+   "breaking_capacity": 25000,
+   "tau_tested": 0.001,
+   "i_min_break": 2000,
+   "i2t_clearing": 271700,
+   "i2t_prearc": 100600,
+   "derate": {
+    "-40": 1.25,
+    "-20": 1.17,
+    "0": 1.11,
+    "20": 1.0,
+    "40": 0.91,
+    "60": 0.81,
+    "80": 0.71,
+    "100": 0.6
+   },
+   "curve": [
+    [
+     1111.0,
+     177.827941
+    ],
+    [
+     1248.0,
+     100.0
+    ],
+    [
+     1399.0,
+     56.234133
+    ],
+    [
+     1562.0,
+     31.622777
+    ],
+    [
+     1736.0,
+     17.782794
+    ],
+    [
+     1909.0,
+     10.0
+    ],
+    [
+     2059.0,
+     5.623413
+    ],
+    [
+     2220.0,
+     3.162278
+    ],
+    [
+     2392.0,
+     1.778279
+    ],
+    [
+     2574.0,
+     1.0
+    ],
+    [
+     2765.0,
+     0.562341
+    ],
+    [
+     2959.0,
+     0.316228
+    ],
+    [
+     3174.0,
+     0.177828
+    ],
+    [
+     3410.0,
+     0.1
+    ],
+    [
+     3660.0,
+     0.056234
+    ],
+    [
+     3925.0,
+     0.031623
+    ],
+    [
+     4155.0,
+     0.017783
+    ],
+    [
+     4500.0,
+     0.01
+    ],
+    [
+     5022.0,
+     0.005623
+    ],
+    [
+     5990.0,
+     0.003162
+    ],
+    [
+     7678.0,
+     0.001778
+    ],
+    [
+     10168.0,
+     0.001
+    ],
+    [
+     13344.0,
+     0.000562
+    ],
+    [
+     17857.0,
+     0.000316
+    ],
+    [
+     24028.0,
+     0.000178
+    ],
+    [
+     31448.0,
+     0.0001
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Eaton Bussmann EV fuse catalog EMOB0062 (attached), p.63-65; curve digitized from p.65 chart; time constant not stated; Kt from p.84",
+   "placeholder": false,
+   "datasheet_url": "https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/bussmann-electric-vehicles-fuses/catalogs/eaton-ev-fuse-catalogue-emob0062-en-us.pdf",
+   "source_short": "Eaton EV fuse catalog (attached), pp. 63–65",
+   "graph": {
+    "src": "eaton-evkr60.png",
+    "i": [
+     100,
+     100000.0
+    ],
+    "t": [
+     0.0001,
+     1000
+    ],
+    "label": "Eaton EV fuse catalog p. 65, EVKR60 family"
+   }
+  },
+  {
+   "part": "EVKR60-600",
+   "maker": "Eaton Bussmann",
+   "i_rated": 600,
+   "v_rated": 900,
+   "breaking_capacity": 25000,
+   "tau_tested": 0.001,
+   "i_min_break": 2000,
+   "i2t_clearing": 370000,
+   "i2t_prearc": 136900,
+   "derate": {
+    "-40": 1.25,
+    "-20": 1.17,
+    "0": 1.11,
+    "20": 1.0,
+    "40": 0.91,
+    "60": 0.81,
+    "80": 0.71,
+    "100": 0.6
+   },
+   "curve": [
+    [
+     1248.0,
+     177.827941
+    ],
+    [
+     1413.0,
+     100.0
+    ],
+    [
+     1592.0,
+     56.234133
+    ],
+    [
+     1778.0,
+     31.622777
+    ],
+    [
+     1935.0,
+     17.782794
+    ],
+    [
+     2156.0,
+     10.0
+    ],
+    [
+     2368.0,
+     5.623413
+    ],
+    [
+     2596.0,
+     3.162278
+    ],
+    [
+     2830.0,
+     1.778279
+    ],
+    [
+     3041.0,
+     1.0
+    ],
+    [
+     3231.0,
+     0.562341
+    ],
+    [
+     3442.0,
+     0.316228
+    ],
+    [
+     3657.0,
+     0.177828
+    ],
+    [
+     3851.0,
+     0.1
+    ],
+    [
+     4062.0,
+     0.056234
+    ],
+    [
+     4339.0,
+     0.031623
+    ],
+    [
+     4672.0,
+     0.017783
+    ],
+    [
+     5084.0,
+     0.01
+    ],
+    [
+     5734.0,
+     0.005623
+    ],
+    [
+     6773.0,
+     0.003162
+    ],
+    [
+     8547.0,
+     0.001778
+    ],
+    [
+     11616.0,
+     0.001
+    ],
+    [
+     15601.0,
+     0.000562
+    ],
+    [
+     20858.0,
+     0.000316
+    ],
+    [
+     27757.0,
+     0.000178
+    ],
+    [
+     35927.0,
+     0.0001
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Eaton Bussmann EV fuse catalog EMOB0062 (attached), p.63-65; curve digitized from p.65 chart; time constant not stated; Kt from p.84",
+   "placeholder": false,
+   "datasheet_url": "https://www.eaton.com/content/dam/eaton/products/electrical-circuit-protection/fuses/bussmann-electric-vehicles-fuses/catalogs/eaton-ev-fuse-catalogue-emob0062-en-us.pdf",
+   "source_short": "Eaton EV fuse catalog (attached), pp. 63–65",
+   "graph": {
+    "src": "eaton-evkr60.png",
+    "i": [
+     100,
+     100000.0
+    ],
+    "t": [
+     0.0001,
+     1000
+    ],
+    "label": "Eaton EV fuse catalog p. 65, EVKR60 family"
+   }
+  },
+  {
+   "part": "EVFP-38-500 (2979)",
+   "maker": "PEC",
+   "i_rated": 500,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": null,
+   "i_min_break": null,
+   "i2t_clearing": null,
+   "i2t_prearc": null,
+   "derate": {},
+   "curve": [
+    [
+     1031.5,
+     45.12
+    ],
+    [
+     1068.9,
+     36.01
+    ],
+    [
+     1109.9,
+     28.73
+    ],
+    [
+     1152.3,
+     22.92
+    ],
+    [
+     1198.7,
+     18.29
+    ],
+    [
+     1244.6,
+     14.6
+    ],
+    [
+     1294.7,
+     11.65
+    ],
+    [
+     1346.7,
+     9.293
+    ],
+    [
+     1403.5,
+     7.415
+    ],
+    [
+     1462.8,
+     5.916
+    ],
+    [
+     1524.5,
+     4.721
+    ],
+    [
+     1591.8,
+     3.767
+    ],
+    [
+     1665.1,
+     3.006
+    ],
+    [
+     1745.2,
+     2.398
+    ],
+    [
+     1829.1,
+     1.914
+    ],
+    [
+     1920.6,
+     1.527
+    ],
+    [
+     2016.7,
+     1.218
+    ],
+    [
+     2121.6,
+     0.9722
+    ],
+    [
+     2232.0,
+     0.7757
+    ],
+    [
+     2352.5,
+     0.619
+    ],
+    [
+     2484.2,
+     0.4939
+    ],
+    [
+     2623.3,
+     0.3941
+    ],
+    [
+     2770.1,
+     0.3144
+    ],
+    [
+     2919.7,
+     0.2509
+    ],
+    [
+     3077.3,
+     0.2002
+    ],
+    [
+     3231.3,
+     0.1597
+    ],
+    [
+     3393.0,
+     0.1275
+    ],
+    [
+     3556.1,
+     0.1017
+    ],
+    [
+     3727.1,
+     0.08115
+    ],
+    [
+     3906.3,
+     0.06476
+    ],
+    [
+     4094.1,
+     0.05167
+    ],
+    [
+     4290.9,
+     0.04123
+    ],
+    [
+     4497.1,
+     0.0329
+    ],
+    [
+     4731.1,
+     0.02625
+    ],
+    [
+     4977.2,
+     0.02094
+    ],
+    [
+     5245.9,
+     0.01671
+    ],
+    [
+     5550.0,
+     0.01334
+    ],
+    [
+     5904.8,
+     0.01064
+    ],
+    [
+     6317.9,
+     0.00849
+    ],
+    [
+     6798.0,
+     0.006775
+    ],
+    [
+     7397.5,
+     0.005406
+    ],
+    [
+     8141.1,
+     0.004313
+    ],
+    [
+     9112.2,
+     0.003442
+    ]
+   ],
+   "curve_kind": "melting",
+   "band": [
+    [
+     550.0,
+     14400,
+     null
+    ],
+    [
+     1000,
+     5,
+     100
+    ],
+    [
+     1500,
+     0.5,
+     15
+    ],
+    [
+     2500,
+     null,
+     1
+    ]
+   ],
+   "source": "PEC EVFP-φ38 product page and PDF (operating-time table) + PEC 'EVF-φ38 I-T' chart EVFP-ALL (attached, room temp, test fixture): 500 A curve digitized 3.4 ms-45 s; PEC drawing G2979-0-2 rev 2 (03 Jul 2020, attached): breaking capacity 30,000 A @ 500 VDC, part no. 29790010",
+   "placeholder": false,
+   "datasheet_url": "https://www.pecj.co.jp/en/fuse/ev/evfp_38.html",
+   "source_short": "PEC EVFP-φ38 drawing rev 2 + I-T chart (attached)",
+   "graph": {
+    "src": "pec-evfp38.png",
+    "i": [
+     500,
+     20000
+    ],
+    "t": [
+     0.0001,
+     100
+    ],
+    "label": "PEC EVF-φ38 time-current chart, EVFP-ALL (350–500 A)"
+   }
+  },
+  {
+   "part": "EVFP-38x64-600 (2970)",
+   "maker": "PEC",
+   "i_rated": 600,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": null,
+   "i_min_break": null,
+   "i2t_clearing": null,
+   "i2t_prearc": null,
+   "derate": {},
+   "curve": [],
+   "curve_kind": "band",
+   "band": [
+    [
+     660.0,
+     14400,
+     null
+    ],
+    [
+     1200,
+     5,
+     100
+    ],
+    [
+     1800,
+     0.5,
+     15
+    ],
+    [
+     3000,
+     null,
+     1
+    ]
+   ],
+   "source": "EVFP-38×64 DC500V: https://www.pecj.co.jp/en/fuse/ev/evfp_3864.html; PEC website and product PDF (pecj.co.jp); breaking capacity 16 kA per product PDF (web page says 30 kA); no min breaking current, L/R, I2t or derating published; PEC drawing G2970-0-4 rev 4 (03 Jul 2020, attached): EVFP-38x64, breaking capacity 30,000 A @ 500 VDC, operating -40..100 C, performance per PES-A52-079, 600 A part no. 29700010",
+   "placeholder": false,
+   "datasheet_url": "https://www.pecj.co.jp/en/fuse/ev/evfp_3864.html",
+   "source_short": "PEC EVFP-38x64 drawing rev 4 (attached)"
+  },
+  {
+   "part": "MEV50A450-45G",
+   "maker": "Mersen",
+   "i_rated": 450,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": 0.0025,
+   "i_min_break": 2000,
+   "i2t_clearing": 310000,
+   "i2t_prearc": 40470,
+   "derate": {
+    "-30": 1.2,
+    "-20": 1.16,
+    "-10": 1.12,
+    "0": 1.08,
+    "10": 1.04,
+    "20": 1.0,
+    "30": 0.96,
+    "40": 0.92,
+    "50": 0.88,
+    "60": 0.84,
+    "65": 0.82,
+    "70": 0.8,
+    "80": 0.75
+   },
+   "curve": [
+    [
+     836.5,
+     97.0
+    ],
+    [
+     872.8,
+     72.41
+    ],
+    [
+     910.6,
+     54.05
+    ],
+    [
+     946.7,
+     40.35
+    ],
+    [
+     994.7,
+     28.0
+    ],
+    [
+     1034.1,
+     20.9
+    ],
+    [
+     1078.9,
+     15.6
+    ],
+    [
+     1125.7,
+     11.64
+    ],
+    [
+     1174.5,
+     8.693
+    ],
+    [
+     1225.3,
+     6.489
+    ],
+    [
+     1278.4,
+     4.844
+    ],
+    [
+     1333.8,
+     3.616
+    ],
+    [
+     1391.6,
+     2.699
+    ],
+    [
+     1451.9,
+     2.015
+    ],
+    [
+     1514.8,
+     1.504
+    ],
+    [
+     1591.6,
+     1.123
+    ],
+    [
+     1660.6,
+     0.8381
+    ],
+    [
+     1738.7,
+     0.6256
+    ],
+    [
+     1820.4,
+     0.467
+    ],
+    [
+     1912.7,
+     0.3486
+    ],
+    [
+     2009.8,
+     0.2602
+    ],
+    [
+     2096.8,
+     0.1942
+    ],
+    [
+     2203.2,
+     0.145
+    ],
+    [
+     2315.0,
+     0.1082
+    ],
+    [
+     2432.4,
+     0.0808
+    ],
+    [
+     2573.9,
+     0.06031
+    ],
+    [
+     2704.5,
+     0.04502
+    ],
+    [
+     2841.6,
+     0.03361
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Mersen EVpack-fuse MEV55C & MEV50A datasheet DS-DCMEV5055-05-0225-EN (attached): ratings p.3, MEV50A-45G pre-arcing curves p.9 (digitized, prospective current at 1 ms time constant, points >= 30 ms only)",
+   "placeholder": false,
+   "datasheet_url": "https://www.mersen.com/sites/default/files/files_imported_ep/DS-EVpack-Fuse-MEV50-500VDC-EN.pdf",
+   "source_short": "Mersen MEV50A datasheet (attached), pp. 3, 9",
+   "graph": {
+    "src": "mersen-mev50a-45g.png",
+    "i": [
+     100,
+     30016
+    ],
+    "t": [
+     0.0001,
+     100
+    ],
+    "label": "Mersen MEV50A-45G datasheet p. 9 (400–800 A)"
+   }
+  },
+  {
+   "part": "MEV50A500-45G",
+   "maker": "Mersen",
+   "i_rated": 500,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": 0.0025,
+   "i_min_break": 2000,
+   "i2t_clearing": 400000,
+   "i2t_prearc": 51210,
+   "derate": {
+    "-30": 1.2,
+    "-20": 1.16,
+    "-10": 1.12,
+    "0": 1.08,
+    "10": 1.04,
+    "20": 1.0,
+    "30": 0.96,
+    "40": 0.92,
+    "50": 0.88,
+    "60": 0.84,
+    "65": 0.82,
+    "70": 0.8,
+    "80": 0.75
+   },
+   "curve": [
+    [
+     994.7,
+     67.3
+    ],
+    [
+     1045.2,
+     46.7
+    ],
+    [
+     1166.2,
+     19.42
+    ],
+    [
+     1292.1,
+     10.06
+    ],
+    [
+     1396.5,
+     6.031
+    ],
+    [
+     1552.7,
+     3.124
+    ],
+    [
+     1602.9,
+     2.332
+    ],
+    [
+     1751.0,
+     1.398
+    ],
+    [
+     1826.9,
+     1.044
+    ],
+    [
+     1919.5,
+     0.779
+    ],
+    [
+     1995.6,
+     0.5815
+    ],
+    [
+     2274.4,
+     0.2419
+    ],
+    [
+     2573.9,
+     0.1164
+    ],
+    [
+     2704.5,
+     0.08693
+    ],
+    [
+     2841.6,
+     0.06489
+    ],
+    [
+     3017.6,
+     0.04185
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Mersen EVpack-fuse MEV55C & MEV50A datasheet DS-DCMEV5055-05-0225-EN (attached): ratings p.3, MEV50A-45G pre-arcing curves p.9 (digitized, prospective current at 1 ms time constant, points >= 30 ms only)",
+   "placeholder": false,
+   "datasheet_url": "https://www.mersen.com/sites/default/files/files_imported_ep/DS-EVpack-Fuse-MEV50-500VDC-EN.pdf",
+   "source_short": "Mersen MEV50A datasheet (attached), pp. 3, 9",
+   "graph": {
+    "src": "mersen-mev50a-45g.png",
+    "i": [
+     100,
+     30016
+    ],
+    "t": [
+     0.0001,
+     100
+    ],
+    "label": "Mersen MEV50A-45G datasheet p. 9 (400–800 A)"
+   }
+  },
+  {
+   "part": "MEV50A550-45G",
+   "maker": "Mersen",
+   "i_rated": 550,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": 0.0025,
+   "i_min_break": 2000,
+   "i2t_clearing": 475000,
+   "i2t_prearc": 61970,
+   "derate": {
+    "-30": 1.2,
+    "-20": 1.16,
+    "-10": 1.12,
+    "0": 1.08,
+    "10": 1.04,
+    "20": 1.0,
+    "30": 0.96,
+    "40": 0.92,
+    "50": 0.88,
+    "60": 0.84,
+    "65": 0.82,
+    "70": 0.8,
+    "80": 0.75
+   },
+   "curve": [
+    [
+     1016.0,
+     97.0
+    ],
+    [
+     1060.0,
+     72.41
+    ],
+    [
+     1109.9,
+     54.05
+    ],
+    [
+     1158.0,
+     40.35
+    ],
+    [
+     1208.1,
+     30.12
+    ],
+    [
+     1260.5,
+     22.48
+    ],
+    [
+     1324.4,
+     16.78
+    ],
+    [
+     1381.8,
+     12.53
+    ],
+    [
+     1441.7,
+     9.352
+    ],
+    [
+     1509.4,
+     6.981
+    ],
+    [
+     1580.4,
+     5.211
+    ],
+    [
+     1648.9,
+     3.89
+    ],
+    [
+     1720.3,
+     2.904
+    ],
+    [
+     1807.6,
+     2.168
+    ],
+    [
+     1885.9,
+     1.618
+    ],
+    [
+     2009.8,
+     1.208
+    ],
+    [
+     2126.7,
+     0.8381
+    ],
+    [
+     2250.4,
+     0.5815
+    ],
+    [
+     2347.9,
+     0.4341
+    ],
+    [
+     2449.6,
+     0.324
+    ],
+    [
+     2592.2,
+     0.2248
+    ],
+    [
+     2743.0,
+     0.156
+    ],
+    [
+     2861.8,
+     0.1164
+    ],
+    [
+     3007.0,
+     0.08693
+    ],
+    [
+     3204.5,
+     0.06031
+    ],
+    [
+     3415.0,
+     0.04185
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Mersen EVpack-fuse MEV55C & MEV50A datasheet DS-DCMEV5055-05-0225-EN (attached): ratings p.3, MEV50A-45G pre-arcing curves p.9 (digitized, prospective current at 1 ms time constant, points >= 30 ms only)",
+   "placeholder": false,
+   "datasheet_url": "https://www.mersen.com/sites/default/files/files_imported_ep/DS-EVpack-Fuse-MEV50-500VDC-EN.pdf",
+   "source_short": "Mersen MEV50A datasheet (attached), pp. 3, 9",
+   "graph": {
+    "src": "mersen-mev50a-45g.png",
+    "i": [
+     100,
+     30016
+    ],
+    "t": [
+     0.0001,
+     100
+    ],
+    "label": "Mersen MEV50A-45G datasheet p. 9 (400–800 A)"
+   }
+  },
+  {
+   "part": "MEV50A600-45G",
+   "maker": "Mersen",
+   "i_rated": 600,
+   "v_rated": 500,
+   "breaking_capacity": 30000,
+   "tau_tested": 0.0025,
+   "i_min_break": 2000,
+   "i2t_clearing": 565000,
+   "i2t_prearc": 73750,
+   "derate": {
+    "-30": 1.2,
+    "-20": 1.16,
+    "-10": 1.12,
+    "0": 1.08,
+    "10": 1.04,
+    "20": 1.0,
+    "30": 0.96,
+    "40": 0.92,
+    "50": 0.88,
+    "60": 0.84,
+    "65": 0.82,
+    "70": 0.8,
+    "80": 0.75
+   },
+   "curve": [
+    [
+     1212.4,
+     77.9
+    ],
+    [
+     1769.7,
+     7.51
+    ],
+    [
+     1933.1,
+     3.89
+    ],
+    [
+     2009.8,
+     2.904
+    ],
+    [
+     2134.2,
+     2.168
+    ],
+    [
+     2441.0,
+     0.779
+    ],
+    [
+     2638.4,
+     0.5024
+    ],
+    [
+     2954.3,
+     0.2419
+    ],
+    [
+     3049.8,
+     0.1806
+    ],
+    [
+     3148.3,
+     0.1348
+    ],
+    [
+     3439.2,
+     0.0808
+    ],
+    [
+     3626.4,
+     0.05211
+    ],
+    [
+     4003.6,
+     0.03124
+    ]
+   ],
+   "curve_kind": "melting",
+   "source": "Mersen EVpack-fuse MEV55C & MEV50A datasheet DS-DCMEV5055-05-0225-EN (attached): ratings p.3, MEV50A-45G pre-arcing curves p.9 (digitized, prospective current at 1 ms time constant, points >= 30 ms only)",
+   "placeholder": false,
+   "datasheet_url": "https://www.mersen.com/sites/default/files/files_imported_ep/DS-EVpack-Fuse-MEV50-500VDC-EN.pdf",
+   "source_short": "Mersen MEV50A datasheet (attached), pp. 3, 9",
+   "graph": {
+    "src": "mersen-mev50a-45g.png",
+    "i": [
+     100,
+     30016
+    ],
+    "t": [
+     0.0001,
+     100
+    ],
+    "label": "Mersen MEV50A-45G datasheet p. 9 (400–800 A)"
+   }
+  }
+ ],
+ "contactors": [
+  {
+   "part": "GER-100ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 100,
+   "v_max": 500,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 200,
+     "note": "switch-off life, 100 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1000,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     100,
+     1000000000.0
+    ],
+    [
+     150,
+     900
+    ],
+    [
+     225,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.7"
+  },
+  {
+   "part": "GER-150ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 150,
+   "v_max": 500,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 300,
+     "note": "switch-off life, 100 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1500,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     150,
+     1000000000.0
+    ],
+    [
+     225,
+     900
+    ],
+    [
+     320,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.7"
+  },
+  {
+   "part": "GER-200ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 200,
+   "v_max": 500,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 300,
+     "note": "switch-off life, 100 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1500,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     200,
+     1000000000.0
+    ],
+    [
+     300,
+     120
+    ],
+    [
+     400,
+     500
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.7"
+  },
+  {
+   "part": "GER-250ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 250,
+   "v_max": 500,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 400,
+     "note": "switch-off life, 100 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 2500,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     250,
+     1000000000.0
+    ],
+    [
+     350,
+     900
+    ],
+    [
+     500,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.7"
+  },
+  {
+   "part": "GER-400ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 400,
+   "v_max": 500,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 800,
+     "note": "switch-off life, 200 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 3200,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     600,
+     900
+    ],
+    [
+     900,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.7",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.7"
+  },
+  {
+   "part": "GER-M100ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 100,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 1000,
+     "current": 50,
+     "note": "electrical life, 1000 cycles"
+    },
+    {
+     "voltage": 800,
+     "current": 50,
+     "note": "electrical life, 3000 cycles"
+    },
+    {
+     "voltage": 600,
+     "current": 60,
+     "note": "electrical life, 3000 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1000,
+     "note": "max switching current, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     100,
+     1000000000.0
+    ],
+    [
+     150,
+     900
+    ],
+    [
+     225,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.8",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.8"
+  },
+  {
+   "part": "GER-M150ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 150,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 1000,
+     "current": 75,
+     "note": "electrical life, 1000 cycles"
+    },
+    {
+     "voltage": 800,
+     "current": 90,
+     "note": "electrical life, 3000 cycles"
+    },
+    {
+     "voltage": 600,
+     "current": 120,
+     "note": "electrical life, 3000 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1000,
+     "note": "max switching current, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     150,
+     1000000000.0
+    ],
+    [
+     225,
+     120
+    ],
+    [
+     320,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.9",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.9"
+  },
+  {
+   "part": "GER-M250ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 250,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 1000,
+     "current": 125,
+     "note": "electrical life, 1000 cycles"
+    },
+    {
+     "voltage": 800,
+     "current": 150,
+     "note": "electrical life, 3000 cycles"
+    },
+    {
+     "voltage": 600,
+     "current": 200,
+     "note": "electrical life, 3000 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 2000,
+     "note": "max switching current, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     250,
+     1000000000.0
+    ],
+    [
+     350,
+     900
+    ],
+    [
+     500,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.9",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.9"
+  },
+  {
+   "part": "GER-M400ST",
+   "maker": "LS ELECTRIC",
+   "i_cont": 400,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 1000,
+     "current": 200,
+     "note": "electrical life, 1000 cycles"
+    },
+    {
+     "voltage": 800,
+     "current": 250,
+     "note": "electrical life, 3000 cycles"
+    },
+    {
+     "voltage": 600,
+     "current": 300,
+     "note": "electrical life, 3000 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 3200,
+     "note": "max switching current, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     500,
+     900
+    ],
+    [
+     750,
+     120
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.9",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.9"
+  },
+  {
+   "part": "GER-M300ST G2",
+   "maker": "LS ELECTRIC",
+   "i_cont": 300,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 500,
+     "current": 250,
+     "note": "make & break, 100 ops"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 800,
+     "current": 800,
+     "note": "max cut-off, 1 cycle"
+    },
+    {
+     "voltage": 500,
+     "current": 1800,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     300,
+     1000000000.0
+    ],
+    [
+     500,
+     340
+    ],
+    [
+     600,
+     165
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.9",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.9"
+  },
+  {
+   "part": "GER-M400ST G2",
+   "maker": "LS ELECTRIC",
+   "i_cont": 400,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 500,
+     "current": 400,
+     "note": "make & break, 100 ops"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 800,
+     "current": 1300,
+     "note": "max cut-off, 1 cycle"
+    },
+    {
+     "voltage": 500,
+     "current": 2000,
+     "note": "max cut-off, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     500,
+     100
+    ],
+    [
+     700,
+     30
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "LS e-Mobility Catalog EV_Relay_Catalog_EN_230822, p.9",
+   "datasheet_url": "https://www.lsems.com/en/business/ev-relay/info/download/catalog/EV_Relay_Catalog_EN_230822.pdf",
+   "source_short": "LS EV relay catalog (attached), p.9"
+  },
+  {
+   "part": "HVC200A",
+   "maker": "TDK",
+   "i_cont": 200,
+   "v_max": 1000,
+   "break_repeatable": [],
+   "break_one_time": [],
+   "overcurrent": [],
+   "i2t_withstand": null,
+   "source": "TDK HVC Product Brief 2020, p.4 (no breaking or overcurrent ratings in brief)",
+   "datasheet_url": "https://www.tdk-electronics.tdk.com/download/2060308/f079a6949d9c5aeecf8c0c5cea05d741/high-voltage-contactor-pb.pdf",
+   "source_short": "TDK HVC product brief (attached), p.4"
+  },
+  {
+   "part": "HVC300A",
+   "maker": "TDK",
+   "i_cont": 300,
+   "v_max": 1000,
+   "break_repeatable": [],
+   "break_one_time": [],
+   "overcurrent": [],
+   "i2t_withstand": null,
+   "source": "TDK HVC Product Brief 2020, p.4 (no breaking or overcurrent ratings in brief)",
+   "datasheet_url": "https://www.tdk-electronics.tdk.com/download/2060308/f079a6949d9c5aeecf8c0c5cea05d741/high-voltage-contactor-pb.pdf",
+   "source_short": "TDK HVC product brief (attached), p.4"
+  },
+  {
+   "part": "HVC500B",
+   "maker": "TDK",
+   "i_cont": 500,
+   "v_max": 1000,
+   "break_repeatable": [],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 2000,
+     "note": "max cut-off, 1 operation, tau <= 1 ms"
+    }
+   ],
+   "overcurrent": [
+    [
+     500,
+     1000000000.0
+    ],
+    [
+     600,
+     600
+    ],
+    [
+     750,
+     60
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "TDK HVC500B-24 datasheet (B88269X1180C011): Ith 500 A; temporary overcurrent 600 A for 10 min, 750 A for 1 min; max cut-off 2000 A at 450 V, 1 operation, tau <= 1 ms",
+   "datasheet_url": "https://www.tdk-electronics.tdk.com/inf/100/ds/HVC500B_24.pdf",
+   "source_short": "TDK HVC500B-24 datasheet"
+  },
+  {
+   "part": "HVC500B-E (dual coil)",
+   "maker": "TDK",
+   "i_cont": 500,
+   "v_max": 1000,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 300,
+     "note": "dual coil, 3000 switch on/off, unipolar (series-level claim)"
+    },
+    {
+     "voltage": 750,
+     "current": 300,
+     "note": "dual coil, 1000 switch on/off (series-level claim)"
+    }
+   ],
+   "break_one_time": [],
+   "overcurrent": [],
+   "i2t_withstand": null,
+   "source": "TDK HVC Product Brief 2020, p.3 and p.5",
+   "datasheet_url": "https://www.tdk-electronics.tdk.com/download/2060308/f079a6949d9c5aeecf8c0c5cea05d741/high-voltage-contactor-pb.pdf",
+   "source_short": "TDK HVC product brief (attached), p.4"
+  },
+  {
+   "part": "EVC 500",
+   "maker": "TE Connectivity",
+   "i_cont": 500,
+   "v_max": 450,
+   "break_repeatable": [],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 1560,
+     "note": "limiting break current, forward, resistive, 1x"
+    }
+   ],
+   "overcurrent": [
+    [
+     500,
+     1000000000.0
+    ],
+    [
+     500,
+     450
+    ],
+    [
+     1000,
+     60
+    ],
+    [
+     2000,
+     15
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "TE EVC 500 Main Contactor datasheet (docs.rs-online.com/0382/0900766b8131b05e.pdf); 500 A at 85 C with 214 mm2; overloads with 107 mm2; 450-900 V variants exist",
+   "datasheet_url": "https://docs.rs-online.com/0382/0900766b8131b05e.pdf",
+   "source_short": "TE EVC 500 datasheet"
+  },
+  {
+   "part": "EVC 250-800",
+   "maker": "TE Connectivity",
+   "i_cont": 250,
+   "v_max": 800,
+   "break_repeatable": [
+    {
+     "voltage": 800,
+     "current": 100,
+     "note": "forward, 5000x"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 800,
+     "current": 700,
+     "note": "forward, 1x"
+    }
+   ],
+   "overcurrent": [
+    [
+     250,
+     1000000000.0
+    ],
+    [
+     400,
+     300
+    ],
+    [
+     600,
+     60
+    ],
+    [
+     6000,
+     0.02
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "TE EVC 250-800 Main Contactor datasheet ENG_DS_V23720-X0000-A002_0617; 250 A at 85 C; max switching 900 V",
+   "datasheet_url": "https://www.dalroad.com/wp-content/uploads/2018/01/ENG_DS_V23720-X0000-A002_0617.pdf",
+   "source_short": "TE EVC 250-800 datasheet"
+  },
+  {
+   "part": "STEV400A",
+   "maker": "Sensata",
+   "i_cont": 400,
+   "v_max": 450,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 400,
+     "note": "switch-off 1000 times"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 2000,
+     "note": "max breaking current, 1 op (datasheet also lists 2500 A x1; lower value used)"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     500,
+     2000
+    ],
+    [
+     750,
+     200
+    ],
+    [
+     1000,
+     65
+    ],
+    [
+     1350,
+     28
+    ],
+    [
+     4000,
+     0.005
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "Sensata STEV400A datasheet (sensata.com); rated switching 450 V, max switching 1000 V; 85 C, busbar >= 200 mm2",
+   "datasheet_url": "https://www.sensata.com/sites/default/files/a/sensata-el-stev400a-datasheet.pdf",
+   "source_short": "Sensata STEV400A datasheet"
+  },
+  {
+   "part": "HX460",
+   "maker": "Sensata Gigavac",
+   "i_cont": 400,
+   "v_max": 1500,
+   "break_repeatable": [
+    {
+     "voltage": 1000,
+     "current": 600,
+     "note": "make & break, 5000 cycles"
+    },
+    {
+     "voltage": 1200,
+     "current": 500,
+     "note": "make & break, 5000 cycles"
+    },
+    {
+     "voltage": 1500,
+     "current": 400,
+     "note": "make & break, 5000 cycles"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 1000,
+     "current": 2700,
+     "note": "fault interrupt, 2 iterations"
+    },
+    {
+     "voltage": 1250,
+     "current": 1500,
+     "note": "fault interrupt, 10 iterations"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     8000,
+     0.05
+    ],
+    [
+     10000,
+     0.002
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "Sensata Gigavac HX460 datasheet (2023); 400 A continuous with 203 mm2 at 85 C (600 A / 1000 A with larger conductors); 5000 A @ 400 V break also listed",
+   "datasheet_url": "https://www.sensata.com/sites/default/files/a/sensata-gigavac-hx460-series-open-epoxy-contactors-datasheet.pdf",
+   "source_short": "Sensata Gigavac HX460 datasheet"
+  },
+  {
+   "part": "AEVA1251 (EV-A)",
+   "maker": "Panasonic",
+   "i_cont": 250,
+   "v_max": 500,
+   "break_repeatable": [],
+   "break_one_time": [
+    {
+     "voltage": 500,
+     "current": 1800,
+     "note": "cut-off, min. 1 operation"
+    }
+   ],
+   "overcurrent": [
+    [
+     250,
+     1000000000.0
+    ],
+    [
+     8000,
+     0.005
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "Panasonic EV-A Series product page (na.industrial.panasonic.com); 250 A with 50 mm2; 8000 A short circuit max 5 ms",
+   "datasheet_url": "https://na.industrial.panasonic.com/products/relays-contactors/mechanical-power-relays/lineup/automotive/series/121461",
+   "source_short": "Panasonic EV-A product page"
+  },
+  {
+   "part": "HFE82V-400M",
+   "maker": "Hongfa",
+   "i_cont": 400,
+   "v_max": 800,
+   "break_repeatable": [
+    {
+     "voltage": 450,
+     "current": 200,
+     "note": "breaking 3000 ops"
+    }
+   ],
+   "break_one_time": [
+    {
+     "voltage": 450,
+     "current": 2000,
+     "note": "max breaking current, 1 op"
+    }
+   ],
+   "overcurrent": [
+    [
+     400,
+     1000000000.0
+    ],
+    [
+     500,
+     2000
+    ],
+    [
+     1350,
+     15
+    ],
+    [
+     2000,
+     10
+    ],
+    [
+     3000,
+     5
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "Hongfa HFE82V-400M datasheet (mirror img.klsele.com); max switching 800 V; 85 C, wire >= 200 mm2",
+   "datasheet_url": "https://www.hongfa.com/product/dc-relay/HFE82V-400M",
+   "source_short": "Hongfa HFE82V-400M datasheet"
+  },
+  {
+   "part": "EV200 (Kilovac)",
+   "maker": "TE Connectivity",
+   "i_cont": 500,
+   "v_max": 900,
+   "break_repeatable": [],
+   "break_one_time": [
+    {
+     "voltage": 320,
+     "current": 2000,
+     "note": "break only, 1 cycle"
+    }
+   ],
+   "overcurrent": [
+    [
+     500,
+     1000000000.0
+    ]
+   ],
+   "i2t_withstand": null,
+   "source": "TE Kilovac EV200 series datasheet (2007); 12-900 V contact rating; 500 A at 85 C with 400 mcm",
+   "datasheet_url": "https://www.rec-bms.com/datasheet/Technical_datasheet_Kilovac.pdf",
+   "source_short": "TE Kilovac EV200 datasheet"
+  }
+ ]
+}

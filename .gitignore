@@ -1,0 +1,24 @@
+# Ruflo local secrets and runtime data
+.env
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# Local tools, caches and working files (not part of Breakline)
+.DS_Store
+.venv/
+.pytest_cache/
+__pycache__/
+.claude/
+.claude-flow/
+.swarm/
+.playwright-mcp/
+.mcp.json
+CLAUDE.md
+site/.taste-skill/
+site/.claude-flow/
+site/shots/
+plots/
+web/

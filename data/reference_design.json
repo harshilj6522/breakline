@@ -1,0 +1,28 @@
+{
+  "_note": "Illustrative 400 V pack, not from any real program. Continuous current is one RMS value (30 min or more). Resistance, inductance, peak, ambient and cable are assumptions to replace.",
+  "pack": {
+    "name": "Reference 400 V pack",
+    "v_min": 280,
+    "v_nom": 400,
+    "v_max": 405,
+    "i_cont": 400,
+    "r_pack": 0.035,
+    "r_ext": 0.005,
+    "l_loop": 1.5e-05,
+    "i_peak": 700,
+    "t_peak": 10,
+    "t_amb_min": -40,
+    "t_amb_max": 65,
+    "cable_area_mm2": 150,
+    "cable_k": 143
+  },
+  "criteria": {
+    "breaking_margin": 1.2,
+    "cable_i2t_margin": 2.0,
+    "enclosure_factor": 1.0,
+    "cyclic_g": 1.6,
+    "overload_freq": "daily",
+    "contactor_break_basis": "one_time",
+    "weld_when_missing": "derive"
+  }
+}

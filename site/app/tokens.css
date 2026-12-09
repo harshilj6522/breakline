@@ -1,0 +1,65 @@
+/* Fuse Agent design tokens: the one source for both pages (index.html and checker.html).
+   Primitive values first, then the semantic names each page maps onto. */
+:root {
+  /* primitives */
+  --fa-grey-50: #eef0f3;  --fa-grey-100: #e2e5ea; --fa-grey-200: #d6d9de;
+  --fa-grey-500: #5d6470; --fa-grey-950: #0b0c0e; --fa-white: #ffffff;
+  --fa-cobalt-600: #1f2de6; --fa-cobalt-300: #8c97ff;
+  --fa-copper-600: #c45a12; --fa-copper-300: #f0904d;
+  --fa-green-700: #1d6b3f; --fa-green-100: #e2f1e7;
+  --fa-red-700: #9b2119;   --fa-red-100: #fbe4e1;
+  --fa-amber-700: #7a4f00; --fa-amber-100: #fbefd2;
+
+  /* type */
+  --fa-font-sans: "Instrument Sans", system-ui, sans-serif;
+  --fa-font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fa-display-weight: 500;
+  --fa-display-tracking: -0.028em;
+
+  /* shape (sharp) */
+  --fa-r-sm: 4px; --fa-r-md: 6px; --fa-r-lg: 8px;
+  --fa-tap: 44px;
+
+  /* semantic, light */
+  --fa-bg: var(--fa-grey-50);
+  --fa-surface: var(--fa-grey-100);
+  --fa-panel: var(--fa-white);
+  --fa-ink: var(--fa-grey-950);
+  --fa-muted: var(--fa-grey-500);
+  --fa-line: #d9dce1;
+  --fa-accent: var(--fa-cobalt-600);
+  --fa-accent-ink: var(--fa-white);
+  --fa-contactor: var(--fa-copper-600);
+  --fa-cable: #6b6f76;
+  --fa-pass: var(--fa-green-700); --fa-pass-bg: var(--fa-green-100);
+  --fa-fail: var(--fa-red-700);   --fa-fail-bg: var(--fa-red-100);
+  --fa-unv: var(--fa-amber-700);  --fa-unv-bg: var(--fa-amber-100);
+  --fa-chip: var(--fa-grey-100);
+}
+
+/* semantic, dark: only for pages that opt in with <html data-fa-auto> (the checker follows the system
+   setting; the landing page is light only) */
+@media (prefers-color-scheme: dark) {
+  :root[data-fa-auto]:not([data-theme="light"]) {
+    --fa-bg: var(--fa-grey-950); --fa-surface: #17181a; --fa-panel: #131417;
+    --fa-ink: var(--fa-grey-50); --fa-muted: #9ba1ab;
+    --fa-line: #2d3036;
+    --fa-accent: var(--fa-cobalt-300); --fa-accent-ink: var(--fa-grey-950);
+    --fa-contactor: var(--fa-copper-300); --fa-cable: #a3a8b0;
+    --fa-pass: #63c98b; --fa-pass-bg: #173826; --fa-fail: #f28b82; --fa-fail-bg: #3f1a17;
+    --fa-unv: #f0c062; --fa-unv-bg: #3a2d10; --fa-chip: #232529;
+    color-scheme: dark;
+  }
+}
+
+/* the viewer's own dark theme, when it sets data-theme="dark" on <html> */
+:root[data-fa-auto][data-theme="dark"] {
+  --fa-bg: var(--fa-grey-950); --fa-surface: #17181a; --fa-panel: #131417;
+  --fa-ink: var(--fa-grey-50); --fa-muted: #9ba1ab;
+  --fa-line: #2d3036;
+  --fa-accent: var(--fa-cobalt-300); --fa-accent-ink: var(--fa-grey-950);
+  --fa-contactor: var(--fa-copper-300); --fa-cable: #a3a8b0;
+  --fa-pass: #63c98b; --fa-pass-bg: #173826; --fa-fail: #f28b82; --fa-fail-bg: #3f1a17;
+  --fa-unv: #f0c062; --fa-unv-bg: #3a2d10; --fa-chip: #232529;
+  color-scheme: dark;
+}

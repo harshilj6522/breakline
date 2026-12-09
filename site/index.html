@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breakline: fuse and contactor checks for HV battery packs</title>
+<meta name="description" content="Screens every fuse and contactor for your pack, runs up to 15 datasheet checks on each pair and cites the page behind every number.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Breakline: fuse and contactor checks for HV battery packs">
+<meta property="og:description" content="Up to 15 datasheet checks on every fuse and contactor pair, each number cited to its page.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> : no domain yet, listed in the report -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  /* every value from tokens.css, shared with the checker */
+  --p-bg: var(--fa-bg); --p-surface: var(--fa-surface); --p-ink: var(--fa-ink); --p-muted: var(--fa-muted);
+  --p-accent: var(--fa-accent); --p-accent-ink: var(--fa-accent-ink); --p-action: var(--fa-accent); --p-action-ink: var(--fa-accent-ink);
+  --p-inv-bg: var(--fa-grey-950); --p-inv-surface: #17181a; --p-inv-ink: var(--fa-grey-50); --p-inv-muted: #8e8f92;
+  --p-inv-accent: var(--fa-grey-50); --p-inv-accent-ink: var(--fa-grey-950); --p-inv-action: var(--fa-grey-50); --p-inv-action-ink: var(--fa-grey-950);
+  --font-display: var(--fa-font-sans);
+  --font-text: var(--fa-font-sans);
+  --font-mono: var(--fa-font-mono);
+  --display-weight: var(--fa-display-weight);
+  --display-tracking: var(--fa-display-tracking);
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/search/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<!-- page CSS: only what sits inside a visual, and one --p-h per card group -->
+<style>
+  /* hero: the checker's time-current chart as a window on the lit ground */
+  .hero--split .hero__media { background: var(--ground-bg); }
+  .tcc { --u-r: 12px; }
+  .tcc__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .tcc__head b { font-weight: 500; }
+  .tcc__head .ui-meta { margin-left: auto; }
+  .tcc svg { display: block; width: 100%; height: auto; font: 11px var(--font-mono); }
+  .tcc .grid-l { stroke: var(--u-line); stroke-width: 1; }
+  .tcc .ax { fill: var(--u-muted); }
+  .tcc .c-fuse { stroke: var(--p-accent); stroke-width: 2.5; fill: none; }
+  .tcc .c-con { stroke: #c45a12; stroke-width: 2; }
+  .tcc .c-cable { stroke: #6b6f76; stroke-width: 1.5; fill: none; }
+  .tcc .c-dash { stroke-dasharray: 5 4; }
+  .tcc .c-fault { stroke: var(--u-ink); stroke-width: 1.5; }
+  .tcc .band { fill: #6c8e63; opacity: .22; }
+  .tcc .lbl { fill: var(--u-ink); }
+  .tcc__keys { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px 14px; font-size: 12px; color: var(--u-muted); border-top: 1px solid var(--u-line); }
+  .tcc__keys i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+
+  /* the app frame (sections-library.md app-frame, the whole recipe) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  /* the open pair: the checker's verdict list */
+  .vd__head { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--u-line); }
+  .vd__head .ui-title { font-size: 14px; }
+  .vd__head .ui-meta { margin-left: auto; }
+  @media (max-width: 639px) { .vd__head .ui-meta { display: none; } }
+  .vd__list { list-style: none; margin: 0; padding: 4px 20px; }
+  .vd__row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 14px; padding: 10px 0; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .vd__row b { grid-column: 2; font-weight: 500; color: var(--u-ink); }
+  .vd__row span { grid-column: 2; color: var(--u-text-2); font-size: 12px; font-family: var(--font-mono); }
+  .vd__st { grid-column: 1; grid-row: 1 / 3; align-self: start; justify-self: start; font-size: 12px; padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); }
+  .vd__st--pass { color: #1d6b3f; background: #e2f1e7; box-shadow: none; }
+  .vd__st--fail { color: #9b2119; background: #fbe4e1; box-shadow: none; }
+  .vd__st--unv { color: #7a4f00; background: #fbefd2; box-shadow: none; }
+
+  #sources .frame--split { --ratio: 70%; }
+  @media (max-width: 1279px) { #sources .frame--split { --ratio: 74%; } }
+  #features .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #features .panel { --p-h: 164px; } }
+
+  /* the limits list on the inverse ground */
+  .unv { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .unv li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 20px 0; border-bottom: 1px solid color-mix(in oklab, var(--ink) 18%, transparent); }
+  /* the name set across the close: the face's narrower width on a phone, so it stays on the lines */
+  @media (max-width: 639px) { #contact .close__word { font-stretch: 80%; } }
+  /* short windows (the claude.ai viewer, laptops): a section grows past one screen instead of letting
+     its content run under the next one; the product window keeps a fixed height there */
+  @media (max-height: 860px) and (min-width: 640px) {
+    main > section:not(.hero), footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
+    main > section:not(.hero) > .wrap, footer.closing > .wrap { height: auto; }
+    #checks .app { flex: none; height: max(420px, calc(100svh - 260px)); }
+  }
+  @media (max-height: 720px) and (min-width: 640px) {
+    main > .hero { height: auto; min-height: 100svh; }
+    main > .hero > .wrap { height: auto; }
+    .hero--split .hero__media { height: auto; min-height: 460px; }
+  }
+  /* hero: the pack circuit with its checks, on a light instrument panel */
+  .hero--split .hero__media.cx-media { background: radial-gradient(110% 80% at 75% 0%, #dfe4ff 0%, #eceef3 45%, #e4e7ec 100%); display: flex; align-items: center; justify-content: center; padding: 36px; position: relative; isolation: isolate; box-shadow: inset 0 0 0 1px rgba(11,12,14,.06); }
+  .cx-media::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(11,12,14,.13) 1px, transparent 1.2px); background-size: 22px 22px; mask-image: radial-gradient(90% 80% at 50% 45%, #000 35%, transparent 100%); pointer-events: none; }
+  .cx { --u-r: 16px; position: relative; width: 100%; color: var(--fa-ink); background: #fff; border: 1px solid rgba(11,12,14,.08); border-radius: 16px; box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 30px 60px -28px rgba(24,32,70,.35), 0 8px 20px -12px rgba(24,32,70,.18); overflow: hidden; }
+  .cx__head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid rgba(11,12,14,.07); font-size: 13px; }
+  .cx__head b { font-weight: 500; }
+  .cx__head .ui-meta { margin-left: auto; color: var(--fa-muted); font-family: var(--font-mono); font-size: 11.5px; }
+  .cx__stage { position: relative; padding: 10px 14px 4px; background: linear-gradient(180deg, #fff 0%, #fafbfc 100%); }
+  .cx__svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cx__wire { fill: none; stroke: #3a3f4a; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .cx__flow { fill: none; stroke: var(--fa-accent); stroke-width: 2; stroke-dasharray: 4 20; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(31,45,230,.55)); }
+  .cx__box { fill: #f5f6f8; stroke: #3a3f4a; stroke-width: 1.4; }
+  .cx__cell { stroke: url(#cxCell); stroke-width: 3; stroke-linecap: round; }
+  .cx__sym { font: 500 12.5px var(--font-text); fill: var(--fa-ink); }
+  .cx__fuse { fill: #eef0ff; stroke: var(--fa-accent); stroke-width: 1.6; filter: drop-shadow(0 2px 6px rgba(31,45,230,.25)); }
+  .cx__elem { fill: none; stroke: var(--fa-accent); stroke-width: 1.6; stroke-linecap: round; }
+  .cx__dot { fill: #fff; stroke: #3a3f4a; stroke-width: 1.6; }
+  .cx__lever { stroke: #c45a12; stroke-width: 3; stroke-linecap: round; }
+  .cx__lbl { font: 500 12.5px var(--font-text); fill: var(--fa-ink); }
+  .cx__sub { font: 11.5px var(--font-mono); fill: var(--fa-muted); }
+  .cx__lead { stroke: rgba(11,12,14,.3); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+  .cx__chip { position: absolute; display: grid; grid-template-columns: 14px auto; column-gap: 9px; row-gap: 2px; align-items: center; padding: 9px 13px 10px; background: rgba(255,255,255,.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(11,12,14,.08); border-radius: 12px; box-shadow: 0 10px 24px -14px rgba(24,32,70,.4), 0 2px 6px -2px rgba(24,32,70,.08); white-space: nowrap; }
+  .cx__chip b { font-weight: 500; color: var(--fa-ink); font-size: 12.5px; }
+  .cx__chip span:not(.cx__ok) { grid-column: 2; color: #4a505c; font-family: var(--font-mono); font-size: 11px; }
+  .cx__ok { width: 8px; height: 8px; margin-left: 3px; border-radius: 50%; background: #23a35d; box-shadow: 0 0 0 3px rgba(35,163,93,.16); }
+  .cx__sum { display: grid; gap: 10px; padding: 16px 20px 18px; border-top: 1px solid rgba(11,12,14,.07); }
+  .cx__bar { display: flex; gap: 3px; height: 6px; }
+  .cx__bar i { border-radius: 3px; }
+  .cx__p { background: linear-gradient(90deg, #1d8a4f, #3cc27a); } .cx__i { background: #e0a83a; } .cx__s { background: #e4e7ec; }
+  .cx__sum p { margin: 0; display: flex; gap: 12px; align-items: baseline; font-size: 13px; }
+  .cx__sum b { font-weight: 500; }
+  .cx__sum span { color: #4a505c; font-family: var(--font-mono); font-size: 11.5px; }
+  @media (max-width: 1279px) { .cx__chip { transform: scale(.86); transform-origin: left top; } }
+  @media (max-width: 1023px) { .hero--split .hero__media.cx-media { padding: 16px; } }
+  @media (max-width: 639px) { .cx__chip, .cx__lead, .cx__head .ui-meta, .cx__sum { display: none; } .hero--split .hero__media.cx-media { align-items: flex-start; padding: 12px; } }
+
+  /* the problem section: the load profile as the checker draws it */
+  .prof-frame { background: var(--ground-bg); padding: 32px; display: flex; align-items: flex-start; }
+  .prof { --u-r: 12px; width: 100%; }
+  .prof__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .prof__head b { font-weight: 500; }
+  .prof__head .ui-meta { white-space: normal; overflow: visible; text-overflow: clip; }
+  .prof svg { display: block; width: 100%; height: auto; font: 11px var(--font-mono); }
+  .prof__grid { stroke: var(--u-line); fill: none; }
+  .prof__ax { fill: var(--u-muted); }
+  .prof__rated { stroke: var(--u-muted); stroke-dasharray: 2 4; }
+  .prof__limit { stroke: #b3261e; stroke-dasharray: 6 4; stroke-width: 1.5; }
+  .prof__line { stroke: var(--p-accent); stroke-width: 2.2; fill: color-mix(in oklab, var(--p-accent) 8%, transparent); }
+  .prof__over { fill: #b3261e; opacity: .85; }
+  .prof__lbl { fill: var(--u-text-2); }
+  .prof__lbl--fail { fill: #9b2119; }
+  .prof__rows { list-style: none; margin: 0; padding: 4px 16px 10px; border-top: 1px solid var(--u-line); }
+  .prof__rows li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; font-size: 13px; color: var(--u-ink); }
+  .prof__rows li + li { border-top: 1px solid var(--u-line); }
+  .prof__rows em { font: 12px var(--font-mono); font-style: normal; color: var(--u-text-2); }
+  .prof .vd__st { justify-self: start; }
+  .cmp { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .cmp li { display: grid; gap: 4px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .cmp b { font-weight: 500; }
+  @media (max-width: 1023px) { .prof-frame { padding: 16px; } }
+
+  /* the physics section: one equation per card */
+  .fxg { margin-top: var(--s-7); row-gap: var(--s-5); }
+  .fxc { background: var(--fa-panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; display: grid; gap: 12px; align-content: start; }
+  .fxc h3 { margin: 0; font-size: var(--t-card); font-weight: 500; }
+  .fxc p { margin: 0; }
+  .fxm { font: 22px/1.5 "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif; color: var(--p-accent); white-space: nowrap; overflow-x: auto; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .fxm sub, .fxm sup { font-size: .68em; }
+  .fxm--long { font-size: 17px; display: flex; align-items: center; gap: 8px; padding: 2px 0 6px; }
+  .frac { display: inline-grid; text-align: center; line-height: 1.5; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px 1px; }
+  .frac > span:last-child { padding-top: 2px; }
+  @media (min-width: 640px) and (max-width: 1023px) { .fxg > .fxc { grid-column: span 6; } }
+
+  /* the busbar section: cross-sections and the heat map, coloured by the model's temperatures */
+  .bb { --u-r: 12px; width: 100%; padding-bottom: 12px; }
+  .bb svg { display: block; width: 100%; height: auto; font: 11px var(--font-mono); padding: 0 12px; box-sizing: border-box; }
+  .bb__sub { margin: 14px 16px 6px; font-size: 13px; font-weight: 500; color: var(--u-ink); }
+  .bb__nm { fill: var(--u-ink); font: 12px var(--font-text); }
+  .bb__pk { font: 500 15px var(--font-text); fill: var(--u-ink); }
+  .bb__st { fill: var(--u-muted); font: 11px var(--font-text); }
+  .bb__rl, .bb__ax { fill: var(--u-muted); }
+  .bb__rl { fill: var(--u-ink); font: 12px var(--font-text); }
+  .bb__tick { stroke: var(--u-ink); stroke-dasharray: 3 3; opacity: .6; }
+  .bb__lim { stroke: var(--u-ink); stroke-width: 2; }
+  .bb__cursor { stroke: var(--u-ink); stroke-width: 2; }
+  .bb__xs rect { transition: none; }
+  .bb { cursor: default; }
+
+  /* makers in the library: one row of logos built from library.json on load (brands.js); a maker
+     without a logo file shows as a wordmark in the same grey */
+  .brands { margin-top: var(--s-4); padding: var(--s-5) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; }
+  .brands__h { margin: 0 0 var(--s-4); font-size: 13px; color: var(--fa-muted); }
+  .brands__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 44px; }
+  .brands__list li { display: flex; align-items: center; height: 36px; }
+  .brands__list img { height: 26px; width: auto; display: block; filter: grayscale(1) contrast(.9); opacity: .55; transition: opacity .25s, filter .25s; }
+  .brands__list img.brands__tall { height: 34px; }
+  .brands__list li:hover img { filter: none; opacity: 1; }
+  .brands__word { font: 600 20px/1 var(--font-display); letter-spacing: -0.02em; color: #9298a3; transition: color .25s; }
+  .brands__word:hover { color: var(--fa-ink); }
+  @media (max-width: 639px) { .brands__list { gap: 16px 28px; } .brands__list img { height: 20px; } .brands__list img.brands__tall { height: 26px; } .brands__word { font-size: 16px; } }
+  /* the FAQ grows with the makers list instead of running under the footer */
+  @media (min-width: 640px) { main > section#faq { height: auto; min-height: calc(var(--h, 1) * 100svh); } main > section#faq > .wrap { height: auto; } }
+  .brands__list img { height: 22px; width: auto; display: block; filter: grayscale(1); opacity: .6; transition: opacity .2s, filter .2s; }
+  .brands__list li:hover img { filter: none; opacity: 1; }
+  @media (max-width: 639px) { .brands__list { gap: 10px 20px; } .brands__list li { font-size: 16px; } }
+
+  .mark--switch { width: 32px; height: 32px; background: none; -webkit-mask: none; mask: none; color: var(--fa-ink); }
+  .nav__logo { font-size: 26px; gap: 10px; }
+  .nav__logo svg.mark--switch { height: 32px; width: 32px; }
+  .footer .nav__logo .mark--switch { width: 32px; height: 32px; margin-right: 0; vertical-align: middle; }
+  @media (max-width: 639px) { .nav__logo { font-size: 22px; } .nav__logo svg.mark--switch { height: 28px; width: 28px; } }
+  .footer--statement .mark--switch { color: currentColor; }
+  @media (min-width: 1024px) { #faq .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; } #faq .faq > .faq__item:nth-child(odd) { padding-right: var(--s-6); } #faq .faq > .faq__item:nth-child(2) { padding-top: 0; } }
+  .faq__item h3:has(.faq__ic) { display: flex; align-items: center; gap: 10px; }
+  .faq__ic { width: 24px; height: 24px; flex: none; }
+  #contact .close__word { line-height: 1; }
+  .unv li:first-child { padding-top: 0; }
+  .unv b { font-weight: 500; font-size: var(--t-card); }
+  .unv span { color: var(--ink); opacity: .84; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-centre, close close-word, footer footer-statement, rhythm space (one inverse
+     section only for the iris-opens moment, which needs a new ground), buttons pill, mark: the client's open-switch logo (replaces the dealt stack mark),
+     palette cool-grey-cobalt, type instrument (host and funnel failed hero-lines: 4 lines at 1440), radius sharp, lit ground sage,
+     grounds: bg-field dealt for the hero dropped (it repainted the hero primary button a second colour); bg-halo dealt for #sources dropped (its min-height and centring break the 1-screen box from 640 to 1279), effect grain-gradient in the one [data-visual] frame (#sources)
+     moments: iris-opens on #limits -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg class="mark mark--switch" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="4.5" cy="15.5" r="3" fill="currentColor"/><circle cx="19.5" cy="15.5" r="3" fill="currentColor"/><path d="M4.5 15.5 17.4 6.6" stroke="var(--fa-accent)" stroke-width="2.8" stroke-linecap="round"/></svg>Breakline</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#problem">Why</a></div>
+      <div class="nav__item"><a class="nav__link" href="#checks">Checks</a></div>
+      <div class="nav__item"><a class="nav__link" href="#physics">Physics</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#features">Tools <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Around the pair</p>
+              <a href="#python">Python version<span>Tests and a chart per pair</span></a>
+              <a href="#precharge">Precharge<span>Resistor, time and energy</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Hardware</p>
+              <a href="#busbar">Busbar<span>Temperature and short circuit</span></a>
+              <a href="app/checker.html#library">Parts library<span>Every fuse and contactor</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="app/checker.html">Try the tool</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">HV pack protection, sized to the real cycle</h1>
+        <p class="hero__lead">Load your pack and its drive-cycle profile. Breakline drops the parts that can’t carry it, then runs up to 15 datasheet checks on every fuse and contactor pair left.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="app/checker.html">Try the tool<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#checks">See the checks</a></div>
+      </div>
+      <div class="hero__media span-6 start-7 cx-media">
+        <div class="ui ui-panel cx" role="img" aria-label="The reference 400 V pack circuit with the EVR40-550 fuse and two GER-400ST contactors. The fuse breaks 50 kA against 12.2 kA needed, the contactor cuts 3,200 A while the fuse clears from 1,100 A, and the 150 mm² cable withstands the fuse's let-through. 10 checks pass so far; 5 more wait for a load profile, and 1 row is information only.">
+          <div class="cx__head"><b>EVR40-550 + GER-400ST</b><span class="vd__st vd__st--pass">Pass so far</span><span class="ui-meta">Reference 400&nbsp;V pack</span></div>
+          <div class="cx__stage">
+            <svg class="cx__svg" viewBox="0 0 600 420" aria-hidden="true">
+              <defs><linearGradient id="cxCell" x1="0" x2="1"><stop offset="0" stop-color="#23a35d"/><stop offset="1" stop-color="#1f2de6"/></linearGradient></defs>
+              <!-- wires: the top run carries the fuse and the main + contactor, the bottom run (the cable) the main − contactor -->
+              <path class="cx__wire" d="M63 130V60H170M260 60H340M400 60H540V160"/>
+              <path class="cx__wire" d="M540 260V350H400M340 350H63V270"/>
+              <path class="cx__flow" d="M63 130V60H170M260 60H340M400 60H540V160"/>
+              <path class="cx__flow" d="M540 260V350H400M340 350H63V270"/>
+              <!-- battery pack -->
+              <rect class="cx__box" x="20" y="130" width="86" height="140" rx="16"/>
+              <path class="cx__cell" d="M40 172H86M48 188H78M40 204H86M48 220H78M40 236H86M48 252H78" />
+              <text class="cx__sym" x="63" y="157" text-anchor="middle">Pack</text>
+              <text class="cx__sub" x="63" y="292" text-anchor="middle" style="paint-order: stroke; stroke: #fbfbfc; stroke-width: 6px">400 V</text>
+              <!-- fuse -->
+              <rect class="cx__fuse" x="170" y="44" width="90" height="32" rx="16"/>
+              <path class="cx__elem" d="M182 60c6-9 12-9 18 0s12 9 18 0 12-9 18 0 12 9 12 0"/>
+              <text class="cx__lbl" x="215" y="30" text-anchor="middle">Fuse</text>
+              <!-- main + contactor, drawn as the logo's switch, closed in normal running -->
+              <circle class="cx__dot" cx="344" cy="60" r="6"/><circle class="cx__dot" cx="396" cy="60" r="6"/>
+              <path class="cx__lever" d="M344 60H396"/>
+              <text class="cx__lbl" x="370" y="30" text-anchor="middle">Contactor +</text>
+              <!-- main − contactor -->
+              <circle class="cx__dot" cx="344" cy="350" r="6"/><circle class="cx__dot" cx="396" cy="350" r="6"/>
+              <path class="cx__lever" d="M344 350H396"/>
+              <text class="cx__lbl" x="370" y="386" text-anchor="middle">Contactor −</text>
+              <!-- load -->
+              <rect class="cx__box" x="496" y="160" width="88" height="100" rx="16"/>
+              <text class="cx__lbl" x="540" y="206" text-anchor="middle">Inverter</text>
+              <text class="cx__sub" x="540" y="224" text-anchor="middle">and motor</text>
+              <text class="cx__sub" x="230" y="386" text-anchor="middle">Cable 150 mm²</text>
+              <!-- leaders from the parts to their checks -->
+              <path class="cx__lead" d="M230 76V98M370 66V170M230 350V322"/>
+            </svg>
+            <div class="cx__chip" style="left: 23%; top: 23%"><span class="cx__ok" aria-hidden="true"></span><b>Breaking capacity</b><span>50&nbsp;kA vs 12.2&nbsp;kA</span></div>
+            <div class="cx__chip" style="left: 39%; top: 41%"><span class="cx__ok" aria-hidden="true"></span><b>Coordination gap</b><span>cut-off 3,200&nbsp;A ≥ 1,100&nbsp;A</span></div>
+            <div class="cx__chip" style="left: 23%; top: 60%"><span class="cx__ok" aria-hidden="true"></span><b>Cable withstand</b><span>~1,000× let-through, needs 2×</span></div>
+          </div>
+          <div class="cx__sum">
+            <div class="cx__bar" aria-hidden="true"><i class="cx__p" style="flex: 10"></i><i class="cx__i" style="flex: 1"></i><i class="cx__s" style="flex: 5"></i></div>
+            <p><b>10 checks pass</b><span>5 wait for a load profile · 1 info</span></p>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="problem" aria-labelledby="problem-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-6">
+          <h2 id="problem-h">Spreadsheets check one peak. <span class="muted">Fuses age over the whole cycle.</span></h2>
+          <p class="t-lead">Most packs are still sized by hand in Excel, against a single peak current. Breakline reads the load profile itself, a CSV or Excel drive cycle, and checks every pulse in it.</p>
+          <ul class="cmp">
+            <li><b>One peak value</b><span>150&nbsp;A against a 200&nbsp;A fuse. It passes.</span></li>
+            <li><b>The load profile</b><span>That 150&nbsp;A returns for 2 minutes every 17 minutes. Repeated pulses wear the fuse, so its limit drops to 139&nbsp;A. It fails.</span></li>
+          </ul>
+          <a class="link" href="#faq-profile">Read what the profile checks</a>
+        </div>
+        <div class="frame frame--split span-6 start-7 prof-frame">
+          <div class="ui ui-panel prof" role="img" aria-label="A load profile repeating 150&nbsp;A for 2 minutes and 100&nbsp;A for 15 minutes on a 200&nbsp;A fuse. The RMS checks pass; each 150&nbsp;A pulse rises above the 139&nbsp;A pulse-ageing limit, so the fuse fails.">
+            <div class="prof__head"><b>Load profile</b><span class="ui-meta">150&nbsp;A for 2&nbsp;min, 100&nbsp;A for 15&nbsp;min, repeating</span></div>
+            <svg viewBox="-48 -14 628 290" aria-hidden="true">
+              <path class="prof__grid" d="M0 0H560M0 60H560M0 120H560M0 180H560M0 240H560M0 0V240M186.7 0V240M373.3 0V240M560 0V240"/>
+              <g class="prof__ax">
+                <text x="-8" y="25" text-anchor="end">200&nbsp;A</text><text x="-8" y="134" text-anchor="end">100&nbsp;A</text><text x="-8" y="244" text-anchor="end">0</text>
+                <text x="0" y="262">0</text><text x="186.7" y="262" text-anchor="middle">17&nbsp;min</text><text x="373.3" y="262" text-anchor="middle">34&nbsp;min</text><text x="560" y="262" text-anchor="end">51&nbsp;min</text>
+              </g>
+              <path class="prof__rated" d="M0 21.8H560"/>
+              <text class="prof__lbl" x="556" y="15" text-anchor="end">Fuse rating 200&nbsp;A</text>
+              <path class="prof__limit" d="M0 88.3H560"/>
+              <text class="prof__lbl prof__lbl--fail" x="556" y="103" text-anchor="end">Pulse-ageing limit 139&nbsp;A</text>
+              <path class="prof__line" d="M0 240.0 L0.0 76.4 L22.0 76.4 L22.0 130.9 L186.7 130.9 L186.7 76.4 L208.6 76.4 L208.6 130.9 L373.3 130.9 L373.3 76.4 L395.3 76.4 L395.3 130.9 L560.0 130.9 L560.0 240.0"/>
+              <path class="prof__over" d="M0.0 76.4 H22.0 V88.3 H0.0 Z M186.7 76.4 H208.6 V88.3 H186.7 Z M373.3 76.4 H395.3 V88.3 H373.3 Z"/>
+            </svg>
+            <ul class="prof__rows">
+              <li><span class="vd__st vd__st--pass">Pass</span>Worst 10&nbsp;min RMS<em>112&nbsp;A vs 200&nbsp;A</em></li>
+              <li><span class="vd__st vd__st--pass">Pass</span>Cyclic load, 1.6 × RMS<em>171&nbsp;A vs 200&nbsp;A</em></li>
+              <li><span class="vd__st vd__st--fail">Fail</span>Pulse ageing, every pulse<em>150&nbsp;A vs 139&nbsp;A</em></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="checks" aria-labelledby="checks-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 class="span-5" id="checks-h">Every pair of the reference pack, checked</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Each fuse and contactor pair gets one verdict. Open a pair and its checks sit beside it, each with the numbers it used.</p>
+          <a class="link" href="#sources">See where the numbers come from</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The tool's window: a list of fuse and contactor pairs with their verdicts, and the open pair EVR40-550 with GER-400ST showing each check, its result and its numbers." data-ui-pause-host>
+        <div class="app__pane app__pane--list" data-ui-loop>
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Checking" data-done="Pass">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Breakline <i>/</i> <b>Reference 400&nbsp;V pack</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Part</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>Pairs<em>100</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Pass<em>37</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg>Fail<em>42</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.8v.2"/></svg>Unverified<em>21</em></span>
+                <span class="ui-win__label">Fuses</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Eaton</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Mersen</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>PEC</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Fuse</span><span>Contactor</span><span>Verdict</span><span>Rated</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-550</span><span class="ui-win__sub">GER-400ST · LS ELECTRIC</span><span class="ui-win__st is-done" data-st>Pass</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-550</span><span class="ui-win__sub">STEV400A · Sensata</span><span class="ui-win__st is-you" data-st>Fail</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-550</span><span class="ui-win__sub">HX460 · Sensata Gigavac</span><span class="ui-win__st" data-st>Unverified</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-600</span><span class="ui-win__sub">GER-400ST · LS ELECTRIC</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">600&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-600</span><span class="ui-win__sub">HVC500B · TDK</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">600&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVR40-600</span><span class="ui-win__sub">HFE82V-400M · Hongfa</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">600&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVKR60-550</span><span class="ui-win__sub">EVC 500 · TE Connectivity</span><span class="ui-win__st is-you" data-st>Fail</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVKR60-550</span><span class="ui-win__sub">HVC500B-E · TDK</span><span class="ui-win__st" data-st>Unverified</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVKR60-550</span><span class="ui-win__sub">GER-M400ST · LS ELECTRIC</span><span class="ui-win__st is-done" data-st>Pass</span><span class="ui-win__age">550&nbsp;A</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">EB</span><span class="ui-win__who">EVKR60-550</span><span class="ui-win__sub">EV200 · TE Connectivity</span><span class="ui-win__st" data-st>Unverified</span><span class="ui-win__age">550&nbsp;A</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="ui ui-panel vd">
+            <div class="vd__head"><span class="ui-title">EVR40-550 + GER-400ST</span><span class="vd__st vd__st--pass">Pass</span><span class="ui-meta">405&nbsp;V, 400&nbsp;A worst case</span></div>
+            <ul class="vd__list">
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse voltage rating</b><span>rated 500&nbsp;V vs pack max 405&nbsp;V</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse breaking capacity</b><span>I_sc 10.12&nbsp;kA × 1.2 = 12.15 kA; fuse breaks 50&nbsp;kA</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse tested time constant</b><span>circuit τ 0.38 ms; fuse rated to 1.00 ms</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Coordination gap, one-time break</b><span>contactor breaks 3200&nbsp;A @ 450 V; fuse clears above 1100&nbsp;A</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--fail">Info</span><b>Coordination gap, repeatable break</b><span>contactor breaks 800 A; 800 to 1100&nbsp;A has no rated interrupter</span></li>
+              <li class="vd__row"><span class="vd__st">Skipped</span><b>Contactor weld, I²t withstand</b><span>no I²t withstand or short-time rating published</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Cable adiabatic withstand</b><span>k²S² 4.6e8 A²s vs let-through 4.41e5 × 2.0</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse continuous, derated</b><span>Ib = 550&nbsp;A × Kt 0.79 = 432&nbsp;A at 65&nbsp;°C vs 400&nbsp;A</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Contactor peak overcurrent</b><span>rated 900&nbsp;A for 120&nbsp;s covers 700&nbsp;A for 10&nbsp;s</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse overload, Eaton part 2</b><span>60 % × 1760&nbsp;A = 1056&nbsp;A vs peak 700&nbsp;A</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="physics" style="--hm: 2" aria-labelledby="physics-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="physics-h">Every check is a physics equation. <span class="muted">35 Python tests hold the maths to hand calculations.</span></h2>
+      </div>
+      <div class="grid fxg">
+        <article class="fxc span-4"><h3>Prospective fault current</h3><p class="fxm"><i>I</i><sub>sc</sub> = <i>V</i><sub>max</sub> / (<i>R</i><sub>pack</sub> + <i>R</i><sub>ext</sub>)</p><p>Sets the breaking capacity the fuse needs.</p></article>
+        <article class="fxc span-4"><h3>Arc time constant</h3><p class="fxm">τ = <i>L</i><sub>loop</sub> / <i>R</i></p><p>The fuse must be tested at this L/R or higher.</p></article>
+        <article class="fxc span-4"><h3>Adiabatic cable withstand</h3><p class="fxm"><i>k</i>²<i>S</i>² ≥ <i>m</i> · <i>I</i>²<i>t</i><sub>fuse</sub></p><p>The cable survives the fuse’s let-through energy.</p></article>
+        <article class="fxc span-4"><h3>Worst-window RMS</h3><p class="fxm"><i>I</i><sub>RMS,W</sub> = √( ∫ <i>i</i>² d<i>t</i> / <i>W</i> )</p><p>Heating over the worst 10 minutes of the profile.</p></article>
+        <article class="fxc span-4"><h3>Pulse ageing</h3><p class="fxm"><i>I</i><sub>pulse</sub> &lt; <i>B</i>(<i>T</i>) · <i>I</i><sub>t</sub>(<i>t</i><sub>pulse</sub>)</p><p>Each pulse stays under the fuse’s fatigue limit.</p></article>
+        <article class="fxc span-4"><h3>Melsom and Booth rating</h3><p class="fxm fxm--long"><i>I</i> = <span class="frac"><span>24.9 <i>K</i> (θ − θ<sub>a</sub>)<sup>0.61</sup> <i>S</i><sup>0.5</sup> <i>p</i><sup>0.39</sup></span><span>√ ρ<sub>20</sub> (1 + α(θ − 20))</span></span></p><p>The current a busbar carries at a given temperature rise.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources" aria-labelledby="sources-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-6">
+          <h2 id="sources-h">Every datasheet, cited by page</h2>
+          <p class="t-lead">Ratings and I²t come from the makers’ own tables. Melting curves are digitised from their catalogue charts, to about ±5% in current.</p>
+          <ul class="stack-3 t-body">
+            <li>Fuse catalogues: ratings, I²t, derating and curves</li>
+            <li>Contactor catalogues: carry and breaking ratings</li>
+            <li>Every value tagged with its page number</li>
+          </ul>
+          <a class="link" href="#faq-curves">Read how the curves are digitised</a>
+        </div>
+        <div class="frame frame--split span-6 start-7" data-visual data-fx="grain-gradient" data-fx-seed="7">
+          <div class="stage stage--fade-br">
+            <div class="at-corner wide" style="--ax: 56px; --ay: 56px; --w: 680px" data-ui-loop>
+              <div class="ui ui-files" data-ui="files" data-reading="Reading datasheet {n} of {total}">
+                <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>Datasheets cited</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">EV fuse catalogue</span><span class="ui-file__kind">Eaton Bussmann</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">EVpack-fuse MEV50A</span><span class="ui-file__kind">Mersen</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">EVFP product sheets</span><span class="ui-file__kind">PEC</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">EV relay catalogue</span><span class="ui-file__kind">LS ELECTRIC</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">HVC product brief</span><span class="ui-file__kind">TDK</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">EVC 500 datasheet</span><span class="ui-file__kind">TE Connectivity</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">STEV400A datasheet</span><span class="ui-file__kind">Sensata</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"></span><span class="ui-file__name">HX460 datasheet</span><span class="ui-file__kind">Sensata Gigavac</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Four tools around the pair check. <span class="muted">Precharge, busbar, parts and Python.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6 m-nolift" id="python">
+            <h3>Python version with 35 tests</h3>
+            <p>pytest checks the maths against hand calculations; run_check.py prints every pair and draws its log-log chart.</p>
+            <div class="panel">
+              <div class="stage"><div class="at-rise fit" style="--fit-max: 440px; --ax: max(24px, 50% - 220px); --ay: 32px; --ay-sm: 24px">
+                <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                  <div class="ui-term__head"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-term__title">breakline</span><span class="ui-meta">zsh</span><span class="ui-spacer"></span></div>
+                  <div class="ui-term__screen" data-term-screen>
+                    <div class="ui-term__track" data-term-track>
+                      <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/breakline</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>python -m pytest -q</span></div>
+                      <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 of 4 files</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">tests/test_busbar.py</span><span class="ui-term__n">5 tests</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">tests/test_calcs.py</span><span class="ui-term__n">6 tests</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">tests/test_checks.py</span><span class="ui-term__n">20 tests</span></div>
+                      <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">tests/test_precharge.py</span><span class="ui-term__n">4 tests</span></div>
+                      <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                      <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Tests</span><span class="ui-term__val">35 passed</span><span class="ui-term__dim">(35)</span></div>
+                      <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Done</b><span class="ui-term__dim">in 0.26s</span></div>
+                      <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~/breakline</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift" id="precharge">
+            <h3>Precharge resistor from the E12 series</h3>
+            <p>Give it the DC-link capacitance and a target time. It picks the nearest E12 value and checks the pulse energy.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: max(24px, 50% - 170px); --ay: 40px; --ay-sm: 24px">
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head"><div class="ui-title">Precharge</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 5</div></div>
+                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Nearest E12 resistor</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Time to 95% of pack voltage</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Peak current at switch-on</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Energy in the resistor</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Back-to-back attempts</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6 m-nolift" id="busbar">
+          <h3>Busbar temperature, 1 to 3 bars</h3>
+          <p>Copper or aluminium, over your load profile. Melsom and Booth for heating, IEC 60949 for the short circuit. <a class="link" href="#busbar-heat">See the heat map</a></p>
+          <div class="panel">
+            <div class="stage"><div class="at-rise fit" style="--fit-max: 520px; --ax: max(24px, 50% - 260px); --ay: max(22px, 50% - 143px); --ay-sm: 16px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h11v4h-11z"/></svg>
+                  <div class="ui-title">Busbar</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>2 of 4 on</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Follow the load profile</span><span class="ui-tg__sub">Transient temperature over the cycle</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Follow the load profile"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Short-circuit withstand</span><span class="ui-tg__sub">Adiabatic K from IEC 60949</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Short-circuit withstand"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Aluminium bar</span><span class="ui-tg__sub">Copper when off</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Aluminium bar"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Two bars, one thickness apart</span><span class="ui-tg__sub">k1 from the Schneider table</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Two bars, one thickness apart"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6 m-nolift" id="parts">
+          <h3>Parts library you can extend</h3>
+          <p>Enter a fuse or contactor’s ratings and curve points. A value you leave empty makes its check read unverified. <a class="link" href="app/checker.html#library">See every part</a></p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
+              <div class="ui ui-panel ui-search" data-ui="search">
+                <div class="ui-search__field">
+                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                  <span class="ui-search__q"><span data-search-q>ger 400</span><i class="ui-search__caret"></i></span>
+                  <kbd class="ui-search__kbd">/</kbd>
+                </div>
+                <div class="ui-search__group">Contactors</div>
+                <ul class="ui-search__list" data-search-list>
+                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER-400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 7</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 8</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST G2, LS ELECTRIC</span><span class="ui-search__m">p. 9</span></li>
+                </ul>
+                <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="busbar-heat" aria-labelledby="bb-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-6">
+          <h2 id="bb-h">Busbars sized to the cycle. <span class="muted">Half the copper the peak asks for.</span></h2>
+          <p class="t-lead">Breakline steps the bar’s heat balance through the whole load profile. A bar that peak-only sizing rejects can run inside its limit over the real cycle.</p>
+          <ul class="cmp">
+            <li><b>Sized to the 700&nbsp;A peak</b><span>Treat 700&nbsp;A as constant and a 40 × 5&nbsp;mm bar runs at 183&nbsp;°C. Too hot, so you’d pick 40 × 10&nbsp;mm.</span></li>
+            <li><b>Sized to the load profile</b><span>The 700&nbsp;A only lasts 2 minutes, and the bar takes about 18&nbsp;minutes to heat up. So 40 × 5&nbsp;mm tops out at 117&nbsp;°C, within the limit.</span></li>
+          </ul>
+        </div>
+        <div class="frame frame--split span-6 start-7 prof-frame">
+          <div class="ui ui-panel bb" role="img" aria-label="Four copper busbar cross-sections drawn to scale, coloured by their hottest temperature over the load profile: 30 by 5&nbsp;mm at 148&nbsp;°C, 40 by 5&nbsp;mm at 117&nbsp;°C, 40 by 10&nbsp;mm at 90&nbsp;°C and two 40 by 5&nbsp;mm bars at 82&nbsp;°C. Below, a heat map of each bar's temperature through one 17-minute cycle, red for hot and blue for cool.">
+            <div class="prof__head"><b>Busbar temperature</b><span class="ui-meta">Copper, 65&nbsp;°C ambient, closed pack · 700&nbsp;A for 2&nbsp;min, 400&nbsp;A for 15&nbsp;min</span></div>
+            <p class="bb__sub" aria-live="off">Cross-section to scale, hottest point of the cycle</p>
+            <script type="application/json" id="bb-data">[{"peak": 148.5, "s": [136.3, 137.9, 139.4, 141.0, 142.5, 144.0, 145.5, 147.0, 148.5, 148.2, 147.9, 147.6, 147.3, 147.0, 146.7, 146.5, 146.2, 145.9, 145.7, 145.4, 145.1, 144.9, 144.6, 144.4, 144.2, 143.9, 143.7, 143.4, 143.2, 143.0, 142.8, 142.6, 142.3, 142.1, 141.9, 141.7, 141.5, 141.3, 141.1, 140.9, 140.7, 140.5, 140.4, 140.2, 140.0, 139.8, 139.6, 139.5, 139.3, 139.1, 139.0, 138.8, 138.6, 138.5, 138.3, 138.2, 138.0, 137.9, 137.7, 137.6, 137.4, 137.3, 137.1, 137.0, 136.9, 136.7, 136.6, 136.5]}, {"peak": 116.8, "s": [110.4, 111.2, 112.1, 112.9, 113.7, 114.4, 115.2, 116.0, 116.8, 116.6, 116.5, 116.3, 116.2, 116.0, 115.9, 115.8, 115.6, 115.5, 115.4, 115.2, 115.1, 115.0, 114.9, 114.7, 114.6, 114.5, 114.4, 114.2, 114.1, 114.0, 113.9, 113.8, 113.7, 113.6, 113.5, 113.4, 113.2, 113.1, 113.0, 112.9, 112.8, 112.7, 112.6, 112.5, 112.4, 112.4, 112.3, 112.2, 112.1, 112.0, 111.9, 111.8, 111.7, 111.6, 111.6, 111.5, 111.4, 111.3, 111.2, 111.1, 111.1, 111.0, 110.9, 110.8, 110.8, 110.7, 110.6, 110.5]}, {"peak": 89.8, "s": [88.3, 88.5, 88.7, 88.9, 89.1, 89.3, 89.5, 89.6, 89.8, 89.8, 89.8, 89.7, 89.7, 89.7, 89.7, 89.6, 89.6, 89.6, 89.5, 89.5, 89.5, 89.5, 89.4, 89.4, 89.4, 89.4, 89.3, 89.3, 89.3, 89.3, 89.2, 89.2, 89.2, 89.2, 89.1, 89.1, 89.1, 89.1, 89.0, 89.0, 89.0, 89.0, 88.9, 88.9, 88.9, 88.9, 88.8, 88.8, 88.8, 88.8, 88.8, 88.7, 88.7, 88.7, 88.7, 88.6, 88.6, 88.6, 88.6, 88.6, 88.5, 88.5, 88.5, 88.5, 88.5, 88.4, 88.4, 88.4]}, {"peak": 82.2, "s": [80.8, 81.0, 81.2, 81.3, 81.5, 81.7, 81.9, 82.0, 82.2, 82.2, 82.2, 82.1, 82.1, 82.1, 82.0, 82.0, 82.0, 82.0, 81.9, 81.9, 81.9, 81.9, 81.8, 81.8, 81.8, 81.7, 81.7, 81.7, 81.7, 81.6, 81.6, 81.6, 81.6, 81.5, 81.5, 81.5, 81.5, 81.4, 81.4, 81.4, 81.4, 81.4, 81.3, 81.3, 81.3, 81.3, 81.2, 81.2, 81.2, 81.2, 81.2, 81.1, 81.1, 81.1, 81.1, 81.1, 81.0, 81.0, 81.0, 81.0, 81.0, 80.9, 80.9, 80.9, 80.9, 80.9, 80.8, 80.8]}]</script>
+<svg class="bb__xs" viewBox="0 0 560 150" aria-hidden="true">
+<rect x="37.0" y="44.5" width="66.0" height="11.0" rx="1.5" fill="#d44c37"/>
+<text class="bb__nm" x="70" y="96" text-anchor="middle">30 × 5&nbsp;mm</text>
+<text class="bb__pk" x="70" y="116" text-anchor="middle">148&nbsp;°C</text>
+<text class="bb__st" x="70" y="134" text-anchor="middle">270&nbsp;°C at peak only</text>
+<rect x="166.0" y="44.5" width="88.0" height="11.0" rx="1.5" fill="#e4e0ac"/>
+<text class="bb__nm" x="210" y="96" text-anchor="middle">40 × 5&nbsp;mm</text>
+<text class="bb__pk" x="210" y="116" text-anchor="middle">117&nbsp;°C</text>
+<text class="bb__st" x="210" y="134" text-anchor="middle">183&nbsp;°C at peak only</text>
+<rect x="306.0" y="39.0" width="88.0" height="22.0" rx="1.5" fill="#558fcf"/>
+<text class="bb__nm" x="350" y="96" text-anchor="middle">40 × 10&nbsp;mm</text>
+<text class="bb__pk" x="350" y="116" text-anchor="middle">90&nbsp;°C</text>
+<text class="bb__st" x="350" y="134" text-anchor="middle">119&nbsp;°C at peak only</text>
+<rect x="446.0" y="33.5" width="88.0" height="11.0" rx="1.5" fill="#3f73c9"/>
+<rect x="446.0" y="55.5" width="88.0" height="11.0" rx="1.5" fill="#3f73c9"/>
+<text class="bb__nm" x="490" y="96" text-anchor="middle">2 × 40 × 5&nbsp;mm</text>
+<text class="bb__pk" x="490" y="116" text-anchor="middle">82&nbsp;°C</text>
+<text class="bb__st" x="490" y="134" text-anchor="middle">101&nbsp;°C at peak only</text>
+</svg>
+            <p class="bb__sub">Through one cycle</p>
+<svg class="bb__map" viewBox="0 0 560 180" aria-hidden="true">
+<defs><linearGradient id="bbg"><stop offset="0%" stop-color="#2b59c3"/><stop offset="30%" stop-color="#6fb1d6"/><stop offset="55%" stop-color="#f2e6a7"/><stop offset="78%" stop-color="#f08a4b"/><stop offset="100%" stop-color="#c3272b"/></linearGradient></defs>
+<text class="bb__rl" x="74" y="16" text-anchor="end">30 × 5</text>
+<g><rect x="84.00" y="0" width="7.40" height="24" fill="#f08f50"/><rect x="91.00" y="0" width="7.40" height="24" fill="#ef874a"/><rect x="98.00" y="0" width="7.40" height="24" fill="#eb7f47"/><rect x="105.00" y="0" width="7.40" height="24" fill="#e77644"/><rect x="112.00" y="0" width="7.40" height="24" fill="#e36d42"/><rect x="119.00" y="0" width="7.40" height="24" fill="#df653f"/><rect x="126.00" y="0" width="7.40" height="24" fill="#db5c3c"/><rect x="133.00" y="0" width="7.40" height="24" fill="#d7543a"/><rect x="140.00" y="0" width="7.40" height="24" fill="#d44c37"/><rect x="147.00" y="0" width="7.40" height="24" fill="#d44d37"/><rect x="154.00" y="0" width="7.40" height="24" fill="#d54f38"/><rect x="161.00" y="0" width="7.40" height="24" fill="#d65138"/><rect x="168.00" y="0" width="7.40" height="24" fill="#d75239"/><rect x="175.00" y="0" width="7.40" height="24" fill="#d7543a"/><rect x="182.00" y="0" width="7.40" height="24" fill="#d8563a"/><rect x="189.00" y="0" width="7.40" height="24" fill="#d9573a"/><rect x="196.00" y="0" width="7.40" height="24" fill="#da593b"/><rect x="203.00" y="0" width="7.40" height="24" fill="#da5a3c"/><rect x="210.00" y="0" width="7.40" height="24" fill="#db5b3c"/><rect x="217.00" y="0" width="7.40" height="24" fill="#dc5d3c"/><rect x="224.00" y="0" width="7.40" height="24" fill="#dc5f3d"/><rect x="231.00" y="0" width="7.40" height="24" fill="#dd603d"/><rect x="238.00" y="0" width="7.40" height="24" fill="#de623e"/><rect x="245.00" y="0" width="7.40" height="24" fill="#de633e"/><rect x="252.00" y="0" width="7.40" height="24" fill="#df643f"/><rect x="259.00" y="0" width="7.40" height="24" fill="#df653f"/><rect x="266.00" y="0" width="7.40" height="24" fill="#e06740"/><rect x="273.00" y="0" width="7.40" height="24" fill="#e16840"/><rect x="280.00" y="0" width="7.40" height="24" fill="#e16940"/><rect x="287.00" y="0" width="7.40" height="24" fill="#e26b41"/><rect x="294.00" y="0" width="7.40" height="24" fill="#e26c41"/><rect x="301.00" y="0" width="7.40" height="24" fill="#e36d42"/><rect x="308.00" y="0" width="7.40" height="24" fill="#e36e42"/><rect x="315.00" y="0" width="7.40" height="24" fill="#e47042"/><rect x="322.00" y="0" width="7.40" height="24" fill="#e47143"/><rect x="329.00" y="0" width="7.40" height="24" fill="#e57243"/><rect x="336.00" y="0" width="7.40" height="24" fill="#e67344"/><rect x="343.00" y="0" width="7.40" height="24" fill="#e67444"/><rect x="350.00" y="0" width="7.40" height="24" fill="#e77544"/><rect x="357.00" y="0" width="7.40" height="24" fill="#e77645"/><rect x="364.00" y="0" width="7.40" height="24" fill="#e87745"/><rect x="371.00" y="0" width="7.40" height="24" fill="#e87945"/><rect x="378.00" y="0" width="7.40" height="24" fill="#e87946"/><rect x="385.00" y="0" width="7.40" height="24" fill="#e97a46"/><rect x="392.00" y="0" width="7.40" height="24" fill="#e97b46"/><rect x="399.00" y="0" width="7.40" height="24" fill="#ea7c47"/><rect x="406.00" y="0" width="7.40" height="24" fill="#ea7e47"/><rect x="413.00" y="0" width="7.40" height="24" fill="#eb7e47"/><rect x="420.00" y="0" width="7.40" height="24" fill="#eb7f48"/><rect x="427.00" y="0" width="7.40" height="24" fill="#ec8048"/><rect x="434.00" y="0" width="7.40" height="24" fill="#ec8148"/><rect x="441.00" y="0" width="7.40" height="24" fill="#ec8248"/><rect x="448.00" y="0" width="7.40" height="24" fill="#ed8349"/><rect x="455.00" y="0" width="7.40" height="24" fill="#ed8449"/><rect x="462.00" y="0" width="7.40" height="24" fill="#ee8549"/><rect x="469.00" y="0" width="7.40" height="24" fill="#ee864a"/><rect x="476.00" y="0" width="7.40" height="24" fill="#ee874a"/><rect x="483.00" y="0" width="7.40" height="24" fill="#ef874a"/><rect x="490.00" y="0" width="7.40" height="24" fill="#ef884a"/><rect x="497.00" y="0" width="7.40" height="24" fill="#ef894b"/><rect x="504.00" y="0" width="7.40" height="24" fill="#f08a4b"/><rect x="511.00" y="0" width="7.40" height="24" fill="#f08a4b"/><rect x="518.00" y="0" width="7.40" height="24" fill="#f08c4d"/><rect x="525.00" y="0" width="7.40" height="24" fill="#f08c4d"/><rect x="532.00" y="0" width="7.40" height="24" fill="#f08c4d"/><rect x="539.00" y="0" width="7.40" height="24" fill="#f08e4f"/><rect x="546.00" y="0" width="7.40" height="24" fill="#f08e4f"/><rect x="553.00" y="0" width="7.40" height="24" fill="#f08e4f"/></g>
+<text class="bb__rl" x="74" y="46" text-anchor="end">40 × 5</text>
+<g><rect x="84.00" y="30" width="7.40" height="24" fill="#bacfbb"/><rect x="91.00" y="30" width="7.40" height="24" fill="#bfd1b9"/><rect x="98.00" y="30" width="7.40" height="24" fill="#c5d4b7"/><rect x="105.00" y="30" width="7.40" height="24" fill="#cad6b5"/><rect x="112.00" y="30" width="7.40" height="24" fill="#cfd8b3"/><rect x="119.00" y="30" width="7.40" height="24" fill="#d4dab2"/><rect x="126.00" y="30" width="7.40" height="24" fill="#d9dcb0"/><rect x="133.00" y="30" width="7.40" height="24" fill="#dedeae"/><rect x="140.00" y="30" width="7.40" height="24" fill="#e4e0ac"/><rect x="147.00" y="30" width="7.40" height="24" fill="#e2e0ad"/><rect x="154.00" y="30" width="7.40" height="24" fill="#e2dfad"/><rect x="161.00" y="30" width="7.40" height="24" fill="#e0dfad"/><rect x="168.00" y="30" width="7.40" height="24" fill="#e0dfae"/><rect x="175.00" y="30" width="7.40" height="24" fill="#dedeae"/><rect x="182.00" y="30" width="7.40" height="24" fill="#dedeae"/><rect x="189.00" y="30" width="7.40" height="24" fill="#dddeaf"/><rect x="196.00" y="30" width="7.40" height="24" fill="#dcddaf"/><rect x="203.00" y="30" width="7.40" height="24" fill="#dbddaf"/><rect x="210.00" y="30" width="7.40" height="24" fill="#dadcaf"/><rect x="217.00" y="30" width="7.40" height="24" fill="#d9dcb0"/><rect x="224.00" y="30" width="7.40" height="24" fill="#d8dcb0"/><rect x="231.00" y="30" width="7.40" height="24" fill="#d8dbb0"/><rect x="238.00" y="30" width="7.40" height="24" fill="#d7dbb1"/><rect x="245.00" y="30" width="7.40" height="24" fill="#d6dbb1"/><rect x="252.00" y="30" width="7.40" height="24" fill="#d5dab1"/><rect x="259.00" y="30" width="7.40" height="24" fill="#d5dab2"/><rect x="266.00" y="30" width="7.40" height="24" fill="#d4dab2"/><rect x="273.00" y="30" width="7.40" height="24" fill="#d3d9b2"/><rect x="280.00" y="30" width="7.40" height="24" fill="#d2d9b3"/><rect x="287.00" y="30" width="7.40" height="24" fill="#d1d9b3"/><rect x="294.00" y="30" width="7.40" height="24" fill="#d1d8b3"/><rect x="301.00" y="30" width="7.40" height="24" fill="#d0d8b3"/><rect x="308.00" y="30" width="7.40" height="24" fill="#cfd8b3"/><rect x="315.00" y="30" width="7.40" height="24" fill="#cfd8b4"/><rect x="322.00" y="30" width="7.40" height="24" fill="#ced7b4"/><rect x="329.00" y="30" width="7.40" height="24" fill="#cdd7b4"/><rect x="336.00" y="30" width="7.40" height="24" fill="#ccd7b5"/><rect x="343.00" y="30" width="7.40" height="24" fill="#cbd6b5"/><rect x="350.00" y="30" width="7.40" height="24" fill="#cbd6b5"/><rect x="357.00" y="30" width="7.40" height="24" fill="#cad6b5"/><rect x="364.00" y="30" width="7.40" height="24" fill="#c9d6b6"/><rect x="371.00" y="30" width="7.40" height="24" fill="#c9d5b6"/><rect x="378.00" y="30" width="7.40" height="24" fill="#c8d5b6"/><rect x="385.00" y="30" width="7.40" height="24" fill="#c7d5b6"/><rect x="392.00" y="30" width="7.40" height="24" fill="#c7d5b7"/><rect x="399.00" y="30" width="7.40" height="24" fill="#c7d5b7"/><rect x="406.00" y="30" width="7.40" height="24" fill="#c6d4b7"/><rect x="413.00" y="30" width="7.40" height="24" fill="#c5d4b7"/><rect x="420.00" y="30" width="7.40" height="24" fill="#c5d4b7"/><rect x="427.00" y="30" width="7.40" height="24" fill="#c4d3b7"/><rect x="434.00" y="30" width="7.40" height="24" fill="#c3d3b8"/><rect x="441.00" y="30" width="7.40" height="24" fill="#c3d3b8"/><rect x="448.00" y="30" width="7.40" height="24" fill="#c2d3b8"/><rect x="455.00" y="30" width="7.40" height="24" fill="#c2d2b8"/><rect x="462.00" y="30" width="7.40" height="24" fill="#c2d2b8"/><rect x="469.00" y="30" width="7.40" height="24" fill="#c1d2b9"/><rect x="476.00" y="30" width="7.40" height="24" fill="#c0d2b9"/><rect x="483.00" y="30" width="7.40" height="24" fill="#c0d2b9"/><rect x="490.00" y="30" width="7.40" height="24" fill="#bfd1b9"/><rect x="497.00" y="30" width="7.40" height="24" fill="#bed1ba"/><rect x="504.00" y="30" width="7.40" height="24" fill="#bed1ba"/><rect x="511.00" y="30" width="7.40" height="24" fill="#bed1ba"/><rect x="518.00" y="30" width="7.40" height="24" fill="#bdd1ba"/><rect x="525.00" y="30" width="7.40" height="24" fill="#bcd0ba"/><rect x="532.00" y="30" width="7.40" height="24" fill="#bcd0ba"/><rect x="539.00" y="30" width="7.40" height="24" fill="#bcd0bb"/><rect x="546.00" y="30" width="7.40" height="24" fill="#bbd0bb"/><rect x="553.00" y="30" width="7.40" height="24" fill="#bacfbb"/></g>
+<text class="bb__rl" x="74" y="76" text-anchor="end">40 × 10</text>
+<g><rect x="84.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="91.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="98.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="105.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="112.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="119.00" y="60" width="7.40" height="24" fill="#548dce"/><rect x="126.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="133.00" y="60" width="7.40" height="24" fill="#548fcf"/><rect x="140.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="147.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="154.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="161.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="168.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="175.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="182.00" y="60" width="7.40" height="24" fill="#558fcf"/><rect x="189.00" y="60" width="7.40" height="24" fill="#548fcf"/><rect x="196.00" y="60" width="7.40" height="24" fill="#548fcf"/><rect x="203.00" y="60" width="7.40" height="24" fill="#548fcf"/><rect x="210.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="217.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="224.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="231.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="238.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="245.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="252.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="259.00" y="60" width="7.40" height="24" fill="#548ece"/><rect x="266.00" y="60" width="7.40" height="24" fill="#548dce"/><rect x="273.00" y="60" width="7.40" height="24" fill="#548dce"/><rect x="280.00" y="60" width="7.40" height="24" fill="#548dce"/><rect x="287.00" y="60" width="7.40" height="24" fill="#548dce"/><rect x="294.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="301.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="308.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="315.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="322.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="329.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="336.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="343.00" y="60" width="7.40" height="24" fill="#538dce"/><rect x="350.00" y="60" width="7.40" height="24" fill="#538cce"/><rect x="357.00" y="60" width="7.40" height="24" fill="#538cce"/><rect x="364.00" y="60" width="7.40" height="24" fill="#538cce"/><rect x="371.00" y="60" width="7.40" height="24" fill="#538cce"/><rect x="378.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="385.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="392.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="399.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="406.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="413.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="420.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="427.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="434.00" y="60" width="7.40" height="24" fill="#528cce"/><rect x="441.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="448.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="455.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="462.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="469.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="476.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="483.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="490.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="497.00" y="60" width="7.40" height="24" fill="#528bce"/><rect x="504.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="511.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="518.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="525.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="532.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="539.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="546.00" y="60" width="7.40" height="24" fill="#518ace"/><rect x="553.00" y="60" width="7.40" height="24" fill="#518ace"/></g>
+<text class="bb__rl" x="74" y="106" text-anchor="end">2 × 40 × 5</text>
+<g><rect x="84.00" y="90" width="7.40" height="24" fill="#3b6ec8"/><rect x="91.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="98.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="105.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="112.00" y="90" width="7.40" height="24" fill="#3d71c8"/><rect x="119.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="126.00" y="90" width="7.40" height="24" fill="#3f72c8"/><rect x="133.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="140.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="147.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="154.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="161.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="168.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="175.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="182.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="189.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="196.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="203.00" y="90" width="7.40" height="24" fill="#3f73c9"/><rect x="210.00" y="90" width="7.40" height="24" fill="#3f72c8"/><rect x="217.00" y="90" width="7.40" height="24" fill="#3f72c8"/><rect x="224.00" y="90" width="7.40" height="24" fill="#3f72c8"/><rect x="231.00" y="90" width="7.40" height="24" fill="#3f72c8"/><rect x="238.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="245.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="252.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="259.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="266.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="273.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="280.00" y="90" width="7.40" height="24" fill="#3e72c8"/><rect x="287.00" y="90" width="7.40" height="24" fill="#3e71c8"/><rect x="294.00" y="90" width="7.40" height="24" fill="#3e71c8"/><rect x="301.00" y="90" width="7.40" height="24" fill="#3e71c8"/><rect x="308.00" y="90" width="7.40" height="24" fill="#3e71c8"/><rect x="315.00" y="90" width="7.40" height="24" fill="#3d71c8"/><rect x="322.00" y="90" width="7.40" height="24" fill="#3d71c8"/><rect x="329.00" y="90" width="7.40" height="24" fill="#3d71c8"/><rect x="336.00" y="90" width="7.40" height="24" fill="#3d71c8"/><rect x="343.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="350.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="357.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="364.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="371.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="378.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="385.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="392.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="399.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="406.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="413.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="420.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="427.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="434.00" y="90" width="7.40" height="24" fill="#3d70c8"/><rect x="441.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="448.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="455.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="462.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="469.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="476.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="483.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="490.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="497.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="504.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="511.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="518.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="525.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="532.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="539.00" y="90" width="7.40" height="24" fill="#3c6fc8"/><rect x="546.00" y="90" width="7.40" height="24" fill="#3b6ec8"/><rect x="553.00" y="90" width="7.40" height="24" fill="#3b6ec8"/></g>
+<path class="bb__tick" d="M140.0 0V118"/>
+<text class="bb__ax" x="84" y="130">0</text><text class="bb__ax" x="140.0" y="130" text-anchor="middle">2&nbsp;min</text><text class="bb__ax" x="560" y="130" text-anchor="end">17&nbsp;min</text>
+<rect x="84" y="146" width="476" height="10" rx="2" fill="url(#bbg)"/>
+<text class="bb__ax" x="113.8" y="172" text-anchor="middle">80&nbsp;°C</text>
+<text class="bb__ax" x="232.8" y="172" text-anchor="middle">100&nbsp;°C</text>
+<text class="bb__ax" x="351.8" y="172" text-anchor="middle">120&nbsp;°C</text>
+<text class="bb__ax" x="470.8" y="172" text-anchor="middle">140&nbsp;°C</text>
+<path class="bb__lim" d="M351.8 142V160"/>
+<text class="bb__rl" x="74" y="155" text-anchor="end">°C</text>
+</svg>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="limits" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="limits-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-6">
+          <h2 id="limits-h">A missing rating is never guessed. <span class="muted">The check says what is missing.</span></h2>
+          <p class="t-lead">Those pairs end as unverified, not pass, and each names the rating its maker leaves out.</p>
+        </div>
+        <ul class="unv span-6 start-7">
+          <li><b>HX460, peak overcurrent</b><span>No rating at 700 A; the datasheet’s ratings span 8,000 to 10,000&nbsp;A.</span></li>
+          <li><b>EVC 500, repeatable break</b><span>No repeatable breaking rating at or above 405&nbsp;V.</span></li>
+          <li><b>EVFP fuses</b><span>Only a four-point time band: no minimum breaking current, L/R, I²t or derating.</span></li>
+          <li><b>EV200, one-time break</b><span>Its only cut-off rating is 2,000&nbsp;A at 320&nbsp;V, under the pack’s 405&nbsp;V.</span></li>
+          <li><b>GER-400ST, contactor weld</b><span>No I²t withstand and no short-time rating to derive one from.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="faq-h">Questions engineers ask first</h2></div>
+      <div class="faq">
+        <div class="faq__item"><h3>Does it use AI to decide?</h3><p>No. Every number comes from Python and JavaScript you can read.</p></div>
+        <div class="faq__item" id="faq-curves"><h3><img class="faq__ic" data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"> Where do the melting curves come from?</h3><p>They are digitised from the makers’ catalogue charts by pixel colour, to about ±5% in current.</p></div>
+        <div class="faq__item"><h3><img class="faq__ic" data-icon="xlsx" src="assets/icons/xlsx.svg" alt="" width="24" height="24" loading="lazy"> Is the reference pack a real design?</h3><p>No. It is an illustrative 400&nbsp;V pack: 400&nbsp;A continuous, 700&nbsp;A for 10&nbsp;s, 65&nbsp;°C.</p></div>
+        <div class="faq__item"><h3><img class="faq__ic" data-icon="python" src="assets/icons/python.svg" alt="" width="24" height="24" loading="lazy"> What does it need to run?</h3><p>A browser. The Python version needs Python 3.10 or newer.</p></div>
+        <div class="faq__item" id="faq-profile"><h3>What does the load profile check?</h3><p>The worst 10-minute RMS, cyclic load and the ageing of every pulse, for the fuse and the contactor. The busbar follows it too.</p></div>
+        <div class="faq__item" id="faq-feedback"><h3>Found a wrong value or a missing part?</h3><p>Send the part number and the datasheet page. <a class="js-mail link" href="#faq-feedback" data-u="harshil6522" data-d="gmail.com">Email feedback</a></p></div>
+        <div class="faq__item"><h3>Which contactor breaking rating counts?</h3><p>You choose: the repeatable switch-off rating or the one-time cut-off.</p></div>
+      </div>
+      <div class="brands" data-brands data-library="app/library.json">
+        <p class="brands__h">Parts from</p>
+        <ul class="brands__list" aria-label="Makers in the parts library"><li><img src="brands/eaton.svg" alt="Eaton" loading="lazy" decoding="async"></li><li class="brands__word">Hongfa</li><li><img src="brands/ls-electric.svg" alt="LS ELECTRIC" loading="lazy" decoding="async"></li><li><img src="brands/mersen.svg" alt="Mersen" loading="lazy" decoding="async"></li><li><img src="brands/panasonic.svg" alt="Panasonic" loading="lazy" decoding="async"></li><li class="brands__word">PEC</li><li class="brands__word">Sensata</li><li><img src="brands/tdk.svg" alt="TDK" loading="lazy" decoding="async"></li><li><img src="brands/te.svg" alt="TE Connectivity" class="brands__tall" loading="lazy" decoding="async"></li></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Know where it breaks</h2><p class="t-lead">Before the pack does. Load your profile and run every check in the browser.</p></div>
+        <a class="btn btn--primary" href="app/checker.html">Try the tool<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Breakline</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><svg class="mark mark--switch" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="4.5" cy="15.5" r="3" fill="currentColor"/><circle cx="19.5" cy="15.5" r="3" fill="currentColor"/><path d="M4.5 15.5 17.4 6.6" stroke="var(--fa-accent)" stroke-width="2.8" stroke-linecap="round"/></svg>Breakline</a>
+          <p class="footer__lede">Fuse and contactor coordination checks for HV battery packs.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Checks</h3><ul><li><a href="#problem">Why</a></li><li><a href="#checks">Pairs</a></li><li><a href="#physics">Physics</a></li><li><a href="#sources">Sources</a></li><li><a href="#limits">Limits</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Tools</h3><ul><li><a href="#python">Python version</a></li><li><a href="#precharge">Precharge</a></li><li><a href="#busbar-heat">Busbar</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="app/checker.html#library">Parts library</a></li><li><a href="#faq">Questions</a></li><li><a class="js-mail" href="#faq-feedback" data-u="harshil6522" data-d="gmail.com">Email feedback</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Breakline</span>
+        <span>Maker names and logos are trademarks of their owners. No endorsement implied.</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="app/checker.html">Try the tool</a>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="breakline-motion.js" defer></script>
+<script src="brands.js" defer></script>
+<script>
+  /* the feedback address is joined here, so it is never plain text in the page source */
+  document.querySelectorAll(".js-mail").forEach(function (a) {
+    a.href = "mailto:" + a.dataset.u + "@" + a.dataset.d + "?subject=" + encodeURIComponent("Breakline feedback");
+  });
+</script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
