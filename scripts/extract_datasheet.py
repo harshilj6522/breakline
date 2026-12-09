@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -94,8 +95,18 @@ def download(url: str) -> bytes:
     if not re.fullmatch(r"https://\S+", url):
         raise ValueError("The datasheet link must start with https://")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (datasheet reader)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = r.read(MAX_PDF_BYTES + 1)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read(MAX_PDF_BYTES + 1)
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429):
+            raise ValueError("The maker's website doesn't allow automatic downloads of this file, so Claude couldn't read it. "
+                             "Try a link to the same datasheet on a distributor's site (e.g. Mouser, Digi-Key, RS).") from None
+        if e.code == 404:
+            raise ValueError("The datasheet link returned 'not found'. Check that it opens the PDF in your browser.") from None
+        raise ValueError(f"The datasheet link couldn't be downloaded (error {e.code}).") from None
+    except urllib.error.URLError:
+        raise ValueError("The datasheet link couldn't be reached. Check that it opens the PDF in your browser.") from None
     if len(data) > MAX_PDF_BYTES:
         raise ValueError("The PDF is larger than 30 MB. Link to a single-product datasheet instead of a full catalogue.")
     if not data.startswith(b"%PDF"):
