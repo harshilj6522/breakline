@@ -1328,6 +1328,15 @@
       }
       S.profText = await f.text(); S.profName = f.name; renderProfile();
     });
+    $("lp_sample").addEventListener("change", async (e) => {
+      const file = e.target.value, label = e.target.selectedOptions[0].textContent; e.target.value = "";
+      if (!file) return;
+      try {
+        const r = await fetch(`../samples/${file}`);
+        if (!r.ok) throw new Error();
+        S.wbTabs = null; S.profText = await r.text(); S.profName = `Sample: ${label}`; renderProfile();
+      } catch (err) { $("lp-msg").replaceChildren(el("div", { class: "warn", text: "The sample couldn't be loaded. Check your connection and try again." })); }
+    });
     BB_KEYS.forEach((k) => $(k).addEventListener(k.startsWith("bb_") && $(k).tagName === "SELECT" ? "change" : "input", () => { clearTimeout(bbPending); bbPending = setTimeout(renderBusbar, 150); }));
     $("g_show").addEventListener("change", renderPickers);
     $("g_file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) addGraph(f); });

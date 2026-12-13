@@ -433,6 +433,15 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
           <span id="lp-name" class="note"></span>
           <button type="button" class="btn" id="lp_clear" hidden>Remove</button>
         </div>
+        <div class="field" style="margin-top:10px;max-width:420px">
+          <label for="lp_sample">Or try a sample (modelled EV pickup on the reference 400 V pack)</label>
+          <select id="lp_sample" autocomplete="off">
+            <option value="">Choose a sample…</option>
+            <option value="davis-dam-towing.csv">Davis Dam towing: 11.4 mi climb, then downhill regen</option>
+            <option value="everyday-epa-city-highway-us06.csv">Everyday: EPA city, highway and aggressive driving</option>
+          </select>
+        </div>
+        <p class="note" style="margin:4px 0 0">Built from EPA drive cycles and USGS road elevation; the current comes from a vehicle model, not a real log. <a href="../samples/davis-dam-towing.csv" download>Download Davis Dam CSV</a> · <a href="../samples/everyday-epa-city-highway-us06.csv" download>Download everyday CSV</a></p>
         <p class="note" style="margin:6px 0 0">Columns: time (s), current (A), the first two numeric columns. Header rows are ignored. Excel: every tab is read and the worst case is selected. Current holds from each time to the next; the last time ends the profile, which then repeats. Negative current (regen) is fine.</p>
         <div id="lp-tabs-wrap" hidden style="margin-top:10px">
           <p class="note" style="margin:0 0 4px">Worst case = highest worst-10-min RMS (it sets fuse Ib, contactor and busbar heating). Choose another tab to check it.</p>
