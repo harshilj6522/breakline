@@ -10,7 +10,7 @@
 //   FILE_SECRET       shared with the GitHub workflow, which uses it to fetch and delete uploads
 // Storage: UPLOADS (Workers KV). Each upload expires after 7 days even if it's never fetched.
 const REPO = "harshilj6522/breakline";
-const ALLOWED_ORIGINS = ["https://harshilj6522.github.io", "http://localhost:8765"];
+const ALLOWED_ORIGINS = ["https://breakline.dev", "https://www.breakline.dev", "https://harshilj6522.github.io", "http://localhost:8765"];
 const MAX_PDF = 20 * 1024 * 1024;
 const UPLOAD_TTL_S = 7 * 24 * 3600;
 const KEY_RE = /^[0-9a-f-]{36}$/;
