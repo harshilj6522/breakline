@@ -941,7 +941,7 @@
       ? [["curve", x.curve && x.curve.length ? "yes" : x.band && x.band.length ? "band" : null], ["min break", x.i_min_break],
         ["I²t", x.i2t_clearing], ["L/R", x.tau_tested], ["derating", x.derate && Object.keys(x.derate).length]]
       : [["breaking", (x.break_repeatable || []).length + (x.break_one_time || []).length], ["overload", (x.overcurrent || []).some((q) => q[1] < 1e8)],
-        ["I²t withstand", x.i2t_withstand]];
+        ...(x.i2t_withstand ? [["I²t withstand", x.i2t_withstand]] : [])];   // makers rarely publish it, so only shown when a part has it
     return el("span", { class: "completeness" }, has.map(([n, v]) => v === "band"
       ? el("span", { class: "no", text: "~ band only" })
       : el("span", { class: v ? "yes" : "no", text: `${v ? "✓" : "–"} ${n}` })));
