@@ -151,7 +151,7 @@
     $("d-isc").textContent = `${fmt(E.faultCurrent(p.v_max, p.r_pack, p.r_ext) / 1e3, 2)} kA`;
     $("d-tau").textContent = p.l_loop == null ? "not entered" : `${fmt(E.timeConstant(p.l_loop, p.r_pack, p.r_ext) * 1e3, 2)} ms`;
     $("d-k2s2").textContent = p.cable_off ? "check turned off" : p.cable_area_mm2 == null ? "not entered" : `${sci(E.adiabaticLimit(p.cable_k, p.cable_area_mm2))} A²s`;
-    $("d-prof").textContent = S.prof ? `RMS ${fmt(S.prof.rms)} A, worst ${fmt(S.prof.window / 60, 0)} min ${fmt(S.prof.rms_window)} A` : "none (Load profile tab)";
+    $("d-prof").textContent = S.prof ? `RMS ${fmt(S.prof.rms)} A, worst ${fmt(S.prof.window / 60, 0)} min ${fmt(S.prof.rms_window)} A` : "none (Profile tab)";
 
     const fs = [], cs = [], dropped = [];
     for (const f of fuses()) { const w = E.screenFuse(p, f); (w.length ? dropped.push([f, "Fuse", w]) : fs.push(f)); }
@@ -182,7 +182,7 @@
       const msg = !S.cs.length ? "No eligible contactor" : "No eligible fuse";
       pc.append(el("option", { text: S.cs.length ? "" : msg })); pf.append(el("option", { text: S.fs.length ? "" : msg }));
       pc.disabled = pf.disabled = true;
-      $("pick-verdict").replaceChildren(el("span", { class: "note", text: "Add a part under Add a part, or relax the requirements." }));
+      $("pick-verdict").replaceChildren(el("span", { class: "note", text: "Add one under Add part, or relax the requirements." }));
       renderPair(null); return;
     }
     pc.disabled = pf.disabled = false;
@@ -601,7 +601,7 @@
     if (src === "profile") { if (S.prof) { I = S.prof.rms; basis = "load profile RMS"; } }
     else if (src === "pack") { if (S.pack) { I = S.pack.i_cont; basis = "pack max continuous"; } }
     else { I = num("bb_i"); basis = "custom"; }
-    if (I == null) return clear(src === "profile" ? "No load profile yet. Add one on the Load profile tab, or choose another current source." :
+    if (I == null) return clear(src === "profile" ? "No load profile yet. Add one on the Profile tab, or choose another current source." :
       src === "pack" ? "Fill the pack fields on the Check tab, or choose another current source." : "Enter the custom current.");
     msg.replaceChildren();
     const tmax = num("bb_tmax") ?? 120, dtmax = num("bb_dtmax"), tf = num("bb_tf") ?? 200;
@@ -1056,7 +1056,7 @@
     if (list.some((p) => p.part.toLowerCase() === x.part.toLowerCase() && !p.team)) {
       msg.replaceChildren(el("div", { class: "err", text: `${x.part} is already a built-in part. Give it a distinct part number.` })); return;
     }
-    if (!S.db) { msg.replaceChildren(el("div", { class: "warn", text: "Saving here isn't available in this view. Use the “Add a part for everyone” form at the top of this tab to share it." })); return; }
+    if (!S.db) { msg.replaceChildren(el("div", { class: "warn", text: "Saving here isn't available in this view. Use the “Share a part” form at the top of this tab." })); return; }
     const id = (kind + "-" + x.part).replace(/[^A-Za-z0-9_.~:@+-]+/g, "-").slice(0, 120);
     const doc = { ...x, kind, added_at: new Date().toISOString(), extraction: S.lastExtraction || "manual" };
     try { const uid = S.user && (await S.user.id()); if (uid) doc.added_by = uid; } catch (e) { /* no id */ }

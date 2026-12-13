@@ -213,19 +213,19 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
   <p>Enter the pack, choose a contactor and a fuse, and read their curves on one chart.</p>
 </header>
 <nav role="tablist" aria-label="Views">
-  <button role="tab" id="tab-check" aria-selected="true" aria-controls="view-check" tabindex="0" data-view="check">Check a pack</button>
-  <button role="tab" id="tab-profile" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-view="profile">Load profile</button>
+  <button role="tab" id="tab-check" aria-selected="true" aria-controls="view-check" tabindex="0" data-view="check">Check</button>
+  <button role="tab" id="tab-profile" aria-selected="false" aria-controls="view-profile" tabindex="-1" data-view="profile">Profile</button>
   <button role="tab" id="tab-precharge" aria-selected="false" aria-controls="view-precharge" tabindex="-1" data-view="precharge">Precharge</button>
   <button role="tab" id="tab-busbar" aria-selected="false" aria-controls="view-busbar" tabindex="-1" data-view="busbar">Busbar</button>
-  <button role="tab" id="tab-library" aria-selected="false" aria-controls="view-library" tabindex="-1" data-view="library">Parts library</button>
-  <button role="tab" id="tab-add" aria-selected="false" aria-controls="view-add" tabindex="-1" data-view="add">Add a part</button>
+  <button role="tab" id="tab-library" aria-selected="false" aria-controls="view-library" tabindex="-1" data-view="library">Parts</button>
+  <button role="tab" id="tab-add" aria-selected="false" aria-controls="view-add" tabindex="-1" data-view="add">Add part</button>
 </nav>
 <main>
   <!-- CHECK -->
   <section class="view" id="view-check" role="tabpanel" aria-labelledby="tab-check" tabindex="0">
     <div class="workbench">
       <aside class="panel" aria-label="Pack requirements">
-        <h2>Pack requirements</h2>
+        <h2>Pack</h2>
         <p class="note" style="margin:0 0 6px"><span class="req">*</span> required. Blank optional fields use the grey value; a grey — skips that check.</p>
         <h3>Voltage (V)</h3>
         <div class="fields">
@@ -233,7 +233,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
           <div class="field"><label for="v_nom">Nominal <span class="req">*</span></label><input id="v_nom" type="number" min="0" step="any" required aria-required="true"></div>
           <div class="field"><label for="v_max">Max</label><input id="v_max" type="number" min="0" step="any"></div>
         </div>
-        <h3>Continuous current, RMS over 30 min or more (A)</h3>
+        <h3>Current, RMS over 30+ min (A)</h3>
         <div class="fields">
           <div class="field"><label for="i_cont">RMS current <span class="req">*</span></label><input id="i_cont" type="number" min="0" step="any" required aria-required="true"></div>
         </div>
@@ -243,7 +243,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
           <div class="field"><label for="r_ext">Ext R (mΩ)</label><input id="r_ext" type="number" min="0" step="any"></div>
           <div class="field"><label for="l_loop">Loop L (µH)</label><input id="l_loop" type="number" min="0" step="any"></div>
         </div>
-        <h3>Peak and ambient</h3>
+        <h3>Peak &amp; ambient</h3>
         <div class="fields">
           <div class="field"><label for="i_peak">Peak (A)</label><input id="i_peak" type="number" min="0" step="any"></div>
           <div class="field"><label for="t_peak">For (s)</label><input id="t_peak" type="number" min="0" step="any"></div>
@@ -251,7 +251,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
         </div>
         <div id="input-msg" aria-live="polite"></div>
         <fieldset class="aux">
-          <legend>Do you want to add an aux fuse?</legend>
+          <legend>Aux fuse?</legend>
           <label><input type="radio" name="aux" id="aux_no" value="no" checked> No</label>
           <label><input type="radio" name="aux" id="aux_yes" value="yes"> Yes</label>
           <div class="fields" id="aux-fields" hidden>
@@ -260,10 +260,10 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
           </div>
         </fieldset>
         <details class="optional" id="opt-details">
-          <summary>Optional checks and pass criteria</summary>
-          <h3>Main cable (short-circuit withstand)</h3>
+          <summary>Options &amp; criteria</summary>
+          <h3>Main cable</h3>
           <fieldset class="aux">
-            <legend>Check the main cable?</legend>
+            <legend>Check cable?</legend>
             <label><input type="radio" name="cable" id="cable_yes" value="yes" checked> Yes</label>
             <label><input type="radio" name="cable" id="cable_no" value="no"> No</label>
           </fieldset>
@@ -277,7 +277,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
                 <option value="76">Aluminium, PVC (k 76)</option>
               </select></div>
           </div>
-          <h3>Contactor weld check</h3>
+          <h3>Contactor weld</h3>
           <div class="field">
             <label for="weld_when_missing">When a contactor publishes no I²t withstand</label>
             <select id="weld_when_missing">
@@ -292,7 +292,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
             <div class="field"><label for="cable_i2t_margin">Cable I²t ×</label><input id="cable_i2t_margin" type="number" min="0" step="0.1"></div>
             <div class="field"><label for="contactor_margin">Contactor I ×</label><input id="contactor_margin" type="number" min="0" step="0.05"></div>
           </div>
-          <h3>Fuse installation and ageing (Eaton)</h3>
+          <h3>Fuse install &amp; ageing</h3>
           <p class="note" style="margin:0 0 6px">Ib = In·Kt·Ke·Kv·Ka·Kb. Kt comes from each fuse's datasheet. See “Formulas used”.</p>
           <div class="fields">
             <div class="field"><label for="fuse_conductor_mm2">Conductor at fuse (mm²)</label><input id="fuse_conductor_mm2" type="number" min="0" step="any" placeholder="recommended"></div>
@@ -333,7 +333,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
       <div class="stack">
         <section class="panel" aria-labelledby="mx-h">
           <div class="pairhead">
-            <h2 id="mx-h" style="margin:0">Choose a contactor, then a fuse</h2>
+            <h2 id="mx-h" style="margin:0">Pick parts</h2>
             <div class="summary" id="summary"></div>
           </div>
           <div class="pickers">
@@ -346,7 +346,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
 
         <section class="panel" aria-labelledby="pair-h">
           <div class="pairhead">
-            <h2 id="pair-h" style="margin:0">Select a pair</h2>
+            <h2 id="pair-h" style="margin:0">Pair</h2>
             <span id="pair-verdict"></span>
           </div>
           <figure class="circuit">
@@ -359,7 +359,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
             <span id="g-list" class="note"></span>
           </div>
           <details class="optional" id="g-add">
-            <summary>Add a datasheet graph for this pair</summary>
+            <summary>Datasheet graph</summary>
             <p class="note" style="margin:4px 0 8px">Crop the datasheet graph to its axis box (the frame lines), then enter the axis values at the box edges. Saved in this browser.</p>
             <div class="pc-grid">
               <div class="field"><label for="g_part">Part</label><select id="g_part"></select></div>
@@ -380,7 +380,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
 
 
         <section class="panel formulas" aria-labelledby="fx-check-h">
-          <details open><summary><h2 id="fx-check-h" style="display:inline;margin:0">Formulas used in these checks</h2></summary>
+          <details open><summary><h2 id="fx-check-h" style="display:inline;margin:0">Formulas</h2></summary>
           <div class="scroll"><table class="checks fx-table">
             <thead><tr><th>Quantity or check</th><th>Formula</th><th>Notes and pass rule</th></tr></thead>
             <tbody>
@@ -401,7 +401,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
             <tr><td>Fuse overload (Eaton Part 2)</td><td class="fx"><i>I</i><sub>peak</sub> &lt; <i>p</i> · <i>I</i><sub>t</sub>(<i>t</i><sub>peak</sub>)</td><td>I<sub>t</sub> = melting current at the peak duration (curve read the other way). p: several times a day 60 % (&gt;1 s) / 50 % (≤1 s); &lt; twice a week 70 / 60 %; &lt; once a month 80 / 70 %.</td></tr>
           <tr><td>Fuse RMS, worst window (Part 1)</td><td class="fx"><i>I</i><sub>RMS,W</sub> ≤ <i>I</i><sub>b</sub></td><td>From the load profile; W = 10 min. Skipped without a profile.</td></tr>
           <tr><td>Fuse cyclic load (Part 3)</td><td class="fx"><i>G</i> · <i>I</i><sub>RMS</sub> ≤ <i>I</i><sub>b</sub></td><td>G = 1.6 default (Eaton: 1.5–2 by duty). Prevents fatigue of the element necks.</td></tr>
-          <tr><td>Fuse pulse ageing (Part 3)</td><td class="fx"><i>I</i><sub>pulse</sub> &lt; <i>B</i>(<i>T</i>) · <i>I</i><sub>t</sub>(<i>t</i><sub>pulse</sub>)</td><td>Every pulse in the profile; B from Eaton Fig. 8 for the profile period T (see Load profile tab). Worst pulse reported.</td></tr>
+          <tr><td>Fuse pulse ageing (Part 3)</td><td class="fx"><i>I</i><sub>pulse</sub> &lt; <i>B</i>(<i>T</i>) · <i>I</i><sub>t</sub>(<i>t</i><sub>pulse</sub>)</td><td>Every pulse in the profile; B from Eaton Fig. 8 for the profile period T (see Profile tab). Worst pulse reported.</td></tr>
           <tr><td>Contactor RMS, worst window</td><td class="fx"><i>m</i><sub>c</sub> · <i>I</i><sub>RMS,W</sub> ≤ <i>I</i><sub>th</sub></td><td>From the load profile, with the same margin.</td></tr>
           <tr><td>Aux fuse selectivity (optional)</td><td class="fx"><i>I</i>²<i>t</i><sub>pre-arc, main</sub> ≥ <i>m</i> · <i>I</i>²<i>t</i><sub>clearing, aux</sub></td><td>Main and aux fuses are in series, so an aux fault puts the aux fuse's whole clearing I²t through the main fuse. Below about 10 ms the element heats adiabatically, so it melts at a fixed I²t. Use the aux clearing I²t at V max. m = margin (default 1); a margin above 1 also protects the main element from ageing. Shown only when you add an aux fuse.</td></tr>
             <tr><td>Contactor peak overcurrent<br>(no profile)</td><td class="fx"><i>t</i><sub>allowed</sub>(<i>I</i><sub>peak</sub>) ≥ <i>t</i><sub>peak</sub></td><td>Datasheet carry ratings (I, t), log-log between points. At or below the continuous rating: pass. A rating at or below I<sub>peak</sub> with a shorter time: fail. I<sub>peak</sub> outside the published points: unverified (no extrapolation). With a load profile loaded, this and the fuse overload check show as (info).</td></tr>
@@ -435,7 +435,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
         <details style="margin-top:8px"><summary id="lp-pulses-sum">Pulses</summary><div class="scroll"><table class="checks" id="lp-pulses"></table></div></details>
       </section>
       <section class="panel formulas" aria-labelledby="fx-lp-h">
-        <details open><summary><h2 id="fx-lp-h" style="display:inline;margin:0">Formulas used for the load profile</h2></summary>
+        <details open><summary><h2 id="fx-lp-h" style="display:inline;margin:0">Formulas</h2></summary>
         <div class="scroll"><table class="checks fx-table">
           <thead><tr><th>Quantity or check</th><th>Formula</th><th>Notes and pass rule</th></tr></thead>
           <tbody>
@@ -455,7 +455,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
     <div class="stack">
     <section class="panel" aria-labelledby="pc-h">
       <div class="pairhead">
-        <h2 id="pc-h" style="margin:0">Precharge sizing</h2>
+        <h2 id="pc-h" style="margin:0">Precharge</h2>
         <span id="pc-verdict"></span>
       </div>
       <p class="note" style="margin:0 0 10px">RC charge of the inverter DC-link capacitor through the precharge resistor. Leave voltage blank to use pack V max from the Check tab (worst case for current and energy).</p>
@@ -481,7 +481,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
       <div class="scroll"><table class="checks" id="pc-checks"></table></div>
     </section>
       <section class="panel formulas" aria-labelledby="fx-pc-h">
-        <details open><summary><h2 id="fx-pc-h" style="display:inline;margin:0">Formulas used in precharge sizing</h2></summary>
+        <details open><summary><h2 id="fx-pc-h" style="display:inline;margin:0">Formulas</h2></summary>
         <div class="scroll"><table class="checks fx-table">
           <thead><tr><th>Quantity or check</th><th>Formula</th><th>Notes and pass rule</th></tr></thead>
           <tbody>
@@ -504,7 +504,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
   <section class="view" id="view-busbar" role="tabpanel" aria-labelledby="tab-busbar" tabindex="0" hidden>
     <div class="stack">
       <section class="panel" aria-labelledby="bb-h">
-        <div class="pairhead"><h2 id="bb-h" style="margin:0">Busbar sizing</h2><span id="bb-verdict"></span></div>
+        <div class="pairhead"><h2 id="bb-h" style="margin:0">Busbar</h2><span id="bb-verdict"></span></div>
         <p class="note" style="margin:0 0 10px">Melsom &amp; Booth current rating, steady and transient temperature over the load profile, and short-circuit withstand against the fuse selected on the Check tab.</p>
         <div class="pc-grid">
           <div class="field"><label for="bb_mat">Material</label><select id="bb_mat"><option value="Cu">Copper</option><option value="Al">Aluminium</option></select></div>
@@ -534,7 +534,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
         <div class="scroll"><table class="checks" id="bb-checks"></table></div>
       </section>
       <section class="panel formulas" aria-labelledby="fx-bb-h">
-        <details open><summary><h2 id="fx-bb-h" style="display:inline;margin:0">Formulas used in busbar sizing</h2></summary>
+        <details open><summary><h2 id="fx-bb-h" style="display:inline;margin:0">Formulas</h2></summary>
         <div class="scroll"><table class="checks fx-table">
           <thead><tr><th>Quantity or check</th><th>Formula</th><th>Notes and pass rule</th></tr></thead>
           <tbody>
@@ -565,7 +565,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
   <!-- ADD -->
   <section class="view" id="view-add" role="tabpanel" aria-labelledby="tab-add" tabindex="0" hidden>
     <section class="panel" aria-labelledby="share-h" style="margin-bottom:16px">
-      <h2 id="share-h">Add a part for everyone</h2>
+      <h2 id="share-h">Share a part</h2>
       <p class="note">Upload the maker's PDF datasheet or paste a link to it. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. No account needed.</p>
       <form id="sub-form" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
         <div class="field"><label for="sub-pdf">Upload the PDF</label>
@@ -589,9 +589,9 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
     </section>
     <div class="two-col">
       <section class="panel" aria-labelledby="pdf-h">
-        <h2 id="pdf-h">1. Read a datasheet (optional)</h2>
+        <h2 id="pdf-h">1. Read datasheet</h2>
         <p class="note">Claude reads the PDF's text and fills the form. Every value lands in the form for you to check against the datasheet before saving.</p>
-        <div id="pdf-unavail" class="warn" hidden>Reading datasheets here needs Claude, which isn't available in this view. Use the "Add a part for everyone" form above to share a part, or fill the form by hand to check a part yourself.</div>
+        <div id="pdf-unavail" class="warn" hidden>Reading datasheets here needs Claude, which isn't available in this view. Use the “Share a part” form above, or fill the form by hand to check a part yourself.</div>
         <div class="pdfrow">
           <input type="file" id="pdf-file" accept="application/pdf">
         </div>
@@ -602,7 +602,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
         </div>
         <div id="pdf-status" class="note" aria-live="polite"></div>
         <div id="pdf-cands"></div>
-        <h3>Curve from a chart page</h3>
+        <h3>Chart curve</h3>
         <div class="pdfrow">
           <label for="pdf-curve-page">Page</label><input type="number" id="pdf-curve-page" min="1" value="1">
           <button class="btn" type="button" id="pdf-curve" disabled>Read curve from this page</button>
@@ -613,7 +613,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
       </section>
 
       <section class="panel" aria-labelledby="form-h">
-        <h2 id="form-h">2. Check and save the part</h2>
+        <h2 id="form-h">2. Check &amp; save</h2>
         <div class="seg" role="group" aria-label="Part type" style="margin-bottom:12px">
           <button type="button" data-kind="fuse" aria-pressed="true">Fuse</button>
           <button type="button" data-kind="contactor" aria-pressed="false">Contactor</button>

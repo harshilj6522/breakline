@@ -1,4 +1,4 @@
-/* "Add a part for everyone": sends an uploaded datasheet PDF or a link to the Breakline submission
+/* "Share a part": sends an uploaded datasheet PDF or a link to the Breakline submission
    service (worker/src/index.js), which opens the GitHub submission so people don't need a GitHub account. */
 (function () {
   "use strict";
