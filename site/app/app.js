@@ -110,6 +110,15 @@
       msg.replaceChildren(el("div", { class: "warn", style: "margin-top:10px", text: `Enter ${missingReq.join(", ")} to see results.` }));
       S.pack = null; S.crit = c; return false;
     }
+    // the three voltages must be in order: min <= nominal <= max
+    const vBad = [];
+    if (p.v_max != null && p.v_max < p.v_nom) vBad.push(["v_max", `Max voltage (${fmt(p.v_max)} V) is below nominal (${fmt(p.v_nom)} V)`]);
+    if (p.v_min != null && p.v_min > p.v_nom) vBad.push(["v_min", `Min voltage (${fmt(p.v_min)} V) is above nominal (${fmt(p.v_nom)} V)`]);
+    for (const k of ["v_min", "v_max"]) $(k).setAttribute("aria-invalid", String(vBad.some(([b]) => b === k)));
+    if (vBad.length) {
+      msg.replaceChildren(el("div", { class: "warn", style: "margin-top:10px", text: `${vBad.map(([, t]) => t).join(". ")}. Fix it to see results.` }));
+      S.pack = null; S.crit = c; return false;
+    }
     msg.replaceChildren(autos.length ? el("p", { class: "note", style: "margin:8px 0 0",
       text: `Using auto values: ${autos.map((k) => AUTO_LABEL[k](p[k])).join(", ")}.` }) : "");
     S.pack = p; S.crit = c; return true;
@@ -236,11 +245,21 @@
     });
     return box;
   }
+  // Lists the datasheet values this pair lacks, so the user knows exactly what to find to clear each UNVERIFIED.
+  function renderMissing(res) {
+    const box = $("pair-missing"), un = res.filter((r) => r.status === "UNVERIFIED");
+    if (!un.length) { box.replaceChildren(); return; }
+    box.replaceChildren(el("div", { class: "warn" }, [
+      el("strong", { text: `Missing data (${un.length} ${un.length === 1 ? "check" : "checks"} can't be verified)` }),
+      el("ul", { style: "margin:6px 0 0;padding-left:18px" }, un.map((r) => el("li", { text: `${r.name.replace("one_time", "one-time")}: ${r.detail.replace(/one_time/g, "one-time")}` }))),
+      el("p", { class: "note", style: "margin:6px 0 0", text: "Find these on the datasheet and add them under Add part, or share the datasheet with Share a part." }),
+    ]));
+  }
   function renderPair(g) {
     const chart = $("chart");
     if (!g) {
       $("pair-h").textContent = S.pack ? "No pair to show" : "Enter the required fields to see the curves"; $("pair-verdict").replaceChildren();
-      $("checks").replaceChildren(); $("chart-note").textContent = ""; $("circuit").replaceChildren(); $("circuit-ops").textContent = "";
+      $("checks").replaceChildren(); $("pair-missing").replaceChildren(); $("chart-note").textContent = ""; $("circuit").replaceChildren(); $("circuit-ops").textContent = "";
       if (window.Plotly) Plotly.purge(chart);
       return;
     }
@@ -254,6 +273,7 @@
       : g.f.band && g.f.band.length
         ? "This fuse's maker publishes only a time band (min and max operating time at a few multiples of rating), drawn as the shaded bars."
         : "No time-current data for this fuse.";
+    renderMissing(g.res);
     const t = $("checks"); t.replaceChildren();
     t.append(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail and source" })])));
     const body = el("tbody");
@@ -864,13 +884,20 @@
         exponentformat: "none", ...extra });
     };
     const sm = isNarrow(div), base = plotBase(div);
+    // on a phone the pair is named in the heading above, so the key drops part numbers and values to fit two columns
+    if (sm) for (const t of tr) if (t.name) t.name = t.name
+      .replace(f ? f.part : "\u0000", "Fuse").replace(c ? c.part : "\u0000", "Contactor")
+      .replace(/ @ [\d.,]+ V/, "").replace(" k²S²/I²", "").replace("Prospective fault", "Fault")
+      .replace("breaking capacity", "breaking").replace("Contactor repeatable break", "Repeatable break")
+      .replace("Contactor one-time break", "One-time break").replace(" (repeatable)", "").replace("min breaking", "min break")
+      .replace(/ [\d.,]+ (k?A|mm²)( for [\d.]+ s)?$/, "");   // values stay in the hover text
     Plotly.react(div, tr, plotBase(div, {
       margin: { ...base.margin, t: 8 },
       xaxis: logAxis("Current (A)", [2, 5]), yaxis: logAxis("Time (s)", [-4, 4]),
       // the key sits above the plot, never over the curves: three columns on a wide chart, two on a medium one
       // (long contactor labels would run into each other), one entry per row from the left edge on a phone
       showlegend: true, legend: { ...base.legend, entrywidthmode: "fraction",
-        entrywidth: sm ? 1 : (div.clientWidth || 0) >= 1000 ? 0.33 : 0.5,
+        entrywidth: sm ? 0.5 : (div.clientWidth || 0) >= 1000 ? 0.33 : 0.5, font: { ...base.legend.font, size: sm ? 10 : 12 },
         x: sm ? -Math.min(1.5, (base.margin.l - 2) / Math.max(1, (div.clientWidth || 320) - base.margin.l - base.margin.r)) : 0 },
       shapes, annotations: ann, images, hovermode: "closest", hoverdistance: 20,
     }), PLOT_CFG);
@@ -1319,7 +1346,19 @@
     renderProfile();
     recompute();
     renderLibrary();
-    window.addEventListener("resize", () => { if (window.Plotly) Plotly.Plots.resize($("chart")); });
+    // Resizing or rotating: Plotly can stretch a chart, but the key's column count depends on the width class,
+    // so redraw every chart when that class changes (phone / medium / wide) and just stretch them otherwise.
+    const widthClass = () => (window.innerWidth < 560 ? 0 : window.innerWidth < 1000 ? 1 : 2);
+    let lastClass = widthClass(), resizeTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!window.Plotly) return;
+        const wc = widthClass();
+        if (wc !== lastClass) { lastClass = wc; recompute(); renderPrecharge(); renderBusbar(); renderProfile(); }
+        for (const id of ["chart", "pc-chart", "bb-chart", "lp-chart"]) if ($(id) && $(id).offsetParent) Plotly.Plots.resize($(id));
+      }, 150);
+    });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute);
     new MutationObserver(() => recompute()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 

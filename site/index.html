@@ -301,7 +301,7 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <h1 id="hero-h">HV pack protection, sized to the real cycle</h1>
+        <h1 id="hero-h">HV fuse &amp; contactor checks</h1>
         <p class="hero__lead">Load your pack and its drive-cycle profile. Breakline drops the parts that can’t carry it, then runs up to 15 datasheet checks on every fuse and contactor pair left.</p>
         <div class="btn-row"><a class="btn btn--primary" href="app/checker.html">Try the tool<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#checks">See the checks</a></div>
       </div>
@@ -358,7 +358,7 @@
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-6">
-          <h2 id="problem-h">Spreadsheets check one peak. <span class="muted">Fuses age over the whole cycle.</span></h2>
+          <h2 id="problem-h">One peak isn’t enough. <span class="muted">Fuses age over the cycle.</span></h2>
           <p class="t-lead">Most packs are still sized by hand in Excel, against a single peak current. Breakline reads the load profile itself, a CSV or Excel drive cycle, and checks every pulse in it.</p>
           <ul class="cmp">
             <li><b>One peak value</b><span>150&nbsp;A against a 200&nbsp;A fuse. It passes.</span></li>
@@ -396,7 +396,7 @@
   <section class="section" id="checks" aria-labelledby="checks-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <h2 class="span-5" id="checks-h">Every pair of the reference pack, checked</h2>
+        <h2 class="span-5" id="checks-h">Reference pack results</h2>
         <div class="span-6 start-7 stack-4">
           <p>Each fuse and contactor pair gets one verdict. Open a pair and its checks sit beside it, each with the numbers it used.</p>
           <a class="link" href="#sources">See where the numbers come from</a>
@@ -464,7 +464,7 @@
   <section class="section" id="physics" style="--hm: 2" aria-labelledby="physics-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="physics-h">Every check is a physics equation. <span class="muted">35 Python tests hold the maths to hand calculations.</span></h2>
+        <h2 id="physics-h">The equations. <span class="muted">35 tests check them.</span></h2>
       </div>
       <div class="grid fxg">
         <article class="fxc span-4"><h3>Prospective fault current</h3><p class="fxm"><i>I</i><sub>sc</sub> = <i>V</i><sub>max</sub> / (<i>R</i><sub>pack</sub> + <i>R</i><sub>ext</sub>)</p><p>Sets the breaking capacity the fuse needs.</p></article>
@@ -481,7 +481,7 @@
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-6">
-          <h2 id="sources-h">Every datasheet, cited by page</h2>
+          <h2 id="sources-h">Datasheet sources</h2>
           <p class="t-lead">Ratings and I²t come from the makers’ own tables. Melting curves are digitised from their catalogue charts, to about ±5% in current.</p>
           <ul class="stack-3 t-body">
             <li>Fuse catalogues: ratings, I²t, derating and curves</li>
@@ -517,11 +517,11 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="features-h">Four tools around the pair check. <span class="muted">Precharge, busbar, parts and Python.</span></h2>
+          <h2 id="features-h">More tools</h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6 m-nolift" id="python">
-            <h3>Python version with 35 tests</h3>
+            <h3>Python version</h3>
             <p>pytest checks the maths against hand calculations; run_check.py prints every pair and draws its log-log chart.</p>
             <div class="panel">
               <div class="stage"><div class="at-rise fit" style="--fit-max: 440px; --ax: max(24px, 50% - 220px); --ay: 32px; --ay-sm: 24px">
@@ -546,7 +546,7 @@
             </div>
           </article>
           <article class="card card--row card--open span-6 m-nolift" id="precharge">
-            <h3>Precharge resistor from the E12 series</h3>
+            <h3>Precharge resistor</h3>
             <p>Give it the DC-link capacitance and a target time. It picks the nearest E12 value and checks the pulse energy.</p>
             <div class="panel">
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max: 340px; --ax: max(24px, 50% - 170px); --ay: 40px; --ay-sm: 24px">
@@ -568,7 +568,7 @@
       </div>
       <div class="grid">
         <article class="card card--row card--open span-6 m-nolift" id="busbar">
-          <h3>Busbar temperature, 1 to 3 bars</h3>
+          <h3>Busbar temperature</h3>
           <p>Copper or aluminium, over your load profile. Melsom and Booth for heating, IEC 60949 for the short circuit. <a class="link" href="#busbar-heat">See the heat map</a></p>
           <div class="panel">
             <div class="stage"><div class="at-rise fit" style="--fit-max: 520px; --ax: max(24px, 50% - 260px); --ay: max(22px, 50% - 143px); --ay-sm: 16px">
@@ -590,7 +590,7 @@
           </div>
         </article>
         <article class="card card--row card--open span-6 m-nolift" id="parts">
-          <h3>Parts library you can extend</h3>
+          <h3>Parts library</h3>
           <p>Enter a fuse or contactor’s ratings and curve points. A value you leave empty makes its check read unverified. <a class="link" href="app/checker.html#library">See every part</a></p>
           <div class="panel">
             <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
@@ -619,7 +619,7 @@
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-6">
-          <h2 id="bb-h">Busbars sized to the cycle. <span class="muted">Half the copper the peak asks for.</span></h2>
+          <h2 id="bb-h">Busbar sizing. <span class="muted">Half the copper.</span></h2>
           <p class="t-lead">Breakline steps the bar’s heat balance through the whole load profile. A bar that peak-only sizing rejects can run inside its limit over the real cycle.</p>
           <ul class="cmp">
             <li><b>Sized to the 700&nbsp;A peak</b><span>Treat 700&nbsp;A as constant and a 40 × 5&nbsp;mm bar runs at 183&nbsp;°C. Too hot, so you’d pick 40 × 10&nbsp;mm.</span></li>
@@ -682,7 +682,7 @@
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-6">
-          <h2 id="limits-h">A missing rating is never guessed. <span class="muted">The check says what is missing.</span></h2>
+          <h2 id="limits-h">Missing data is never guessed</h2>
           <p class="t-lead">Those pairs end as unverified, not pass, and each names the rating its maker leaves out.</p>
         </div>
         <ul class="unv span-6 start-7">
@@ -698,7 +698,7 @@
 
   <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
     <div class="wrap">
-      <div class="section-head"><h2 id="faq-h">Questions engineers ask first</h2></div>
+      <div class="section-head"><h2 id="faq-h">FAQ</h2></div>
       <div class="faq">
         <div class="faq__item"><h3>Does it use AI to decide?</h3><p>No. Every number comes from Python and JavaScript you can read.</p></div>
         <div class="faq__item" id="faq-curves"><h3><img class="faq__ic" data-icon="pdf" src="assets/icons/pdf.svg" alt="" width="24" height="24" loading="lazy"> Where do the melting curves come from?</h3><p>They are digitised from the makers’ catalogue charts by pixel colour, to about ±5% in current.</p></div>

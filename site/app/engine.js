@@ -213,8 +213,8 @@
   // ---------- checks ----------
   function checkVoltage(p, f, c) {
     return [["Fuse voltage rating", f.v_rated, f.source], ["Contactor voltage rating", c.v_max, c.source]]
-      .map(([l, r, s]) => R(l, r >= p.v_max ? PASS : FAIL, r, p.v_max,
-        `rated ${fmt(r)} V vs pack max ${fmt(p.v_max)} V`, [s]));
+      .map(([l, r, s]) => r == null ? missing(l, l, s)
+        : R(l, r >= p.v_max ? PASS : FAIL, r, p.v_max, `rated ${fmt(r)} V vs pack max ${fmt(p.v_max)} V`, [s]));
   }
 
   function checkBreaking(p, f, k) {
@@ -407,13 +407,13 @@
   function screenContactor(p, c) {
     const why = [];
     if (c.i_cont < p.i_cont) why.push(`continuous ${fmt(c.i_cont)} A < RMS ${fmt(p.i_cont)} A`);
-    if (c.v_max < p.v_max) why.push(`voltage ${fmt(c.v_max)} V < ${fmt(p.v_max)} V`);
+    if (c.v_max != null && c.v_max < p.v_max) why.push(`voltage ${fmt(c.v_max)} V < ${fmt(p.v_max)} V`);
     return why;
   }
 
   function screenFuse(p, f) {
     const why = [];
-    if (f.v_rated < p.v_max) why.push(`voltage ${fmt(f.v_rated)} V < ${fmt(p.v_max)} V`);
+    if (f.v_rated != null && f.v_rated < p.v_max) why.push(`voltage ${fmt(f.v_rated)} V < ${fmt(p.v_max)} V`);
     if (f.i_rated < p.i_cont) why.push(`rated ${fmt(f.i_rated)} A < RMS ${fmt(p.i_cont)} A`);
     return why;
   }

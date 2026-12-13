@@ -24,6 +24,9 @@ def check_voltage(pack: PackSpec, fuse: Fuse, con: Contactor) -> list:
     out = []
     for label, rated, src in (("Fuse voltage rating", fuse.v_rated, fuse.source),
                               ("Contactor voltage rating", con.v_max, con.source)):
+        if rated is None:
+            out.append(_missing(label, label, src))
+            continue
         out.append(CheckResult(
             label, Status.PASS if rated >= pack.v_max else Status.FAIL,
             rated, pack.v_max, f"rated {rated:.0f} V vs pack max {pack.v_max:.0f} V", [src]))
@@ -305,14 +308,14 @@ def screen_contactor(pack: PackSpec, con: Contactor) -> list:
     why = []
     if con.i_cont < pack.i_cont:
         why.append(f"continuous {con.i_cont:.0f} A < RMS {pack.i_cont:.0f} A")
-    if con.v_max < pack.v_max:
+    if con.v_max is not None and con.v_max < pack.v_max:
         why.append(f"voltage {con.v_max:.0f} V < {pack.v_max:.0f} V")
     return why
 
 
 def screen_fuse(pack: PackSpec, fuse: Fuse) -> list:
     why = []
-    if fuse.v_rated < pack.v_max:
+    if fuse.v_rated is not None and fuse.v_rated < pack.v_max:
         why.append(f"voltage {fuse.v_rated:.0f} V < {pack.v_max:.0f} V")
     if fuse.i_rated < pack.i_cont:
         why.append(f"rated {fuse.i_rated:.0f} A < RMS {pack.i_cont:.0f} A")
