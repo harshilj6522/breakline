@@ -176,6 +176,9 @@
   @media (max-width: 639px) {
     /* sections are as tall as their content, not a whole screen each, so no empty bands between them */
     main > section:not(.hero), footer.closing { min-height: 0; }
+    /* phone rhythm: 88px between a section's last card and the next heading (was 208); the room for the
+       sticky action bar is kept only at the foot of the page */
+    main > section:not(.hero) { padding-top: 56px; padding-bottom: 32px; }
     main > section:not(.hero) > .wrap, footer.closing > .wrap { grid-template-rows: auto; }
     main > section.g2 > .wrap { grid-template-rows: auto auto; row-gap: var(--s-8, 64px); }
     /* the three check cards leave the drawing and stack under it as a list */
