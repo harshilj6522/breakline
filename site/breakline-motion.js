@@ -32,17 +32,18 @@
       new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) replay(); }), { threshold: 0.6 }).observe(cx);
     }
 
-    /* 2. load profile: the line draws, the over-limit pulses fade in, the verdict rows follow */
+    /* 2. load profile: the line draws, then the over-limit pulses light up. The verdict rows are text and
+       never wait on the animation: they are visible from the start, whatever the scroll trigger does */
     const prof = document.querySelector(".prof");
     if (prof) {
       const line = prof.querySelector(".prof__line");
       const len = line.getTotalLength();
-      const tl = gsap.timeline({ scrollTrigger: { trigger: prof, start: "top 75%", once: true } });
+      const tl = gsap.timeline({ paused: true });
       tl.fromTo(line, { strokeDasharray: len, strokeDashoffset: len, fillOpacity: 0 },
-                      { strokeDashoffset: 0, duration: 1.4, ease: "power1.inOut" })
-        .to(line, { fillOpacity: 1, duration: 0.4 }, "-=0.2")
-        .from(prof.querySelectorAll(".prof__over"), { opacity: 0, duration: 0.3, stagger: 0.12 }, "-=0.1")
-        .from(prof.querySelectorAll(".prof__rows li"), { opacity: 0, y: 6, duration: 0.3, stagger: 0.1, clearProps: "transform" }, "<");
+                      { strokeDashoffset: 0, duration: 1.1, ease: "power2.out", immediateRender: false })
+        .to(line, { fillOpacity: 1, duration: 0.3 }, "-=0.2")
+        .fromTo(prof.querySelectorAll(".prof__over"), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.1, immediateRender: false }, "-=0.1");
+      ScrollTrigger.create({ trigger: prof, start: "top 90%", once: true, onEnter: () => tl.play(0) });
     }
 
     /* 3. busbar heat map */

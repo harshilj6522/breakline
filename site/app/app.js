@@ -269,7 +269,7 @@
     drawChart(chart, S.pack, g.f, g.c);
     renderGraphCtl(g.f, g.c);
     $("chart-note").textContent = g.f.curve && g.f.curve.length
-      ? "Fuse curve is melting (pre-arcing) time vs prospective current, as read from the datasheet chart. Hover for values; drag to zoom; double-click to reset."
+      ? "Fuse curve is melting (pre-arcing) time vs prospective current, as read from the datasheet chart. " + (window.matchMedia("(pointer: coarse)").matches ? "Tap a line for values." : "Hover for values; drag to zoom; double-click to reset.")
       : g.f.band && g.f.band.length
         ? "This fuse's maker publishes only a time band (min and max operating time at a few multiples of rating), drawn as the shaded bars."
         : "No time-current data for this fuse.";
@@ -393,6 +393,8 @@
   };
   const isNarrow = (div) => (div && div.clientWidth ? div.clientWidth : window.innerWidth) < 560;
   const gridInk = (a = 0.12) => rgba(css("--ink"), a);
+  // touchscreens: a drag scrolls the page and a tap shows values; no drag-to-zoom, no toolbar over the legend
+  const TOUCH = window.matchMedia("(pointer: coarse)").matches;
   const plotBase = (div, extra = {}) => {
     const sm = isNarrow(div), INK = css("--ink");
     return {
@@ -402,7 +404,7 @@
       showlegend: false,
       legend: { orientation: "h", x: 0, xanchor: "left", y: 1.02, yanchor: "bottom", bgcolor: "rgba(0,0,0,0)",
         font: { size: sm ? 11 : 12, color: INK }, itemwidth: 30, tracegroupgap: 4 },
-      hovermode: "x", hoverdistance: -1, spikedistance: -1,
+      hovermode: "x", hoverdistance: -1, spikedistance: -1, dragmode: TOUCH ? false : "zoom",
       hoverlabel: { bgcolor: css("--panel"), bordercolor: css("--line"), font: { family: CHART_FONT, size: 12, color: INK }, align: "left" },
       ...extra,
     };
@@ -419,7 +421,7 @@
   // a short label pinned to a reference line, so it reads without the legend
   const refLabel = (text, o) => ({ text, showarrow: false, font: { size: 11, color: css("--muted"), family: CHART_FONT },
     bgcolor: rgba(css("--panel"), 0.85), borderpad: 2, ...o });
-  const PLOT_CFG = { responsive: true, displaylogo: false, displayModeBar: "hover",
+  const PLOT_CFG = { responsive: true, displaylogo: false, displayModeBar: TOUCH ? false : "hover", doubleClick: TOUCH ? false : "reset+autosize",
     modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d", "zoomIn2d", "zoomOut2d", "toggleSpikelines", "hoverClosestCartesian", "hoverCompareCartesian"],
     toImageButtonOptions: { format: "png", filename: "breakline-chart", scale: 2 } };
 

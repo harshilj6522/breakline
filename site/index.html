@@ -171,9 +171,18 @@
   .cx__sum span { color: #4a505c; font-family: var(--font-mono); font-size: 11.5px; }
   @media (max-width: 1279px) { .cx__chip { transform: scale(.86); transform-origin: left top; } }
   @media (max-width: 1023px) { .hero--split .hero__media.cx-media { padding: 16px; } }
-  @media (max-width: 639px) { .cx__chip, .cx__lead, .cx__head .ui-meta { display: none; } .hero--split .hero__media.cx-media { align-items: flex-start; padding: 12px; } }
+  @media (max-width: 639px) { .cx__lead, .cx__head .ui-meta { display: none; } .hero--split .hero__media.cx-media { align-items: flex-start; padding: 12px; } }
   /* phones: every mock-up card shows in full instead of a cropped window */
   @media (max-width: 639px) {
+    /* sections are as tall as their content, not a whole screen each, so no empty bands between them */
+    main > section:not(.hero), footer.closing { min-height: 0; }
+    main > section:not(.hero) > .wrap, footer.closing > .wrap { grid-template-rows: auto; }
+    main > section.g2 > .wrap { grid-template-rows: auto auto; row-gap: var(--s-8, 64px); }
+    /* the three check cards leave the drawing and stack under it as a list */
+    .cx__chip { position: static; transform: none; width: auto; margin: 0 -14px; padding: 10px 20px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; border-top: 1px solid rgba(11,12,14,.07); border-radius: 0; }
+    .cx__chip b { font-size: 13px; }
+    .cx__chip span:not(.cx__ok) { font-size: 12px; }
+    .cx__stage { padding-bottom: 0; }
     main > .hero { height: auto; min-height: 100svh; }
     main > .hero > .wrap { height: auto; }
     .hero--split .hero__media, .hero--split .hero__media.cx-media { height: auto; min-height: 0; flex: none; }
@@ -229,6 +238,9 @@
   .fxm { font-size: 17px; color: var(--p-accent); min-height: 96px; display: flex; align-items: center; justify-content: center; overflow-x: auto; overflow-y: hidden; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .fxm .katex-display { margin: 0; }
   .fxm .katex { white-space: nowrap; }
+  /* a finished check is ticked, not struck through (struck reads as cancelled) */
+  #features .ui-check.is-done .ui-check__label::after { transform: scaleX(0); }
+  #features .ui-check.is-done .ui-check__label { color: var(--u-ink, inherit); }
   @media (min-width: 640px) and (max-width: 1023px) { .fxg > .fxc { grid-column: span 6; } }
 
   /* the busbar section: cross-sections and the heat map, coloured by the model's temperatures */
@@ -471,8 +483,8 @@
             <div class="vd__head"><span class="ui-title">EVR40-550 + GER-400ST</span><span class="vd__st vd__st--pass">Pass</span><span class="ui-meta">405&nbsp;V, 400&nbsp;A worst case</span></div>
             <ul class="vd__list">
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse voltage rating</b><span>rated 500&nbsp;V vs pack max 405&nbsp;V</span></li>
-              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse breaking capacity</b><span>I_sc 10.12&nbsp;kA × 1.2 = 12.15 kA; fuse breaks 50&nbsp;kA</span></li>
-              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse tested time constant</b><span>circuit τ 0.38 ms; fuse rated to 1.00 ms</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse breaking capacity</b><span>I_sc 10.13&nbsp;kA × 1.2 = 12.15 kA; fuse breaks 50&nbsp;kA</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse tested time constant</b><span>circuit τ 0.37 ms; fuse rated to 1.00 ms</span></li>
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Coordination gap, one-time break</b><span>contactor breaks 3200&nbsp;A @ 450 V; fuse clears above 1100&nbsp;A</span></li>
               <li class="vd__row"><span class="vd__st vd__st--note">Note</span><b>Coordination gap, repeatable break</b><span>contactor breaks 800 A; 800 to 1100&nbsp;A has no rated interrupter</span></li>
               <li class="vd__row"><span class="vd__st">Skipped</span><b>Contactor weld, I²t withstand</b><span>no I²t withstand or short-time rating published</span></li>
@@ -640,7 +652,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
                 <div class="ui-search__field">
                   <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
                   <span class="ui-search__q"><span data-search-q>ger 400</span><i class="ui-search__caret"></i></span>
-                  <kbd class="ui-search__kbd">/</kbd>
                 </div>
                 <div class="ui-search__group">Contactors</div>
                 <ul class="ui-search__list" data-search-list>
@@ -648,7 +659,6 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 8</span></li>
                   <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST G2, LS ELECTRIC</span><span class="ui-search__m">p. 9</span></li>
                 </ul>
-                <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
               </div>
             </div></div>
           </div>
