@@ -9,7 +9,7 @@
 <meta property="og:title" content="Breakline: Blow the fuse, not the pack.">
 <meta property="og:description" content="Fuse and contactor checks for HV battery packs. Up to 15 datasheet checks on every pair, each number cited to its page.">
 <meta property="og:url" content="https://breakline.dev/">
-<meta property="og:image" content="https://breakline.dev/share.jpg">
+<meta property="og:image" content="https://breakline.dev/share.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta property="og:image:alt" content="Breakline checking an EVR40-550 fuse and GER-400ST contactor on a 400 V pack">
@@ -179,7 +179,13 @@
     #checks .app { flex: none; height: auto; }
     #checks .app.ui { grid-template-rows: auto auto; }
     #checks .app > .app__pane--list { display: block; max-height: none; border-bottom: 1px solid var(--u-line); }
-    #checks .app > .app__pane--list .ui-win__row:nth-child(n+6) { display: none; }
+    #checks .app > .app__pane--list .ui-win__row:nth-child(n+4) { display: none; }
+    #checks .vd__list .vd__row:nth-child(n+5) { display: none; }
+    #checks .app__pane--list .ui-win__body { min-height: 0; height: auto; }
+    #checks .vd__row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+    #checks .vd__row > .vd__st { grid-column: 1; grid-row: auto; }
+    #checks .vd__row > :not(.vd__st) { grid-column: 1; }
+    #checks .vd__list::after { content: "+ 6 more checks"; display: block; padding: 12px 0 8px; font-size: 13px; color: var(--fa-muted, #5d6470); }
     #sources .frame { --ratio: 0px; height: auto; }
     #sources .frame > .stage { position: relative; inset: auto; width: 100%; -webkit-mask: none; mask: none; }
     #sources .frame > .stage > * { position: relative; inset: auto; width: 100%; }
