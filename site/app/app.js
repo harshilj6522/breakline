@@ -247,7 +247,7 @@
   }
   // Lists the datasheet values this pair lacks, so the user knows exactly what to find to clear each UNVERIFIED.
   function renderMissing(res) {
-    const box = $("pair-missing"), un = res.filter((r) => r.status === "UNVERIFIED");
+    const box = $("pair-missing"), un = res.filter((r) => r.status === "UNVERIFIED" && !r.info);
     if (!un.length) { box.replaceChildren(); return; }
     box.replaceChildren(el("div", { class: "warn" }, [
       el("strong", { text: `Missing data (${un.length} ${un.length === 1 ? "check" : "checks"} can't be verified)` }),
@@ -278,9 +278,11 @@
     t.append(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail and source" })])));
     const body = el("tbody");
     for (const r of g.res) {
+      // a reference row that doesn't count toward the verdict shows a neutral NOTE, not a red FAIL beside a green PASS
+      const note = r.info && r.status !== "PASS", label = note ? "NOTE" : r.status;
       body.append(el("tr", {}, [
-        el("td", {}, el("span", { class: `pill ${r.status}`, text: r.status })),
-        el("td", { text: r.name.replace("one_time", "one-time") }),
+        el("td", {}, el("span", { class: `pill ${label}`, text: label, ...(note ? { title: `For reference only (${r.status}); not counted in the verdict` } : {}) })),
+        el("td", { text: r.name.replace("one_time", "one-time").replace(" (info)", " (for reference)") }),
         el("td", {}, [el("div", { text: r.detail.replace(/one_time/g, "one-time") }), sourceLine(r, g)]),
       ]));
     }
