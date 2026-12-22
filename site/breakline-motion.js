@@ -26,7 +26,10 @@
     if (cx) {
       const flow = gsap.fromTo(cx.querySelectorAll(".cx__flow"), { strokeDashoffset: 0 },
         { strokeDashoffset: -240, duration: 6, ease: "power1.inOut" });
-      cx.addEventListener("mouseenter", () => { if (!flow.isActive()) flow.restart(); });
+      const replay = () => { if (!flow.isActive()) flow.restart(); };
+      cx.addEventListener("mouseenter", replay);
+      cx.addEventListener("click", replay);   // phones: a tap runs the current again
+      new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) replay(); }), { threshold: 0.6 }).observe(cx);
     }
 
     /* 2. load profile: the line draws, the over-limit pulses fade in, the verdict rows follow */

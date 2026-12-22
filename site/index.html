@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breakline: fuse and contactor checks for HV battery packs</title>
+<title>Breakline: Blow the fuse, not the pack.</title>
 <meta name="description" content="Screens every fuse and contactor for your pack, runs up to 15 datasheet checks on each pair and cites the page behind every number.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Breakline: fuse and contactor checks for HV battery packs">
-<meta property="og:description" content="Up to 15 datasheet checks on every fuse and contactor pair, each number cited to its page.">
+<meta property="og:title" content="Breakline: Blow the fuse, not the pack.">
+<meta property="og:description" content="Fuse and contactor checks for HV battery packs. Up to 15 datasheet checks on every pair, each number cited to its page.">
 <meta property="og:url" content="https://breakline.dev/">
 <meta property="og:image" content="https://breakline.dev/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -170,7 +170,23 @@
   .cx__sum span { color: #4a505c; font-family: var(--font-mono); font-size: 11.5px; }
   @media (max-width: 1279px) { .cx__chip { transform: scale(.86); transform-origin: left top; } }
   @media (max-width: 1023px) { .hero--split .hero__media.cx-media { padding: 16px; } }
-  @media (max-width: 639px) { .cx__chip, .cx__lead, .cx__head .ui-meta, .cx__sum { display: none; } .hero--split .hero__media.cx-media { align-items: flex-start; padding: 12px; } }
+  @media (max-width: 639px) { .cx__chip, .cx__lead, .cx__head .ui-meta { display: none; } .hero--split .hero__media.cx-media { align-items: flex-start; padding: 12px; } }
+  /* phones: every mock-up card shows in full instead of a cropped window */
+  @media (max-width: 639px) {
+    main > .hero { height: auto; min-height: 100svh; }
+    main > .hero > .wrap { height: auto; }
+    .hero--split .hero__media, .hero--split .hero__media.cx-media { height: auto; min-height: 0; flex: none; }
+    #checks .app { flex: none; height: auto; }
+    #checks .app.ui { grid-template-rows: auto auto; }
+    #checks .app > .app__pane--list { display: block; max-height: none; border-bottom: 1px solid var(--u-line); }
+    #checks .app > .app__pane--list .ui-win__row:nth-child(n+6) { display: none; }
+    #sources .frame { --ratio: 0px; height: auto; }
+    #sources .frame > .stage { position: relative; inset: auto; width: 100%; -webkit-mask: none; mask: none; }
+    #sources .frame > .stage > * { position: relative; inset: auto; width: 100%; }
+    #features .panel { --p-h: 0px; padding: 24px 24px 24px; }
+    #features .panel > .stage { position: relative; inset: auto; -webkit-mask: none; mask: none; }
+    #features .panel > .stage > * { position: relative; inset: auto; width: 100%; height: auto; }
+  }
 
   /* the problem section: the load profile as the checker draws it */
   .prof-frame { background: var(--ground-bg); padding: 32px; display: flex; align-items: flex-start; }

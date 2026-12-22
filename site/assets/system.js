@@ -502,6 +502,12 @@ async function visuals() {
   // the hero's ground moves, so it gets the pause button every loop has (one per frame, shared)
   if (fx && ui) moving.forEach(el => { const c = fx.get(el); if (c) ui.pausable(el.closest('.panel__screen, .panel, .frame') || el, c); });
   if (fx && glows.length) glowOnHover(fx, glows);
+  // a phone has no hover: a held fragment plays its cycle once each time it scrolls into view, and on a tap
+  if (phone && !reduced() && 'IntersectionObserver' in window) {
+    const play = el => { const r = el.matches('[data-ui]') ? el : el.querySelector('[data-ui]'); try { r?.__ui?.restart?.(); } catch (e) { console.warn(e); } };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) play(e.target); }), { threshold: 0.5 });
+    frags.forEach(el => { io.observe(el); el.addEventListener('click', () => play(el)); });
+  }
 }
 
 /* ------------------------------------------------------------------ page tone
