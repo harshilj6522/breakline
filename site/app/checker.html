@@ -174,6 +174,13 @@ nav button:hover { color: var(--ink); }
 .stack > *, .panel { min-width: 0; }
 @media (pointer: coarse) {
   .btn, .seg button, .field input, .field select { min-height: var(--fa-tap); }
+  /* radio choices: the whole label is the tap target */
+  label:has(> input[type=radio]) { display: inline-flex; align-items: center; gap: 8px; min-height: var(--fa-tap); padding: 0 12px 0 4px; }
+}
+/* phones: the six tabs sit in a 3 x 2 grid instead of running off the edge */
+@media (max-width: 640px) {
+  nav[role=tablist] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 4px; padding: 4px 12px 0; overflow: visible; }
+  nav[role=tablist] button { padding: 8px 4px; text-align: center; }
 }
 @media (max-width: 640px) {
   header h1 { border-left: 0; padding-left: 0; width: 100%; }
@@ -235,7 +242,7 @@ figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-ra
     <div class="workbench">
       <aside class="panel" aria-label="Pack requirements">
         <h2>Pack</h2>
-        <p class="note" style="margin:0 0 6px"><span class="req">*</span> required. Blank optional fields use the grey value; a grey — skips that check.</p>
+        <p class="note" style="margin:0 0 6px"><span class="req">*</span> required. Blank optional fields use the grey value shown; a dash (—) means that check is skipped.</p>
         <h3>Voltage (V)</h3>
         <div class="fields">
           <div class="field"><label for="v_min">Min</label><input id="v_min" type="number" min="0" step="any"></div>

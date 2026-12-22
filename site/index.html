@@ -112,6 +112,7 @@
   .vd__st--pass { color: #1d6b3f; background: #e2f1e7; box-shadow: none; }
   .vd__st--fail { color: #9b2119; background: #fbe4e1; box-shadow: none; }
   .vd__st--unv { color: #7a4f00; background: #fbefd2; box-shadow: none; }
+  .vd__st--note { color: var(--u-ink); background: #e6e8ec; box-shadow: none; }
 
   #sources .frame--split { --ratio: 70%; }
   @media (max-width: 1279px) { #sources .frame--split { --ratio: 74%; } }
@@ -230,10 +231,10 @@
   .brands__h { margin: 0 0 var(--s-4); font-size: 13px; color: var(--fa-muted); }
   .brands__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 44px; }
   .brands__list li { display: flex; align-items: center; height: 36px; }
-  .brands__list img { height: 26px; width: auto; display: block; filter: grayscale(1) contrast(.9); opacity: .55; transition: opacity .25s, filter .25s; }
+  .brands__list img { height: 26px; width: auto; display: block; filter: grayscale(1) contrast(.9); opacity: .75; transition: opacity .25s, filter .25s; }
   .brands__list img.brands__tall { height: 34px; }
   .brands__list li:hover img { filter: none; opacity: 1; }
-  .brands__word { font: 600 20px/1 var(--font-display); letter-spacing: -0.02em; color: #9298a3; transition: color .25s; }
+  .brands__word { font: 600 20px/1 var(--font-display); letter-spacing: -0.02em; color: #5f6571; transition: color .25s; }
   .brands__word:hover { color: var(--fa-ink); }
   @media (max-width: 639px) { .brands__list { gap: 16px 28px; } .brands__list img { height: 20px; } .brands__list img.brands__tall { height: 26px; } .brands__word { font-size: 16px; } }
   /* the FAQ grows with the makers list instead of running under the footer */
@@ -452,7 +453,7 @@
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse breaking capacity</b><span>I_sc 10.12&nbsp;kA × 1.2 = 12.15 kA; fuse breaks 50&nbsp;kA</span></li>
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse tested time constant</b><span>circuit τ 0.38 ms; fuse rated to 1.00 ms</span></li>
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Coordination gap, one-time break</b><span>contactor breaks 3200&nbsp;A @ 450 V; fuse clears above 1100&nbsp;A</span></li>
-              <li class="vd__row"><span class="vd__st vd__st--fail">Info</span><b>Coordination gap, repeatable break</b><span>contactor breaks 800 A; 800 to 1100&nbsp;A has no rated interrupter</span></li>
+              <li class="vd__row"><span class="vd__st vd__st--note">Note</span><b>Coordination gap, repeatable break</b><span>contactor breaks 800 A; 800 to 1100&nbsp;A has no rated interrupter</span></li>
               <li class="vd__row"><span class="vd__st">Skipped</span><b>Contactor weld, I²t withstand</b><span>no I²t withstand or short-time rating published</span></li>
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Cable adiabatic withstand</b><span>k²S² 4.6e8 A²s vs let-through 4.41e5 × 2.0</span></li>
               <li class="vd__row"><span class="vd__st vd__st--pass">Pass</span><b>Fuse continuous, derated</b><span>Ib = 550&nbsp;A × Kt 0.79 = 432&nbsp;A at 65&nbsp;°C vs 400&nbsp;A</span></li>
