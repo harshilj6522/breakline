@@ -202,6 +202,8 @@
     #sources .frame { --ratio: 0px; height: auto; }
     #sources .frame > .stage { position: relative; inset: auto; width: 100%; -webkit-mask: none; mask: none; }
     #sources .frame > .stage > * { position: relative; inset: auto; width: 100%; }
+    #sources .ui-files__grid > :nth-child(n+5) { display: none; }
+    #sources .ui-files::after { content: "+ 4 more datasheets"; display: block; padding: 4px 16px 14px; font-size: 13px; color: var(--fa-muted, #5d6470); }
     #features .panel { --p-h: 0px; padding: 24px 24px 24px; }
     #features .panel > .stage { position: relative; inset: auto; -webkit-mask: none; mask: none; }
     #features .panel > .stage > * { position: relative; inset: auto; width: 100%; height: auto; }
