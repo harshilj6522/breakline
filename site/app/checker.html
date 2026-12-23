@@ -153,6 +153,7 @@ details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .ok { background: var(--pass-bg); color: var(--pass); border-radius: var(--fa-r-md); padding: 8px 10px; font-size: 13px; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+.two-col.is-single { grid-template-columns: minmax(0, 1fr); }
 textarea { font: 12px var(--mono); min-height: 120px; resize: vertical; }
 .pdfrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .pdfrow input[type=number] { width: 70px; }
@@ -233,6 +234,17 @@ table th { color: #5d6470; font-weight: 500; }
 th, td { border-bottom-color: rgba(11,12,14,.07); }
 .matrix button.cellbtn[aria-pressed="true"] { border-color: var(--accent); background: #eef0ff; }
 figure.xs svg { background: #fafbfc; border-color: rgba(11,12,14,.08); border-radius: 12px; }
+/* symmetry: the two part pickers share a row at equal width, the verdict sits under them across the panel */
+.pickers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.pickers > .verdictbox { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--line); }
+.pickers > .verdictbox > :not(.pill):not(.counts) { grid-column: 1 / -1; max-width: none; }
+@media (max-width: 700px) { .pickers { grid-template-columns: minmax(0, 1fr); } }
+/* the circuit and the busbar drawing sit centred in their panels */
+#circuit svg { margin-inline: auto; }
+figure.xs { justify-content: center; }
+/* precharge: eight fields in two even rows of four */
+@media (min-width: 900px) { #view-precharge .pc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .warn, .err, .ok { border-radius: 10px; }
 </style>
 </head>
@@ -691,6 +703,7 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
 
       <section class="panel" aria-labelledby="form-h">
         <h2 id="form-h">2. Check &amp; save</h2>
+        <p class="note" id="form-intro" hidden>Enter the ratings from the datasheet. The part joins the Check tab at once, marked “yours”, and is saved in this browser only. Blank values make their checks read unverified. To add a part for everyone, use Share a part above.</p>
         <div class="seg" role="group" aria-label="Part type" style="margin-bottom:12px">
           <button type="button" data-kind="fuse" aria-pressed="true">Fuse</button>
           <button type="button" data-kind="contactor" aria-pressed="false">Contactor</button>

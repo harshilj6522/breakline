@@ -46,7 +46,21 @@
     }
   } catch (e) { /* storage unavailable */ }
 
-  const S = { lib: null, team: { fuses: [], contactors: [] }, pack: null, crit: null, selCon: null, selFuse: null, grid: new Map(), fs: [], cs: [],
+  // parts a visitor enters by hand: kept in this browser only, checked like any other part
+  const MINE_STORE = "breakline-my-parts-v1";
+  const cleanMine = (list, kind) => (Array.isArray(list) ? list : []).filter((x) => x && typeof x.part === "string" && x.part.trim()
+    && (kind === "fuse" ? x.i_rated > 0 : x.i_cont > 0)).slice(0, 200)
+    .map((x) => kind === "fuse" ? { derate: {}, curve: [], band: [], ...x, mine: true, team: false } : { break_repeatable: [], break_one_time: [], overcurrent: [], ...x, mine: true, team: false });
+  function loadMine() {
+    try { const o = JSON.parse(localStorage.getItem(MINE_STORE) || "{}"); return { fuses: cleanMine(o.fuses, "fuse"), contactors: cleanMine(o.contactors, "contactor") }; }
+    catch (e) { return { fuses: [], contactors: [] }; }
+  }
+  function saveMine() {
+    const strip = (l) => l.map(({ mine, team, ...x }) => x);
+    try { localStorage.setItem(MINE_STORE, JSON.stringify({ fuses: strip(S.mine.fuses), contactors: strip(S.mine.contactors) })); return true; } catch (e) { return false; }
+  }
+
+  const S = { lib: null, team: { fuses: [], contactors: [] }, mine: loadMine(), pack: null, crit: null, selCon: null, selFuse: null, grid: new Map(), fs: [], cs: [],
     db: null, user: null, canWrite: null, sample: null, pdf: null, kind: "fuse", ready: false };
 
   // Number fields that may be negative (temperatures). Every other number field must be zero or more.
@@ -143,8 +157,9 @@
   }
 
   // ---------------- library ----------------
-  const fuses = () => [...S.lib.fuses, ...S.team.fuses];
-  const contactors = () => [...S.lib.contactors, ...S.team.contactors];
+  const fuses = () => [...S.lib.fuses, ...S.team.fuses, ...S.mine.fuses];
+  const contactors = () => [...S.lib.contactors, ...S.team.contactors, ...S.mine.contactors];
+  const ownTag = (x) => x.mine ? " · yours" : x.team ? " · team" : "";
 
   // ---------------- check view ----------------
   function recompute() {
@@ -202,20 +217,21 @@
     if (!S.cs.some((c) => c.part === S.selCon)) S.selCon = [...S.cs].sort((a, b) => better(bestFor(a), bestFor(b)))[0].part;
     for (const c of S.cs) {
       const best = bestFor(c);
-      pc.append(el("option", { value: c.part, text: `${c.part} · ${c.maker} · ${fmt(c.i_cont)} A${c.team ? " · team" : ""}  (best: ${best.v.toLowerCase()})` }));
+      pc.append(el("option", { value: c.part, text: `${c.part} · ${c.maker} · ${fmt(c.i_cont)} A${ownTag(c)}  (best: ${best.v.toLowerCase()})` }));
     }
     pc.value = S.selCon;
     const con = S.cs.find((c) => c.part === S.selCon);
     const rows = S.fs.map((f) => S.grid.get(f.part + "|" + con.part)).sort(better);
     if (!rows.some((g) => g.f.part === S.selFuse)) S.selFuse = rows[0].f.part;
     for (const g of rows) pf.append(el("option", { value: g.f.part,
-      text: `${g.f.part} · ${g.f.maker} · ${fmt(g.f.i_rated)} A${g.f.team ? " · team" : ""}  → ${g.v}` }));
+      text: `${g.f.part} · ${g.f.maker} · ${fmt(g.f.i_rated)} A${ownTag(g.f)}  → ${g.v}` }));
     pf.value = S.selFuse;
     const g = S.grid.get(S.selFuse + "|" + S.selCon);
     const n = (s) => g.res.filter((r) => !r.info && r.status === s).length;
-    $("pick-verdict").replaceChildren(el("span", { class: `pill ${g.v}`, text: g.v }),
+    // replaceChildren would print a null as the text "null", so empty parts are dropped
+    $("pick-verdict").replaceChildren(...[el("span", { class: `pill ${g.v}`, text: g.v }),
       el("span", { class: "counts", text: `${n("PASS")} pass · ${n("FAIL")} fail · ${n("UNVERIFIED")} unverified` + (n("SKIPPED") ? ` · ${n("SKIPPED")} skipped` : "") }),
-      failReason(g), profileNote());
+      failReason(g), profileNote()].filter(Boolean));
     renderPair(g);
   }
 
@@ -241,7 +257,7 @@
   }
 
   function partLabel(x) {
-    return [el("span", { class: "partname", text: x.part }), x.team ? el("span", { class: "tag", text: "team" }) : null,
+    return [el("span", { class: "partname", text: x.part }), x.mine ? el("span", { class: "tag", text: "yours" }) : x.team ? el("span", { class: "tag", text: "team" }) : null,
       el("span", { class: "maker", text: x.maker || "" })];
   }
 
@@ -988,7 +1004,9 @@
       const b = el("tbody");
       for (const x of list) {
         const row = el("tr", {}, cols.map(([, f, cls]) => el("td", { class: cls || "" }, f(x))));
-        if (x.team && S.canWrite !== false && S.db) row.lastChild.append(el("button", { class: "btn", type: "button", style: "margin-left:6px", text: "Remove",
+        if (x.mine) row.lastChild.append(el("button", { class: "btn", type: "button", style: "margin-left:6px", text: "Remove",
+          onclick: () => removeMine(x, kind) }));
+        else if (x.team && S.canWrite !== false && S.db) row.lastChild.append(el("button", { class: "btn", type: "button", style: "margin-left:6px", text: "Remove",
           onclick: () => removePart(x) }));
         b.append(row);
       }
@@ -1002,9 +1020,10 @@
       ["Part", (x) => partLabel(x)], ["Continuous", (x) => `${fmt(x.i_cont)} A`, "num"], ["Voltage", (x) => `${fmt(x.v_max)} V`, "num"],
       ["Data", (x) => completeness(x, "contactor")], ["Datasheet", (x) => dsLink(x)],
       ["Source notes", (x) => el("span", { class: "src", text: x.source || "" })]]);
+    const nMine = S.mine.fuses.length + S.mine.contactors.length;
     $("lib-note").textContent = S.db
       ? `${S.team.fuses.length + S.team.contactors.length} parts added by your team. Built-in parts come from the LS, TDK and Eaton PDFs and the PEC website.`
-      : "Team uploads aren't available in this view, so only the built-in parts are shown.";
+      : `Built-in parts come from the makers' datasheets.${nMine ? ` ${nMine} part${nMine === 1 ? "" : "s"} marked “yours” ${nMine === 1 ? "is" : "are"} saved in this browser only.` : " Parts you add under Add part show here, marked “yours”."}`;
   }
 
   // ---------------- add-part form ----------------
@@ -1108,10 +1127,21 @@
     const { x, errs } = readForm();
     if (errs.length) { msg.replaceChildren(el("div", { class: "err" }, [el("div", { text: "Fix these before saving:" }), el("ul", { style: "margin:4px 0 0;padding-left:18px" }, errs.map((e) => el("li", { text: e })))])); return; }
     const kind = S.kind, list = kind === "fuse" ? fuses() : contactors();
-    if (list.some((p) => p.part.toLowerCase() === x.part.toLowerCase() && !p.team)) {
+    if (list.some((p) => p.part.toLowerCase() === x.part.toLowerCase() && !p.team && !p.mine)) {
       msg.replaceChildren(el("div", { class: "err", text: `${x.part} is already a built-in part. Give it a distinct part number.` })); return;
     }
-    if (!S.db) { msg.replaceChildren(el("div", { class: "warn", text: "Saving here isn't available in this view. Use the “Share a part” form at the top of this tab." })); return; }
+    if (!S.db) {   // public site: the part joins this browser's checks at once
+      const key = kind === "fuse" ? "fuses" : "contactors", lc = x.part.toLowerCase();
+      const entry = cleanMine([{ ...x }], kind)[0];
+      S.mine[key] = [...S.mine[key].filter((p) => p.part.toLowerCase() !== lc), entry];
+      const kept = saveMine();
+      if (kind === "fuse") S.selFuse = x.part; else S.selCon = x.part;
+      recompute(); renderLibrary();
+      const go = el("a", { href: "#check", text: "See it on the Check tab" });
+      msg.replaceChildren(el("div", { class: "ok" }, [`Added ${x.part} to your checks${kept ? " (saved in this browser)" : " for this visit (this browser won't store it)"}. `, go,
+        el("div", { class: "note", style: "margin-top:4px", text: "Only you see it. To add it for everyone, send the datasheet with Share a part above." })]));
+      return;
+    }
     const id = (kind + "-" + x.part).replace(/[^A-Za-z0-9_.~:@+-]+/g, "-").slice(0, 120);
     const doc = { ...x, kind, added_at: new Date().toISOString(), extraction: S.lastExtraction || "manual" };
     try { const uid = S.user && (await S.user.id()); if (uid) doc.added_by = uid; } catch (e) { /* no id */ }
@@ -1125,6 +1155,11 @@
       if (e && e.code === "invalid_argument") S.canWrite = false;
       msg.replaceChildren(el("div", { class: "err", text }));
     }
+  }
+
+  function removeMine(x, kind) {
+    const key = kind === "fuse" ? "fuses" : "contactors";
+    S.mine[key] = S.mine[key].filter((p) => p !== x); saveMine(); recompute(); renderLibrary();
   }
 
   async function removePart(x) {
@@ -1411,9 +1446,17 @@
         if (u && u.can) { try { const w = await u.can("data.write"); if (w === false) S.canWrite = false; } catch (e) { /* unknown */ } }
       });
       claude.use("db").then((db) => { S.db = db; if (db) subscribeTeam(); renderLibrary(); });
-    } else {
-      $("pdf-unavail").hidden = false;
-    }
+    } else publicAddPart();
+  }
+
+  // public site: no datasheet reader and no team store, so the form adds a part to this browser's checks
+  function publicAddPart() {
+    $("pdf-h").closest("section").hidden = true;
+    $("view-add").querySelector(".two-col").classList.add("is-single");
+    $("form-h").textContent = "Add a part to your checks";
+    $("form-intro").hidden = false;
+    $("save-part").textContent = "Add to my checks";
+    $("copy-json").textContent = "Copy part data";
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
