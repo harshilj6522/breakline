@@ -48,10 +48,6 @@ class Criteria:
     aux_i2t_clearing: float | None = None # A^2 s, aux (branch) fuse total clearing I2t at V max
     aux_i2t_margin: float = 1.0           # main pre-arc I2t must be >= margin x aux clearing I2t
     contactor_break_basis: str = "one_time"  # or "repeatable"
-    # contactor weld check when no I2t withstand is published:
-    # "derive" = use its shortest short-time rating (I^2 x t, t <= 0.1 s), else skip;
-    # "skip" = skip; "unverified" = report UNVERIFIED
-    weld_when_missing: str = "derive"
 
 
 @dataclass

@@ -252,29 +252,14 @@
       (ok ? "" : `; ${fmt(r.current)} to ${fmt(f.i_min_break)} A has no rated interrupter`), [c.source, f.source]);
   }
 
-  // With no published I2t withstand, k.weld_when_missing decides: derive it from the contactor's
-  // short-time ratings (largest I^2 x t with t <= 0.1 s), skip, or report UNVERIFIED.
-  function checkWeld(f, c, k) {
+  // Uses only an I2t withstand the datasheet publishes; without one the check is skipped.
+  function checkWeld(f, c) {
     const n = "Contactor weld (I2t withstand)";
-    if (c.i2t_withstand != null) {
-      if (f.i2t_clearing == null) return missing(n, "fuse total clearing I2t", f.source);
-      const ok = f.i2t_clearing <= c.i2t_withstand;
-      return R(n, ok ? PASS : FAIL, f.i2t_clearing, c.i2t_withstand,
-        `fuse let-through ${g3(f.i2t_clearing)} vs withstand ${g3(c.i2t_withstand)} A2s`, [f.source, c.source]);
-    }
-    const mode = k.weld_when_missing || "derive";
-    if (mode === "unverified") return missing(n, "contactor short-time I2t withstand", c.source);
-    const pts = (c.overcurrent || []).filter(([, t]) => t <= 0.1).map(([i, t]) => [i * i * t, i, t]);
-    if (mode === "derive" && pts.length) {
-      if (f.i2t_clearing == null) return missing(n, "fuse total clearing I2t", f.source);
-      const [lim, i, t] = pts.reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && (b[1] > a[1] || (b[1] === a[1] && b[2] > a[2]))) ? b : a));
-      const ok = f.i2t_clearing <= lim;
-      return R(n, ok ? PASS : FAIL, f.i2t_clearing, lim,
-        `fuse let-through ${g3(f.i2t_clearing)} vs ${g3(lim)} A2s derived from the contactor's ` +
-        `${fmt(i)} A for ${String(+(t * 1e3).toPrecision(6))} ms rating (approximate: no I2t withstand published)`, [f.source, c.source]);
-    }
-    const why = mode === "derive" ? " and no short-time rating to derive it from" : "";
-    return R(n, SKIP, null, null, `contactor I2t withstand not published${why}, so this check is skipped`, [c.source]);
+    if (c.i2t_withstand == null) return R(n, SKIP, null, null, "contactor I2t withstand not published, so this check is skipped", [c.source]);
+    if (f.i2t_clearing == null) return missing(n, "fuse total clearing I2t", f.source);
+    const ok = f.i2t_clearing <= c.i2t_withstand;
+    return R(n, ok ? PASS : FAIL, f.i2t_clearing, c.i2t_withstand,
+      `fuse let-through ${g3(f.i2t_clearing)} vs withstand ${g3(c.i2t_withstand)} A2s`, [f.source, c.source]);
   }
 
   function checkCable(p, f, k) {
@@ -298,14 +283,23 @@
   const ibText = (f, x, ib) => `Ib = ${fmt(f.i_rated)} A x Kt ${fmt(x.kt, 2)} x Ke ${fmt(x.kc, 2)} x ${fmt(x.enc, 2)} x ` +
     `Kv ${fmt(x.kv, 2)} x Ka ${fmt(x.ka, 2)} x Kb ${fmt(x.kb, 2)} = ${fmt(ib)} A`;
 
+  // Continuous carry by terminal conductor: the biggest conductor the datasheet lists sets the rating,
+  // and the note names the smallest listed conductor that still carries `need`.
+  function contRating(c, need) {
+    const rows = (c.i_cont_conductors || []).map(([mm2, a]) => [+mm2, +a]).filter(([mm2, a]) => mm2 > 0 && a > 0).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const fit = need <= Math.max(c.i_cont, ...rows.map((r) => r[1])) ? rows.find(([, a]) => a >= need) : null;
+    return { a: Math.max(c.i_cont, ...rows.map((r) => r[1])), note: fit ? `; min conductor ${fmt(fit[0])} mm2` : "" };
+  }
+
   function checkContinuous(p, f, c, k) {
     const n = "Fuse continuous (Ib, K factors)", r = fuseIb(f, p.t_amb_max, k);
     const rf = r.ib == null
       ? R(n, U, f.i_rated, p.i_cont, `${fmt(f.i_rated)} A rating, ${r.why}`, [f.source])
       : R(n, r.ib >= p.i_cont ? PASS : FAIL, r.ib, p.i_cont, `${ibText(f, r.k, r.ib)} at ${fmt(p.t_amb_max)} C vs ${fmt(p.i_cont)} A`, [f.source]);
     const m = k.contactor_margin ?? 1, need = m * p.i_cont;
-    const rc = R("Contactor continuous", c.i_cont >= need ? PASS : FAIL, c.i_cont, need,
-      `rated ${fmt(c.i_cont)} A vs ${fmt(m, 2)} x ${fmt(p.i_cont)} A = ${fmt(need)} A`, [c.source]);
+    const cr = contRating(c, need);
+    const rc = R("Contactor continuous", cr.a >= need ? PASS : FAIL, cr.a, need,
+      `rated ${fmt(cr.a)} A vs ${fmt(m, 2)} x ${fmt(p.i_cont)} A = ${fmt(need)} A${cr.note}`, [c.source]);
     return [rf, rc];
   }
 
@@ -320,7 +314,7 @@
   const gs = (x) => String(+Number(x).toPrecision(6));   // Python's :g for the values used here
 
   function checkFuseOverload(p, f, k) {
-    const n = "Fuse overload (Eaton Part 2)";
+    const n = "Fuse overload";
     if (blank(p.i_peak) || blank(p.t_peak)) return skip(n, "Peak current and duration");
     const [pts, basis] = meltPts(f);
     if (!pts) return missing(n, "fuse time-current curve", f.source);
@@ -333,8 +327,8 @@
   }
 
   function checkProfile(f, c, k, prof, tAmb) {
-    const names = ["Fuse RMS, worst window (Eaton Part 1)", "Fuse cyclic load G (Eaton Part 3)",
-      "Fuse pulse ageing B (Eaton Part 3)", "Contactor RMS, worst window"];
+    const names = ["Fuse RMS, worst window", "Fuse cyclic load G",
+      "Fuse pulse ageing B", "Contactor RMS, worst window"];
     if (!prof) return names.map((n) => R(n, SKIP, null, null, "no load profile entered, so this check is skipped", []));
     const win = `${gs(prof.window / 60)} min`, out = [], r = fuseIb(f, tAmb, k), G = k.cyclic_g ?? 1.6;
     if (r.ib == null) out.push(R(names[0], U, prof.rms_window, null, r.why, [f.source]), R(names[1], U, prof.rms, null, r.why, [f.source]));
@@ -362,22 +356,24 @@
           `(period ${fmt(Tmin, 1)} min, ${basis})${unread.length ? `; ${unread.length} pulse(s) outside the curve` : ""}`, [f.source]));
       }
     }
-    const cm = k.contactor_margin ?? 1, cneed = cm * prof.rms_window;
-    out.push(R(names[3], cneed <= c.i_cont ? PASS : FAIL, cneed, c.i_cont, `${fmt(cm, 2)} x worst ${win} RMS ${fmt(prof.rms_window)} A = ${fmt(cneed)} A vs rated ${fmt(c.i_cont)} A`, [c.source]));
+    const cm = k.contactor_margin ?? 1, cneed = cm * prof.rms_window, cr = contRating(c, cneed);
+    out.push(R(names[3], cneed <= cr.a ? PASS : FAIL, cneed, cr.a, `${fmt(cm, 2)} x worst ${win} RMS ${fmt(prof.rms_window)} A = ${fmt(cneed)} A vs rated ${fmt(cr.a)} A${cr.note}`, [c.source]));
     return out;
   }
 
-  // can the closed contactor carry iPk for tPk? datasheet carry points, log-log between them
+  // can the closed contactor carry iPk for tPk? A pass from the short-time ratings names the conductor
+  // the datasheet rates them with (its smallest listed one)
   function carry(n, c, iPk, tPk) {
-    // a datasheet may raise the continuous rating with bigger terminal conductors: count the biggest, and
-    // name the smallest conductor that carries iPk
-    const rows = (c.i_cont_conductors || []).map(([mm2, a]) => [+mm2, +a]).filter(([mm2, a]) => mm2 > 0 && a > 0).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
-    const fit = rows.find(([, a]) => a >= iPk);
-    if (fit && fit[1] > c.i_cont) return R(n, PASS, fit[1], iPk,
-      `${fmt(iPk)} A is within the ${fmt(fit[1])} A continuous rating; min conductor ${fmt(fit[0])} mm2 ` +
-      `(${fmt(c.i_cont)} A with ${fmt(rows[0][0])} mm2)`, [c.source]);
-    if (iPk <= c.i_cont) return R(n, PASS, c.i_cont, iPk, `${fmt(iPk)} A is within the ${fmt(c.i_cont)} A continuous rating` +
-      (fit ? ` (min conductor ${fmt(fit[0])} mm2)` : ""), [c.source]);
+    const r = carryRating(n, c, iPk, tPk);
+    const mm2 = (c.i_cont_conductors || []).map(([x]) => +x).filter((x) => x > 0);
+    return r.status === PASS && mm2.length && !/min conductor/.test(r.detail)
+      ? { ...r, detail: `${r.detail}; min conductor ${fmt(Math.min(...mm2))} mm2` } : r;
+  }
+
+  // datasheet carry points, log-log between them
+  function carryRating(n, c, iPk, tPk) {
+    const cr = contRating(c, iPk);
+    if (iPk <= cr.a) return R(n, PASS, cr.a, iPk, `${fmt(iPk)} A is within the ${fmt(cr.a)} A continuous rating${cr.note}`, [c.source]);
     const oc = c.overcurrent || [];
     if (!oc.some((x) => x[1] < 1e8)) return R(n, U, null, iPk, "no overcurrent ratings in datasheet", [c.source]);
     const cover = oc.filter(([i, t]) => i >= iPk && t >= tPk).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -414,7 +410,8 @@
 
   function screenContactor(p, c) {
     const why = [];
-    if (c.i_cont < p.i_cont) why.push(`continuous ${fmt(c.i_cont)} A < RMS ${fmt(p.i_cont)} A`);
+    const a = contRating(c, p.i_cont).a;
+    if (a < p.i_cont) why.push(`continuous ${fmt(a)} A < RMS ${fmt(p.i_cont)} A`);
     if (c.v_max != null && c.v_max < p.v_max) why.push(`voltage ${fmt(c.v_max)} V < ${fmt(p.v_max)} V`);
     return why;
   }
@@ -442,7 +439,7 @@
       if (basis !== k.contactor_break_basis) { r.name += " (info)"; r.info = true; }
       res.push(r);
     }
-    res.push(checkWeld(f, c, k), checkCable(p, f, k), ...checkContinuous(p, f, c, k).map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)), ...[checkFuseOverload(p, f, k), checkPeak(p, c)].map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)),
+    res.push(checkWeld(f, c), checkCable(p, f, k), ...checkContinuous(p, f, c, k).map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)), ...[checkFuseOverload(p, f, k), checkPeak(p, c)].map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)),
       ...checkProfile(f, c, k, prof, p.t_amb_max));
     if (prof) res.push(checkContactorPulses(c, prof));
     if (k.aux_fuse) res.push(checkAuxSelectivity(f, k));

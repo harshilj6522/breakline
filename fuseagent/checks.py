@@ -75,34 +75,19 @@ def check_coordination(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteri
         [con.source, fuse.source])
 
 
-def check_weld(fuse: Fuse, con: Contactor, crit: Criteria) -> CheckResult:
-    """Fuse let-through I2t must not exceed what the contactor's closed contacts withstand.
-    With no published I2t withstand, crit.weld_when_missing decides: derive it from the
-    contactor's short-time ratings (I^2 x t for t <= 0.1 s, the largest), skip, or UNVERIFIED."""
+def check_weld(fuse: Fuse, con: Contactor, crit: Criteria | None = None) -> CheckResult:
+    """Fuse let-through I2t must not exceed the contactor's published I2t withstand.
+    Uses only a datasheet value; without one the check is skipped."""
     name = "Contactor weld (I2t withstand)"
-    if con.i2t_withstand is not None:
-        if fuse.i2t_clearing is None:
-            return _missing(name, "fuse total clearing I2t", fuse.source)
-        ok = fuse.i2t_clearing <= con.i2t_withstand
-        return CheckResult(name, Status.PASS if ok else Status.FAIL, fuse.i2t_clearing, con.i2t_withstand,
-                           f"fuse let-through {fuse.i2t_clearing:.3g} vs withstand {con.i2t_withstand:.3g} A2s",
-                           [fuse.source, con.source])
-    mode = crit.weld_when_missing
-    if mode == "unverified":
-        return _missing(name, "contactor short-time I2t withstand", con.source)
-    pts = [(i * i * t, i, t) for i, t in con.overcurrent if t <= 0.1]
-    if mode == "derive" and pts:
-        if fuse.i2t_clearing is None:
-            return _missing(name, "fuse total clearing I2t", fuse.source)
-        limit, i, t = max(pts)
-        ok = fuse.i2t_clearing <= limit
-        return CheckResult(name, Status.PASS if ok else Status.FAIL, fuse.i2t_clearing, limit,
-                           f"fuse let-through {fuse.i2t_clearing:.3g} vs {limit:.3g} A2s derived from the contactor's "
-                           f"{i:.0f} A for {t * 1e3:g} ms rating (approximate: no I2t withstand published)",
-                           [fuse.source, con.source])
-    why = " and no short-time rating to derive it from" if mode == "derive" else ""
-    return CheckResult(name, Status.SKIPPED, None, None,
-                       f"contactor I2t withstand not published{why}, so this check is skipped", [con.source])
+    if con.i2t_withstand is None:
+        return CheckResult(name, Status.SKIPPED, None, None,
+                           "contactor I2t withstand not published, so this check is skipped", [con.source])
+    if fuse.i2t_clearing is None:
+        return _missing(name, "fuse total clearing I2t", fuse.source)
+    ok = fuse.i2t_clearing <= con.i2t_withstand
+    return CheckResult(name, Status.PASS if ok else Status.FAIL, fuse.i2t_clearing, con.i2t_withstand,
+                       f"fuse let-through {fuse.i2t_clearing:.3g} vs withstand {con.i2t_withstand:.3g} A2s",
+                       [fuse.source, con.source])
 
 
 def check_cable(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResult:
@@ -139,6 +124,15 @@ def _ib_text(fuse, k, ib):
             f"Kv {k['kv']:.2f} x Ka {k['ka']:.2f} x Kb {k['kb']:.2f} = {ib:.0f} A")
 
 
+def _cont_rating(con: Contactor, need: float) -> tuple:
+    """Continuous carry by terminal conductor: the biggest conductor the datasheet lists sets the rating,
+    and the note names the smallest listed conductor that still carries `need`."""
+    rows = sorted((float(mm2), float(a)) for mm2, a in con.i_cont_conductors if mm2 > 0 and a > 0)
+    top = max([con.i_cont] + [a for _, a in rows])
+    fit = next(((mm2, a) for mm2, a in rows if a >= need), None) if need <= top else None
+    return top, (f"; min conductor {fit[0]:.0f} mm2" if fit else "")
+
+
 def check_continuous(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteria | None = None) -> list:
     crit = crit or Criteria()
     name = "Fuse continuous (Ib, K factors)"
@@ -151,8 +145,9 @@ def check_continuous(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteria 
                              f"{_ib_text(fuse, k, ib)} at {pack.t_amb_max:.0f} C vs {pack.i_cont:.0f} A",
                              [fuse.source])
     need = crit.contactor_margin * pack.i_cont
-    r_con = CheckResult("Contactor continuous", Status.PASS if con.i_cont >= need else Status.FAIL, con.i_cont, need,
-                        f"rated {con.i_cont:.0f} A vs {crit.contactor_margin:.2f} x {pack.i_cont:.0f} A = {need:.0f} A",
+    top, note = _cont_rating(con, need)
+    r_con = CheckResult("Contactor continuous", Status.PASS if top >= need else Status.FAIL, top, need,
+                        f"rated {top:.0f} A vs {crit.contactor_margin:.2f} x {pack.i_cont:.0f} A = {need:.0f} A{note}",
                         [con.source])
     return [r_fuse, r_con]
 
@@ -170,7 +165,7 @@ def _melt_curve(fuse: Fuse):
 
 def check_fuse_overload(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResult:
     """Eaton Part 2: occasional overload Imax < percent factor x It(t)."""
-    name = "Fuse overload (Eaton Part 2)"
+    name = "Fuse overload"
     if pack.i_peak is None or pack.t_peak is None:
         return CheckResult(name, Status.SKIPPED, None, None,
                            "Peak current and duration not entered, so this check is skipped", [])
@@ -192,8 +187,8 @@ def check_fuse_overload(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResu
 
 def check_profile(fuse: Fuse, con: Contactor, crit: Criteria, prof, t_amb: float) -> list:
     """Load-profile checks. prof = profile.ProfileStats or None (all SKIPPED)."""
-    names = ["Fuse RMS, worst window (Eaton Part 1)", "Fuse cyclic load G (Eaton Part 3)",
-             "Fuse pulse ageing B (Eaton Part 3)", "Contactor RMS, worst window"]
+    names = ["Fuse RMS, worst window", "Fuse cyclic load G",
+             "Fuse pulse ageing B", "Contactor RMS, worst window"]
     if prof is None:
         return [CheckResult(n, Status.SKIPPED, None, None, "no load profile entered, so this check is skipped", [])
                 for n in names]
@@ -240,26 +235,29 @@ def check_profile(fuse: Fuse, con: Contactor, crit: Criteria, prof, t_amb: float
                                    f"worst pulse {i:.0f} A for {d:g} s vs B {B:.2f} x It {it:.0f} A = {B * it:.0f} A "
                                    f"(period {T_min:.1f} min, {basis}){extra}", [fuse.source]))
     need = crit.contactor_margin * prof.rms_window
-    out.append(CheckResult(names[3], Status.PASS if need <= con.i_cont else Status.FAIL, need, con.i_cont,
+    top, note = _cont_rating(con, need)
+    out.append(CheckResult(names[3], Status.PASS if need <= top else Status.FAIL, need, top,
                            f"{crit.contactor_margin:.2f} x worst {win} RMS {prof.rms_window:.0f} A = {need:.0f} A "
-                           f"vs rated {con.i_cont:.0f} A", [con.source]))
+                           f"vs rated {top:.0f} A{note}", [con.source]))
     return out
 
 
 def _carry(name: str, con: Contactor, i_pk: float, t_pk: float) -> CheckResult:
-    """Can the closed contactor carry i_pk for t_pk? Datasheet carry points, log-log between them."""
-    # a datasheet may raise the continuous rating with bigger terminal conductors: count the biggest, and
-    # name the smallest conductor that carries i_pk
-    rows = sorted((float(mm2), float(a)) for mm2, a in con.i_cont_conductors)
-    fit = next(((mm2, a) for mm2, a in rows if a >= i_pk), None)
-    if fit and fit[1] > con.i_cont:
-        return CheckResult(name, Status.PASS, fit[1], i_pk,
-                           f"{i_pk:.0f} A is within the {fit[1]:.0f} A continuous rating; min conductor {fit[0]:.0f} mm2 "
-                           f"({con.i_cont:.0f} A with {rows[0][0]:.0f} mm2)", [con.source])
-    if i_pk <= con.i_cont:
-        need = f" (min conductor {fit[0]:.0f} mm2)" if fit else ""
-        return CheckResult(name, Status.PASS, con.i_cont, i_pk,
-                           f"{i_pk:.0f} A is within the {con.i_cont:.0f} A continuous rating{need}", [con.source])
+    """Can the closed contactor carry i_pk for t_pk? A pass from the short-time ratings names the
+    conductor the datasheet rates them with (its smallest listed one)."""
+    r = _carry_rating(name, con, i_pk, t_pk)
+    mm2 = [float(x) for x, _ in con.i_cont_conductors if x > 0]
+    if r.status == Status.PASS and mm2 and "min conductor" not in r.detail:
+        r.detail += f"; min conductor {min(mm2):.0f} mm2"
+    return r
+
+
+def _carry_rating(name: str, con: Contactor, i_pk: float, t_pk: float) -> CheckResult:
+    """Datasheet carry points, log-log between them."""
+    top, note = _cont_rating(con, i_pk)
+    if i_pk <= top:
+        return CheckResult(name, Status.PASS, top, i_pk,
+                           f"{i_pk:.0f} A is within the {top:.0f} A continuous rating{note}", [con.source])
     if not [p for p in con.overcurrent if p[1] < 1e8]:
         return CheckResult(name, U, None, i_pk, "no overcurrent ratings in datasheet", [con.source])
     cover = [(i, t) for i, t in con.overcurrent if i >= i_pk and t >= t_pk]
@@ -315,8 +313,9 @@ def check_contactor_pulses(con: Contactor, prof) -> CheckResult:
 def screen_contactor(pack: PackSpec, con: Contactor) -> list:
     """Reasons a contactor is clearly undersized (below nominal). Empty = full check."""
     why = []
-    if con.i_cont < pack.i_cont:
-        why.append(f"continuous {con.i_cont:.0f} A < RMS {pack.i_cont:.0f} A")
+    top = _cont_rating(con, pack.i_cont)[0]
+    if top < pack.i_cont:
+        why.append(f"continuous {top:.0f} A < RMS {pack.i_cont:.0f} A")
     if con.v_max is not None and con.v_max < pack.v_max:
         why.append(f"voltage {con.v_max:.0f} V < {pack.v_max:.0f} V")
     return why

@@ -44,14 +44,11 @@ def test_coordination_never_extrapolates_voltage():
     assert check_coordination(PACK, fuse(), k, CRIT).status == Status.UNVERIFIED
 
 
-def test_weld_modes():
-    k = con(overcurrent=[(300, 1e9), (8000, 0.005)])            # 8 kA for 5 ms -> 3.2e5 A2s
-    assert check_weld(fuse(i2t_clearing=3e5), k, Criteria()).status == Status.PASS      # derive (default)
-    assert check_weld(fuse(i2t_clearing=4e5), k, Criteria()).status == Status.FAIL
-    assert check_weld(fuse(), con(), Criteria()).status == Status.SKIPPED                 # nothing to derive from
-    assert check_weld(fuse(), k, Criteria(weld_when_missing="skip")).status == Status.SKIPPED
-    assert check_weld(fuse(), k, Criteria(weld_when_missing="unverified")).status == Status.UNVERIFIED
-    assert check_weld(fuse(), con(i2t_withstand=1e6), Criteria()).status == Status.PASS   # published wins
+def test_weld_uses_published_withstand_only():
+    k = con(overcurrent=[(300, 1e9), (8000, 0.005)])            # short-time ratings are not turned into I2t
+    assert check_weld(fuse(i2t_clearing=3e5), k, Criteria()).status == Status.SKIPPED
+    assert check_weld(fuse(), con(i2t_withstand=1e6), Criteria()).status == Status.PASS
+    assert check_weld(fuse(i2t_clearing=2e6), con(i2t_withstand=1e6), Criteria()).status == Status.FAIL
 
 
 def test_cable():
@@ -182,7 +179,7 @@ def test_contactor_pulses_from_profile():
     assert check_contactor_pulses(c, stats([(300, 900), (600, 200)])).status == Status.FAIL     # 900 A for 300 s > 120 s
     assert check_contactor_pulses(c, stats([(10, 1500), (600, 200)])).status == Status.UNVERIFIED  # above the data
     names = [r.name for r in run_all(PACK, fuse(), c, CRIT, stats([(60, 700), (600, 200)]))]
-    assert "Contactor peak overcurrent (info)" in names and "Fuse overload (Eaton Part 2) (info)" in names
+    assert "Contactor peak overcurrent (info)" in names and "Fuse overload (info)" in names
     assert "Contactor pulses (profile)" in names
 
 

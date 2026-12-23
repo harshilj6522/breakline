@@ -22,7 +22,6 @@
     "enclosure_factor": 1.0,
     "cyclic_g": 1.6,
     "overload_freq": "daily",
-    "contactor_break_basis": "one_time",
-    "weld_when_missing": "derive"
+    "contactor_break_basis": "one_time"
   }
 }
