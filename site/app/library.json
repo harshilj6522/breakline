@@ -27,7 +27,6 @@
    "altitude_m": 0.0,
    "kb": 1.0,
    "cyclic_g": 1.6,
-   "overload_freq": "daily",
    "profile_window_s": 600.0,
    "contactor_margin": 1.0,
    "aux_fuse": false,

@@ -110,13 +110,12 @@
       if (k === "fuse_conductor_mm2" || k === "aux_i2t_clearing") c[k] = !isNaN(v) && v > 0 ? v : null;
       else if (!isNaN(v) && (v > 0 || (CRIT_ZERO_OK.has(k) && v === 0))) c[k] = v;
     }
-    c.overload_freq = $("overload_freq").value;
     c.aux_fuse = $("aux_yes").checked;
     $("aux-fields").hidden = !c.aux_fuse;
     c.profile_window_s = S.profWindow || 600;
     c.contactor_break_basis = document.querySelector("[data-basis][aria-pressed=true]").dataset.basis;
     try { localStorage.setItem(STORE, JSON.stringify({ fields: Object.fromEntries([...PACK_KEYS, ...CRIT_KEYS].map((k) => [k, $(k).value])),
-      basis: c.contactor_break_basis, freq: c.overload_freq, aux: c.aux_fuse, cable: cableOn })); } catch (e) { /* storage unavailable */ }
+      basis: c.contactor_break_basis, aux: c.aux_fuse, cable: cableOn })); } catch (e) { /* storage unavailable */ }
     const msg = $("input-msg"), neg = negativeMsg("view-check");
     if (neg) {
       msg.replaceChildren(el("div", { class: "warn", style: "margin-top:10px", text: neg }));
@@ -139,10 +138,9 @@
       text: `Using auto values: ${autos.map((k) => AUTO_LABEL[k](p[k])).join(", ")}.` }) : "");
     S.pack = p; S.crit = c; return true;
   }
-  function writeInputs(fields, basis, freq, aux, cable) {
+  function writeInputs(fields, basis, aux, cable) {
     $(aux ? "aux_yes" : "aux_no").checked = true;
     $(cable === false ? "cable_no" : "cable_yes").checked = true;
-    $("overload_freq").value = freq || S.lib.reference.criteria.overload_freq || "daily";
     for (const k of [...PACK_KEYS, ...CRIT_KEYS]) $(k).value = fields[k] != null ? fields[k] : (k === "cable_k" ? "143" : "");
     if (!$("i_cont").value && fields.i_cont_nom) $("i_cont").value = fields.i_cont_nom;   // inputs saved before the one-field change
     document.querySelectorAll("[data-basis]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.basis === (basis || S.lib.reference.criteria.contactor_break_basis))));
@@ -1318,7 +1316,7 @@
     }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
-    if (saved && saved.fields) writeInputs(saved.fields, saved.basis, saved.freq, saved.aux, saved.cable);
+    if (saved && saved.fields) writeInputs(saved.fields, saved.basis, saved.aux, saved.cable);
     else writeInputs(referenceFields(), S.lib.reference.criteria.contactor_break_basis);
 
     let pending;

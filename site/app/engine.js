@@ -320,10 +320,11 @@
     if (!pts) return missing(n, "fuse time-current curve", f.source);
     const it = meltCurrent(pts, p.t_peak);
     if (it == null) return R(n, U, null, null, `${gs(p.t_peak)} s is outside the fuse curve's time range`, [f.source]);
-    const freq = k.overload_freq || "daily", pf = overloadPf(freq, p.t_peak), lim = pf * it;
+    // always the strictest Eaton case (several times a day): no guess about how often the peak comes
+    const freq = "daily", pf = overloadPf(freq, p.t_peak), lim = pf * it;
     return R(n, p.i_peak < lim ? PASS : FAIL, p.i_peak, lim,
       `It = ${fmt(it)} A at ${gs(p.t_peak)} s (${basis}); ${fmt(pf * 100)} % x It = ${fmt(lim)} A ` +
-      `(${p.t_peak > 1 ? "overload > 1 s" : "impulse <= 1 s"}, ${OVERLOAD_LABEL[freq]}) vs peak ${fmt(p.i_peak)} A`, [f.source]);
+      `(${p.t_peak > 1 ? "overload > 1 s" : "impulse <= 1 s"}, worst case: ${OVERLOAD_LABEL[freq]}) vs peak ${fmt(p.i_peak)} A`, [f.source]);
   }
 
   function checkProfile(f, c, k, prof, tAmb) {

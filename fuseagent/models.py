@@ -41,7 +41,6 @@ class Criteria:
     altitude_m: float = 0.0               # -> Ka
     kb: float = 1.0                       # fuse load constant (data sheet; fibre body 0.8)
     cyclic_g: float = 1.6                 # Part 3 cyclic load factor G (1.5-2)
-    overload_freq: str = "daily"          # Part 2: "monthly", "weekly", "daily"
     profile_window_s: float = 600.0       # RMS window: Eaton uses any 10 min period
     contactor_margin: float = 1.0         # contactor rating >= margin x current (SAE 2026-26-0165 suggests 1.2-1.25)
     aux_fuse: bool = False                # user answered "yes, add an aux fuse"
