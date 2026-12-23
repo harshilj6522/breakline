@@ -86,6 +86,18 @@ td.num, th.num { font-family: var(--mono); font-variant-numeric: tabular-nums; t
 .verdictbox { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 150px; }
 .verdictbox .pill { font-size: 15px; padding: 4px 14px; }
 .verdictbox .counts { font: 12px var(--mono); color: var(--muted); }
+.verdictbox .why { font-size: 13px; line-height: 1.5; color: var(--ink); max-width: 46ch; padding: 6px 10px; border-left: 2px solid var(--fail); background: var(--fail-bg); border-radius: 0 var(--fa-r-md) var(--fa-r-md) 0; }
+.verdictbox .why__lead { color: var(--fail); font-weight: 500; }
+.verdictbox .why__name { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.verdictbox .why__more { color: var(--muted); }
+.verdictbox .profnote { font-size: 12.5px; line-height: 1.5; color: var(--muted); max-width: 46ch; }
+.verdictbox .profnote.is-on { color: var(--ink); }
+.profnote__dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; vertical-align: 1px; border-radius: 50%; background: var(--pass); }
+/* typeset quantities inside result text sit at the text's size */
+.dx .katex { font-size: 1.05em; }
+#checks tr.flash td { animation: rowflash 1.6s ease-out; }
+@keyframes rowflash { from { background: var(--fail-bg); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { #checks tr.flash td { animation: none; background: var(--fail-bg); } }
 @media (max-width: 700px) { .pickers { grid-template-columns: 1fr; } }
 .req { color: var(--fail); font-weight: 500; }
 input[aria-invalid="true"] { border-color: var(--fail) !important; }
@@ -698,6 +710,8 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
 
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="detail-tex.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 <script src="submit.js"></script>

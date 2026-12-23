@@ -15,7 +15,10 @@
     return n;
   };
   const fmt = (x, d = 0) => (x == null || isNaN(x) ? "–" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }));
-  const sci = (x) => (x == null ? "–" : Number(x).toExponential(2).replace("e+", "×10^"));
+  // 4.60e+08 -> 4.60×10⁸ for plain-text spots; result rows pass the e-form to the KaTeX formatter instead
+  const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+  const sci = (x) => { if (x == null) return "–"; const [m, e] = Number(x).toExponential(2).split("e"); return `${m}×10${String(+e).replace(/./g, (c) => SUP[c] || c)}`; };
+  const sciE = (x) => (x == null ? "–" : Number(x).toExponential(2));
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   // UI units: mΩ and µH on screen, SI in the engine
@@ -211,8 +214,26 @@
     const g = S.grid.get(S.selFuse + "|" + S.selCon);
     const n = (s) => g.res.filter((r) => !r.info && r.status === s).length;
     $("pick-verdict").replaceChildren(el("span", { class: `pill ${g.v}`, text: g.v }),
-      el("span", { class: "counts", text: `${n("PASS")} pass · ${n("FAIL")} fail · ${n("UNVERIFIED")} unverified` + (n("SKIPPED") ? ` · ${n("SKIPPED")} skipped` : "") }));
+      el("span", { class: "counts", text: `${n("PASS")} pass · ${n("FAIL")} fail · ${n("UNVERIFIED")} unverified` + (n("SKIPPED") ? ` · ${n("SKIPPED")} skipped` : "") }),
+      failReason(g), profileNote());
     renderPair(g);
+  }
+
+  // the first failing check, right under the verdict, linked to its row in the table
+  function failReason(g) {
+    const ix = g.res.findIndex((r) => !r.info && r.status === "FAIL");
+    if (ix < 0) return null;
+    const r = g.res[ix], more = g.res.filter((x) => !x.info && x.status === "FAIL").length - 1;
+    const a = el("a", { href: `#chk-${ix}`, class: "why__name" }, rich(checkName(r)));
+    a.addEventListener("click", (e) => { e.preventDefault(); const row = $(`chk-${ix}`); row.scrollIntoView({ behavior: "smooth", block: "center" }); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); });
+    return el("div", { class: "why" }, [el("span", { class: "why__lead", text: "Fails on " }), a, ": ",
+      rich(r.detail.replace(/one_time/g, "one-time")), more > 0 ? el("span", { class: "why__more", text: ` (+${more} more below)` }) : null]);
+  }
+  // says when a load profile from the Profile tab is part of this result
+  function profileNote() {
+    if (!S.prof) return el("div", { class: "profnote" }, ["No load profile, so the profile checks are skipped. ", el("a", { href: "#profile", text: "Add one on the Profile tab" })]);
+    return el("div", { class: "profnote is-on" }, [el("span", { class: "profnote__dot", "aria-hidden": "true" }),
+      `Load profile included: ${(S.profName || "loaded file").replace(/^Sample: /, "")}. `, el("a", { href: "#profile", text: "Change it" })]);
   }
 
   function renderSummary(nf, nc) {
@@ -233,6 +254,9 @@
     box.append(ul);
   }
 
+  // engine strings typeset with KaTeX (detail-tex.js); plain text if it didn't load
+  const rich = (t, tag) => window.DetailTex ? DetailTex.richDetail(t, tag) : el(tag || "span", { text: t });
+  const checkName = (r) => r.name.replace("one_time", "one-time").replace(" (info)", " (for reference)");
   // Short, human source label per check (full notes stay in the library), linked to the datasheet
   const shortSource = (x) => x.source_short || (x.source || "").replace(/https?:\/\/\S+/g, "").split(/[;(]/)[0].trim().slice(0, 70) || x.part;
   function sourceLine(r, g) {
@@ -251,7 +275,7 @@
     if (!un.length) { box.replaceChildren(); return; }
     box.replaceChildren(el("div", { class: "warn" }, [
       el("strong", { text: `Missing data (${un.length} ${un.length === 1 ? "check" : "checks"} can't be verified)` }),
-      el("ul", { style: "margin:6px 0 0;padding-left:18px" }, un.map((r) => el("li", { text: `${r.name.replace("one_time", "one-time")}: ${r.detail.replace(/one_time/g, "one-time")}` }))),
+      el("ul", { style: "margin:6px 0 0;padding-left:18px" }, un.map((r) => el("li", {}, [rich(checkName(r)), ": ", rich(r.detail.replace(/one_time/g, "one-time"))]))),
       el("p", { class: "note", style: "margin:6px 0 0", text: "Find these on the datasheet and add them under Add part, or share the datasheet with Share a part." }),
     ]));
   }
@@ -277,15 +301,15 @@
     const t = $("checks"); t.replaceChildren();
     t.append(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail and source" })])));
     const body = el("tbody");
-    for (const r of g.res) {
+    g.res.forEach((r, ix) => {
       // a reference row that doesn't count toward the verdict shows a neutral NOTE, not a red FAIL beside a green PASS
       const note = r.info && r.status !== "PASS", label = note ? "NOTE" : r.status;
-      body.append(el("tr", {}, [
+      body.append(el("tr", { id: `chk-${ix}` }, [
         el("td", {}, el("span", { class: `pill ${label}`, text: label, ...(note ? { title: `For reference only (${r.status}); not counted in the verdict` } : {}) })),
-        el("td", { text: r.name.replace("one_time", "one-time").replace(" (info)", " (for reference)") }),
-        el("td", {}, [el("div", { text: r.detail.replace(/one_time/g, "one-time") }), sourceLine(r, g)]),
+        el("td", {}, rich(checkName(r))),
+        el("td", {}, [rich(r.detail.replace(/one_time/g, "one-time"), "div"), sourceLine(r, g)]),
       ]));
-    }
+    });
     t.append(body);
   }
 
@@ -357,7 +381,7 @@
 
     t.replaceChildren(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail" })])));
     const body = el("tbody");
-    for (const x of checks) body.append(el("tr", {}, [el("td", {}, el("span", { class: `pill ${x.status}`, text: x.status })), el("td", { text: x.name }), el("td", { text: x.detail })]));
+    for (const x of checks) body.append(el("tr", {}, [el("td", {}, el("span", { class: `pill ${x.status}`, text: x.status })), el("td", {}, rich(x.name)), el("td", {}, rich(x.detail))]));
     t.append(body);
     const counted = checks.filter((x) => x.status !== "SKIPPED");
     $("pc-verdict").replaceChildren(counted.length
@@ -369,7 +393,7 @@
   function resultsTable(t, results) {
     t.replaceChildren(el("thead", {}, el("tr", {}, [el("th", { text: "Result" }), el("th", { text: "Check" }), el("th", { text: "Detail" })])));
     const body = el("tbody");
-    for (const x of results) body.append(el("tr", {}, [el("td", {}, el("span", { class: `pill ${x.status}`, text: x.status })), el("td", { text: x.name }), el("td", { text: x.detail })]));
+    for (const x of results) body.append(el("tr", {}, [el("td", {}, el("span", { class: `pill ${x.status}`, text: x.status })), el("td", {}, rich(x.name)), el("td", {}, rich(x.detail))]));
     t.append(body);
   }
   function verdictPill(results) {
@@ -652,7 +676,7 @@
       lim = E.barAdiabatic(bar, hot, tf);
       const m = E.MATERIALS[bar.mat]; tEnd = (hot + m.beta) * Math.exp(i2t / (m.K * m.K * S_ * S_)) - m.beta;
       checks.push(R2("Short-circuit withstand (adiabatic)", i2t <= lim ? "PASS" : "FAIL",
-        `K²S² ${sci(lim)} A²s (${fmt(hot)} → ${fmt(tf)} °C) vs fault I²t ${sci(i2t)} A²s (${i2tSrc}); bar ends at ${fmt(tEnd)} °C`));
+        `K²S² ${sciE(lim)} A²s (${fmt(hot)} → ${fmt(tf)} °C) vs fault I²t ${sciE(i2t)} A²s (${window.DetailTex ? DetailTex.verbatim(i2tSrc) : i2tSrc}); bar ends at ${fmt(tEnd)} °C`));
     }
 
     const rOhm = E.barResistance(bar, Tss ?? Ta), loss = I * I * rOhm, tau = E.barTau(bar, Tss ?? Ta + 30, Ta);

@@ -137,6 +137,13 @@
     main > .hero > .wrap { height: auto; }
     .hero--split .hero__media { height: auto; min-height: 460px; }
   }
+  /* desktop and tablet: a section is as tall as its content (no empty band under it); the hero and the
+     closing screen keep their full height, the product window gets a fixed one */
+  @media (min-width: 640px) {
+    main > section:not(.hero) { height: auto; min-height: 0; }
+    main > section:not(.hero) > .wrap { height: auto; }
+    #checks .app { flex: none; height: max(480px, min(640px, calc(100svh - 240px))); }
+  }
   /* hero: the pack circuit with its checks, on a light instrument panel */
   .hero--split .hero__media.cx-media { background: radial-gradient(110% 80% at 75% 0%, #dfe4ff 0%, #eceef3 45%, #e4e7ec 100%); display: flex; align-items: center; justify-content: center; padding: 36px; position: relative; isolation: isolate; box-shadow: inset 0 0 0 1px rgba(11,12,14,.06); }
   .cx-media::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(11,12,14,.13) 1px, transparent 1.2px); background-size: 22px 22px; mask-image: radial-gradient(90% 80% at 50% 45%, #000 35%, transparent 100%); pointer-events: none; }
@@ -323,7 +330,7 @@
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Hardware</p>
-              <a href="#busbar">Busbar<span>Temperature and short circuit</span></a>
+              <a href="#busbar-heat">Busbar<span>Temperature and short circuit</span></a>
               <a href="app/checker.html#library">Parts library<span>Every fuse and contactor</span></a>
             </div>
           </div>
@@ -572,14 +579,14 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
     </div>
   </section>
 
-  <section class="section g2" id="features" aria-labelledby="features-h">
+  <section class="section" id="features" aria-labelledby="features-h">
     <div class="wrap">
       <div class="group">
         <div class="section-head">
           <h2 id="features-h">More tools</h2>
         </div>
         <div class="grid">
-          <article class="card card--row card--open span-6 m-nolift" id="python">
+          <article class="card card--row card--open span-4 m-nolift" id="python">
             <h3>Python version</h3>
             <p>pytest checks the maths against hand calculations; run_check.py prints every pair and draws its log-log chart.</p>
             <div class="panel">
@@ -604,7 +611,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
               </div></div>
             </div>
           </article>
-          <article class="card card--row card--open span-6 m-nolift" id="precharge">
+          <article class="card card--row card--open span-4 m-nolift" id="precharge">
             <h3>Precharge resistor</h3>
             <p>Give it the DC-link capacitance and a target time. It picks the nearest E12 value and checks the pulse energy.</p>
             <div class="panel">
@@ -623,51 +630,28 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
               </div></div>
             </div>
           </article>
+          <article class="card card--row card--open span-4 m-nolift" id="parts">
+            <h3>Parts library</h3>
+            <p>Enter a fuse or contactorâ€™s ratings and curve points. A value you leave empty makes its check read unverified. <a class="link" href="app/checker.html#library">See every part</a></p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__field">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <span class="ui-search__q"><span data-search-q>ger 400</span><i class="ui-search__caret"></i></span>
+                  </div>
+                  <div class="ui-search__group">Contactors</div>
+                  <ul class="ui-search__list" data-search-list>
+                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER-400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 7</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 8</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST G2, LS ELECTRIC</span><span class="ui-search__m">p. 9</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
         </div>
       </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6 m-nolift" id="busbar">
-          <h3>Busbar temperature</h3>
-          <p>Copper or aluminium, over your load profile. Melsom and Booth for heating, IEC 60949 for the short circuit. <a class="link" href="#busbar-heat">See the heat map</a></p>
-          <div class="panel">
-            <div class="stage"><div class="at-rise fit" style="--fit-max: 520px; --ax: max(24px, 50% - 260px); --ay: max(22px, 50% - 143px); --ay-sm: 16px">
-              <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                <div class="ui-head">
-                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h11v4h-11z"/></svg>
-                  <div class="ui-title">Busbar</div>
-                  <span class="ui-spacer"></span>
-                  <div class="ui-meta" data-tg-count>2 of 4 on</div>
-                </div>
-                <ul class="ui-toggles__list">
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Follow the load profile</span><span class="ui-tg__sub">Transient temperature over the cycle</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Follow the load profile"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Short-circuit withstand</span><span class="ui-tg__sub">Adiabatic K from IEC 60949</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Short-circuit withstand"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Aluminium bar</span><span class="ui-tg__sub">Copper when off</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Aluminium bar"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Two bars, one thickness apart</span><span class="ui-tg__sub">k1 from the Schneider table</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Two bars, one thickness apart"><i></i></button></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-6 m-nolift" id="parts">
-          <h3>Parts library</h3>
-          <p>Enter a fuse or contactorâ€™s ratings and curve points. A value you leave empty makes its check read unverified. <a class="link" href="app/checker.html#library">See every part</a></p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 56px; --ay-sm: 24px">
-              <div class="ui ui-panel ui-search" data-ui="search">
-                <div class="ui-search__field">
-                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-                  <span class="ui-search__q"><span data-search-q>ger 400</span><i class="ui-search__caret"></i></span>
-                </div>
-                <div class="ui-search__group">Contactors</div>
-                <ul class="ui-search__list" data-search-list>
-                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER-400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 7</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST, LS ELECTRIC</span><span class="ui-search__m">p. 8</span></li>
-                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>GER</b>-M<b>400</b>ST G2, LS ELECTRIC</span><span class="ui-search__m">p. 9</span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
       </div>
     </div>
   </section>
