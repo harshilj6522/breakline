@@ -306,7 +306,7 @@
     const chart = $("chart");
     if (!g) {
       $("pair-h").textContent = S.pack ? "No pair to show" : "Enter the required fields to see the curves"; $("pair-verdict").replaceChildren();
-      $("checks").replaceChildren(); $("pair-missing").replaceChildren(); $("chart-note").textContent = ""; $("circuit").replaceChildren(); $("circuit-ops").textContent = "";
+      $("checks").replaceChildren(); $("pair-missing").replaceChildren(); $("chart-note").textContent = ""; $("circuit").replaceChildren();
       if (window.Plotly) Plotly.purge(chart);
       return;
     }
@@ -848,7 +848,6 @@
     label(380, BOT + 57, `${c.part} (same part assumed)`, { "font-size": 12 });
 
     $("circuit").replaceChildren(svg);
-    if (p) $("circuit-ops").textContent = `${fmt(p.v_nom)} V nominal · ${fmt(p.i_cont)} A RMS · prospective fault ${fmt(E.faultCurrent(p.v_max, p.r_pack, p.r_ext) / 1e3, 1)} kA.`;
   }
 
   // ---------------- chart ----------------
