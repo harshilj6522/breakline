@@ -17,9 +17,7 @@ KE_CONNECTION = [(5, 0.50), (7, 0.62), (10, 0.70), (15, 0.78), (20, 0.83), (30, 
 # Application guide Fig. 8: cyclic pulse factor B vs period T in minutes (log T axis)
 B_CURVE = [(1, 0.22), (10, 0.25), (120, 0.56), (1000, 0.64)]
 # Application guide Fig. 5: Imax < factor x It, by frequency; (overload > 1 s, impulse <= 1 s)
-OVERLOAD_PF = {"monthly": (0.80, 0.70), "weekly": (0.70, 0.60), "daily": (0.60, 0.50)}
-OVERLOAD_LABEL = {"monthly": "less than once a month", "weekly": "less than twice a week",
-                  "daily": "several times a day"}
+OVERLOAD_PF = (0.60, 0.50)   # strictest case (peaks several times a day)
 
 
 def _lin(pts, x):
@@ -65,7 +63,7 @@ def b_factor(period_min: float) -> float:
     return _lin(pts, math.log10(max(period_min, 1e-9)))
 
 
-def overload_pf(freq: str, t: float) -> float:
+def overload_pf(t: float) -> float:
     """Part 2 percent factor (as a fraction) for an overload of duration t seconds."""
-    hi, imp = OVERLOAD_PF[freq]
+    hi, imp = OVERLOAD_PF
     return hi if t > 1.0 else imp

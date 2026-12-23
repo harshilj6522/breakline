@@ -301,6 +301,8 @@
   .unv li:first-child { padding-top: 0; }
   .unv b { font-weight: 500; font-size: var(--t-card); }
   .unv span { color: var(--ink); opacity: .84; }
+/* no pause discs on the homepage's animations (the kit adds one to every loop); reduced-motion users still get no motion */
+.loop-pause { display: none !important; }
 </style>
 </head>
 <body>

@@ -129,7 +129,7 @@ def _cont_rating(con: Contactor, need: float) -> tuple:
     and the note names the smallest listed conductor that still carries `need`."""
     rows = sorted((float(mm2), float(a)) for mm2, a in con.i_cont_conductors if mm2 > 0 and a > 0)
     top = max([con.i_cont] + [a for _, a in rows])
-    fit = next(((mm2, a) for mm2, a in rows if a >= need), None) if need <= top else None
+    fit = next(((mm2, a) for mm2, a in rows if a >= need), None)
     return top, (f"; min conductor {fit[0]:.0f} mm2" if fit else "")
 
 
@@ -176,13 +176,12 @@ def check_fuse_overload(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResu
     if it is None:
         return CheckResult(name, U, None, None,
                            f"{pack.t_peak:g} s is outside the fuse curve's time range", [fuse.source])
-    freq = "daily"   # always the strictest Eaton case: no guess about how often the peak comes
-    pf = eaton.overload_pf(freq, pack.t_peak)
+    pf = eaton.overload_pf(pack.t_peak)
     lim = pf * it
     kind = "overload > 1 s" if pack.t_peak > 1 else "impulse <= 1 s"
     return CheckResult(name, Status.PASS if pack.i_peak < lim else Status.FAIL, pack.i_peak, lim,
                        f"It = {it:.0f} A at {pack.t_peak:g} s ({basis}); {pf * 100:.0f} % x It = {lim:.0f} A "
-                       f"({kind}, worst case: {eaton.OVERLOAD_LABEL[freq]}) vs peak {pack.i_peak:.0f} A",
+                       f"({kind}, worst case: several times a day) vs peak {pack.i_peak:.0f} A",
                        [fuse.source])
 
 

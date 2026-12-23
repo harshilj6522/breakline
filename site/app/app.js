@@ -140,7 +140,7 @@
     S.pack = p; S.crit = c; return true;
   }
   // the Advanced panel stays closed; its summary says whether any value differs from the standard one
-  const ADV_KEYS = ["breaking_margin", "cable_i2t_margin", "contactor_margin", "fuse_conductor_mm2", "enclosure_factor", "air_speed", "altitude_m", "kb", "cyclic_g"];
+  const ADV_KEYS = CRIT_KEYS.filter((k) => !k.startsWith("aux_"));
   function advState() {
     const ref = referenceFields();
     const n = ADV_KEYS.filter((k) => $(k).value !== "" && +$(k).value !== +(ref[k] || NaN)).length;

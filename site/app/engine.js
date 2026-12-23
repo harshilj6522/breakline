@@ -81,8 +81,7 @@
   const KE_CONNECTION = [[5, 0.50], [7, 0.62], [10, 0.70], [15, 0.78], [20, 0.83], [30, 0.90], [40, 0.94],
     [50, 0.965], [60, 0.98], [70, 0.99], [80, 0.995], [100, 1.0]];
   const B_CURVE = [[1, 0.22], [10, 0.25], [120, 0.56], [1000, 0.64]];
-  const OVERLOAD_PF = { monthly: [0.80, 0.70], weekly: [0.70, 0.60], daily: [0.60, 0.50] };
-  const OVERLOAD_LABEL = { monthly: "less than once a month", weekly: "less than twice a week", daily: "several times a day" };
+  const OVERLOAD_PF = [0.60, 0.50];   // Eaton Fig. 5, strictest case (peaks several times a day): overload > 1 s, impulse <= 1 s
   function lin(pts, x) {
     if (x <= pts[0][0]) return pts[0][1];
     if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
@@ -101,7 +100,7 @@
   const kv = (v) => Math.min(1 + 0.05 * Math.max(v || 0, 0), 1.25);
   const ka = (h) => (h <= 2000 ? 1 : 1 - 0.005 * (h - 2000) / 100);
   const bFactor = (Tmin) => lin(B_CURVE.map(([t, b]) => [Math.log10(t), b]), Math.log10(Math.max(Tmin, 1e-9)));
-  const overloadPf = (freq, t) => OVERLOAD_PF[freq][t > 1 ? 0 : 1];
+  const overloadPf = (t) => OVERLOAD_PF[t > 1 ? 0 : 1];
 
   // ---------- load profile (port of fuseagent/profile.py) ----------
   function fromTimeSeries(points) {
@@ -287,8 +286,8 @@
   // and the note names the smallest listed conductor that still carries `need`.
   function contRating(c, need) {
     const rows = (c.i_cont_conductors || []).map(([mm2, a]) => [+mm2, +a]).filter(([mm2, a]) => mm2 > 0 && a > 0).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
-    const fit = need <= Math.max(c.i_cont, ...rows.map((r) => r[1])) ? rows.find(([, a]) => a >= need) : null;
-    return { a: Math.max(c.i_cont, ...rows.map((r) => r[1])), note: fit ? `; min conductor ${fmt(fit[0])} mm2` : "" };
+    const fit = rows.find(([, a]) => a >= need);
+    return { a: Math.max(c.i_cont, ...rows.map((r) => r[1])), note: fit ? `; min conductor ${fmt(fit[0])} mm2` : "", min: rows[0]?.[0] };
   }
 
   function checkContinuous(p, f, c, k) {
@@ -320,11 +319,10 @@
     if (!pts) return missing(n, "fuse time-current curve", f.source);
     const it = meltCurrent(pts, p.t_peak);
     if (it == null) return R(n, U, null, null, `${gs(p.t_peak)} s is outside the fuse curve's time range`, [f.source]);
-    // always the strictest Eaton case (several times a day): no guess about how often the peak comes
-    const freq = "daily", pf = overloadPf(freq, p.t_peak), lim = pf * it;
+    const pf = overloadPf(p.t_peak), lim = pf * it;
     return R(n, p.i_peak < lim ? PASS : FAIL, p.i_peak, lim,
       `It = ${fmt(it)} A at ${gs(p.t_peak)} s (${basis}); ${fmt(pf * 100)} % x It = ${fmt(lim)} A ` +
-      `(${p.t_peak > 1 ? "overload > 1 s" : "impulse <= 1 s"}, worst case: ${OVERLOAD_LABEL[freq]}) vs peak ${fmt(p.i_peak)} A`, [f.source]);
+      `(${p.t_peak > 1 ? "overload > 1 s" : "impulse <= 1 s"}, worst case: several times a day) vs peak ${fmt(p.i_peak)} A`, [f.source]);
   }
 
   function checkProfile(f, c, k, prof, tAmb) {
@@ -366,9 +364,8 @@
   // the datasheet rates them with (its smallest listed one)
   function carry(n, c, iPk, tPk) {
     const r = carryRating(n, c, iPk, tPk);
-    const mm2 = (c.i_cont_conductors || []).map(([x]) => +x).filter((x) => x > 0);
-    return r.status === PASS && mm2.length && !/min conductor/.test(r.detail)
-      ? { ...r, detail: `${r.detail}; min conductor ${fmt(Math.min(...mm2))} mm2` } : r;
+    const mm2 = contRating(c, 0).min;
+    return r.status === PASS && mm2 && !/min conductor/.test(r.detail) ? { ...r, detail: `${r.detail}; min conductor ${fmt(mm2)} mm2` } : r;
   }
 
   // datasheet carry points, log-log between them
@@ -483,7 +480,7 @@
   }
 
   const api = { meltCurrent, keConnection, recommendedArea, kv, ka, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
-    MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, adiabaticK, barAdiabatic, J_REC, OVERLOAD_LABEL,
+    MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, adiabaticK, barAdiabatic, J_REC,
     sizePrecharge, checkPrecharge, nearestE12, faultCurrent, timeConstant, adiabaticLimit, meltTime, bandMinTime, derateFactor, ratingAt,
     screenContactor, screenFuse, runAll, verdict, PASS, FAIL, U, SKIP };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
