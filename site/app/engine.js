@@ -369,7 +369,15 @@
 
   // can the closed contactor carry iPk for tPk? datasheet carry points, log-log between them
   function carry(n, c, iPk, tPk) {
-    if (iPk <= c.i_cont) return R(n, PASS, c.i_cont, iPk, `${fmt(iPk)} A is within the ${fmt(c.i_cont)} A continuous rating`, [c.source]);
+    // a datasheet may raise the continuous rating with bigger terminal conductors: count the biggest, and
+    // name the smallest conductor that carries iPk
+    const rows = (c.i_cont_conductors || []).map(([mm2, a]) => [+mm2, +a]).filter(([mm2, a]) => mm2 > 0 && a > 0).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const fit = rows.find(([, a]) => a >= iPk);
+    if (fit && fit[1] > c.i_cont) return R(n, PASS, fit[1], iPk,
+      `${fmt(iPk)} A is within the ${fmt(fit[1])} A continuous rating; min conductor ${fmt(fit[0])} mm2 ` +
+      `(${fmt(c.i_cont)} A with ${fmt(rows[0][0])} mm2)`, [c.source]);
+    if (iPk <= c.i_cont) return R(n, PASS, c.i_cont, iPk, `${fmt(iPk)} A is within the ${fmt(c.i_cont)} A continuous rating` +
+      (fit ? ` (min conductor ${fmt(fit[0])} mm2)` : ""), [c.source]);
     const oc = c.overcurrent || [];
     if (!oc.some((x) => x[1] < 1e8)) return R(n, U, null, iPk, "no overcurrent ratings in datasheet", [c.source]);
     const cover = oc.filter(([i, t]) => i >= iPk && t >= tPk).sort((a, b) => a[0] - b[0] || a[1] - b[1]);

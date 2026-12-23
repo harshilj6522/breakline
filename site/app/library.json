@@ -1961,7 +1961,21 @@
    "i2t_withstand": null,
    "source": "Sensata Gigavac HX460 datasheet (2023); 400 A continuous with 203 mm2 at 85 C (600 A / 1000 A with larger conductors); 5000 A @ 400 V break also listed",
    "datasheet_url": "https://www.sensata.com/sites/default/files/a/sensata-gigavac-hx460-series-open-epoxy-contactors-datasheet.pdf",
-   "source_short": "Sensata Gigavac HX460 datasheet"
+   "source_short": "Sensata Gigavac HX460 datasheet",
+   "i_cont_conductors": [
+    [
+     203,
+     400
+    ],
+    [
+     304,
+     600
+    ],
+    [
+     633,
+     1000
+    ]
+   ]
   },
   {
    "part": "AEVA1251 (EV-A)",

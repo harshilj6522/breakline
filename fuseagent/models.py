@@ -94,6 +94,7 @@ class Contactor:
     break_one_time: list = field(default_factory=list)    # [Rating]
     overcurrent: list = field(default_factory=list)       # [(A, s)] it can carry
     i2t_withstand: Optional[float] = None                 # A^2 s, short-time withstand
+    i_cont_conductors: list = field(default_factory=list) # [(mm2, A)] continuous carry by terminal conductor size
     source: str = ""
     source_short: str = ""
     datasheet_url: str = ""

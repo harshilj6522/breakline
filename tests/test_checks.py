@@ -190,3 +190,18 @@ def test_peak_within_continuous_passes():
     from fuseagent.checks import check_peak
     p = PackSpec(**{**PACK.__dict__, "i_peak": 450, "t_peak": 10})
     assert check_peak(p, con(i_cont=500)).status == Status.PASS
+
+
+def test_peak_uses_biggest_conductor_rating_and_names_min_conductor():
+    """HX460: 400 A with 203 mm2, 1000 A with 633 mm2 (datasheet). 700 A passes and names 633 mm2."""
+    from fuseagent.checks import _carry
+    from fuseagent.models import Contactor
+    con = Contactor(part="HX460", maker="Sensata", i_cont=400, v_max=1500,
+                    overcurrent=[(400, 1e9), (8000, 0.05), (10000, 0.002)],
+                    i_cont_conductors=[(203, 400), (304, 600), (633, 1000)])
+    r = _carry("Contactor peak overcurrent", con, 700, 10)
+    assert r.status.name == "PASS" and r.value == 1000
+    assert "min conductor 633 mm2" in r.detail
+    assert "min conductor 203 mm2" in _carry("x", con, 300, 10).detail
+    assert _carry("x", con, 1200, 10).status.name == "UNVERIFIED"   # above every continuous row: no guess
+

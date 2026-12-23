@@ -248,9 +248,18 @@ def check_profile(fuse: Fuse, con: Contactor, crit: Criteria, prof, t_amb: float
 
 def _carry(name: str, con: Contactor, i_pk: float, t_pk: float) -> CheckResult:
     """Can the closed contactor carry i_pk for t_pk? Datasheet carry points, log-log between them."""
+    # a datasheet may raise the continuous rating with bigger terminal conductors: count the biggest, and
+    # name the smallest conductor that carries i_pk
+    rows = sorted((float(mm2), float(a)) for mm2, a in con.i_cont_conductors)
+    fit = next(((mm2, a) for mm2, a in rows if a >= i_pk), None)
+    if fit and fit[1] > con.i_cont:
+        return CheckResult(name, Status.PASS, fit[1], i_pk,
+                           f"{i_pk:.0f} A is within the {fit[1]:.0f} A continuous rating; min conductor {fit[0]:.0f} mm2 "
+                           f"({con.i_cont:.0f} A with {rows[0][0]:.0f} mm2)", [con.source])
     if i_pk <= con.i_cont:
+        need = f" (min conductor {fit[0]:.0f} mm2)" if fit else ""
         return CheckResult(name, Status.PASS, con.i_cont, i_pk,
-                           f"{i_pk:.0f} A is within the {con.i_cont:.0f} A continuous rating", [con.source])
+                           f"{i_pk:.0f} A is within the {con.i_cont:.0f} A continuous rating{need}", [con.source])
     if not [p for p in con.overcurrent if p[1] < 1e8]:
         return CheckResult(name, U, None, i_pk, "no overcurrent ratings in datasheet", [con.source])
     cover = [(i, t) for i, t in con.overcurrent if i >= i_pk and t >= t_pk]
