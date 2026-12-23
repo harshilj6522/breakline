@@ -111,6 +111,7 @@
       else if (!isNaN(v) && (v > 0 || (CRIT_ZERO_OK.has(k) && v === 0))) c[k] = v;
     }
     c.aux_fuse = $("aux_yes").checked;
+    advState();
     $("aux-fields").hidden = !c.aux_fuse;
     c.profile_window_s = S.profWindow || 600;
     c.contactor_break_basis = document.querySelector("[data-basis][aria-pressed=true]").dataset.basis;
@@ -138,6 +139,16 @@
       text: `Using auto values: ${autos.map((k) => AUTO_LABEL[k](p[k])).join(", ")}.` }) : "");
     S.pack = p; S.crit = c; return true;
   }
+  // the Advanced panel stays closed; its summary says whether any value differs from the standard one
+  const ADV_KEYS = ["breaking_margin", "cable_i2t_margin", "contactor_margin", "fuse_conductor_mm2", "enclosure_factor", "air_speed", "altitude_m", "kb", "cyclic_g"];
+  function advState() {
+    const ref = referenceFields();
+    const n = ADV_KEYS.filter((k) => $(k).value !== "" && +$(k).value !== +(ref[k] || NaN)).length;
+    const t = $("adv-state");
+    t.textContent = n ? `${n} changed from standard` : "standard values";
+    t.classList.toggle("is-changed", n > 0);
+  }
+
   function writeInputs(fields, basis, aux, cable) {
     $(aux ? "aux_yes" : "aux_no").checked = true;
     $(cable === false ? "cable_no" : "cable_yes").checked = true;

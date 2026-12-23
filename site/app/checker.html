@@ -104,6 +104,8 @@ input[aria-invalid="true"] { border-color: var(--fail) !important; }
 .field input::placeholder { color: var(--muted); opacity: .75; }
 details.optional { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 details.optional summary { font-size: 13px; }
+.adv-state { margin-left: 6px; color: var(--muted, #6b7280); font-size: 12px; }
+.adv-state.is-changed { color: var(--ink, #0b0c0e); font-weight: 500; }
 .circuit { margin: 0 0 14px; }
 #circuit svg { width: 100%; max-width: 780px; height: auto; display: block; color: var(--ink); }
 .circuit figcaption { margin-top: 4px; }
@@ -301,24 +303,23 @@ figure.xs { justify-content: center; }
             <div class="field"><label for="aux_i2t_margin">Margin ×</label><input id="aux_i2t_margin" type="number" min="0" step="0.1"></div>
           </div>
         </fieldset>
+        <fieldset class="aux">
+          <legend>Check main cable?</legend>
+          <label><input type="radio" name="cable" id="cable_yes" value="yes" checked> Yes</label>
+          <label><input type="radio" name="cable" id="cable_no" value="no"> No</label>
+        </fieldset>
+        <div class="fields two" id="cable-fields">
+          <div class="field"><label for="cable_area_mm2">Area (mm²)</label><input id="cable_area_mm2" type="number" min="0" step="any"></div>
+          <div class="field"><label for="cable_k">Conductor, insulation</label>
+            <select id="cable_k">
+              <option value="143">Copper, XLPE/EPR (k 143)</option>
+              <option value="115">Copper, PVC (k 115)</option>
+              <option value="94">Aluminium, XLPE (k 94)</option>
+              <option value="76">Aluminium, PVC (k 76)</option>
+            </select></div>
+        </div>
         <details class="optional" id="opt-details">
-          <summary>Options &amp; criteria</summary>
-          <h3>Main cable</h3>
-          <fieldset class="aux">
-            <legend>Check cable?</legend>
-            <label><input type="radio" name="cable" id="cable_yes" value="yes" checked> Yes</label>
-            <label><input type="radio" name="cable" id="cable_no" value="no"> No</label>
-          </fieldset>
-          <div class="fields two" id="cable-fields">
-            <div class="field"><label for="cable_area_mm2">Area (mm²)</label><input id="cable_area_mm2" type="number" min="0" step="any"></div>
-            <div class="field"><label for="cable_k">Conductor, insulation</label>
-              <select id="cable_k">
-                <option value="143">Copper, XLPE/EPR (k 143)</option>
-                <option value="115">Copper, PVC (k 115)</option>
-                <option value="94">Aluminium, XLPE (k 94)</option>
-                <option value="76">Aluminium, PVC (k 76)</option>
-              </select></div>
-          </div>
+          <summary>Advanced: margins &amp; fuse install <span class="adv-state" id="adv-state">standard values</span></summary>
           <h3>Pass criteria</h3>
           <div class="fields">
             <div class="field"><label for="breaking_margin">Breaking ×</label><input id="breaking_margin" type="number" min="0" step="0.05"></div>
