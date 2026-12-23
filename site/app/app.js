@@ -231,7 +231,7 @@
     const rows = S.fs.map((f) => S.grid.get(f.part + "|" + con.part)).sort(better);
     if (!rows.some((g) => g.f.part === S.selFuse)) S.selFuse = rows[0].f.part;
     for (const g of rows) pf.append(el("option", { value: g.f.part,
-      text: `${g.f.part} · ${g.f.maker} · ${fmt(g.f.i_rated)} A${ownTag(g.f)}  → ${g.v}` }));
+      text: `${g.f.part} · ${g.f.maker} · ${fmt(g.f.i_rated)} A${ownTag(g.f)}  (result: ${g.v.toLowerCase()})` }));
     pf.value = S.selFuse;
     const g = S.grid.get(S.selFuse + "|" + S.selCon);
     const n = (s) => g.res.filter((r) => !r.info && r.status === s).length;
