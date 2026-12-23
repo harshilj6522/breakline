@@ -52,8 +52,8 @@
         // an unmatched ")" at the end belongs to the sentence, e.g. "(period 29.4 min)"
         let trail = "";
         while (depth < 0 && run.length && run[run.length - 1].k === "close") { trail = ")" + trail; run.pop(); depth++; }
-        // a lone bare number ("Eaton Part 3") stays text; quantities, symbols and sums are typeset
-        if (run.length === 1 && run[0].k === "num" && /^[\d,.]+$/.test(run[0].raw)) { text += run[0].raw + trail; run = []; depth = 0; hasVal = false; return; }
+        // a bare number after a reference word ("Eaton Part 3", "Fig. 8", "p. 7") stays text; every other number is typeset
+        if (run.length === 1 && run[0].k === "num" && /^[\d,.]+$/.test(run[0].raw) && /\b(?:Part|Fig\.?|Table|pp?\.)\s*$/i.test(text)) { text += run[0].raw + trail; run = []; depth = 0; hasVal = false; return; }
         if (text) out.push({ text });
         out.push({ tex: run.map((r) => r.t).join(" ") });
         text = trail;
