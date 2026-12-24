@@ -749,7 +749,8 @@
           { x: [0, end], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: FL, dash: "dash", width: 1.5 }, hoverinfo: "skip" },
         ], plotBase(chart, {
           xaxis: xAxis("Time from ambient (min)", { anchor: "y2", range: [0, end] }),
-          yaxis: axis("Temperature (°C)", { domain: [0.4, 1] }),
+          // from ambient (where the bar starts) to just above the limit or the hottest point, whichever is higher
+          yaxis: axis("Temperature (°C)", { domain: [0.4, 1], range: [Ta, Math.max(tmax, ...wy) + 5] }),
           yaxis2: axis("Current (A)", { domain: [0, 0.3], rangemode: "tozero" }),
           shapes: wu.settled && wu.settledAt > 0 ? [{ type: "line", xref: "x", yref: "paper", x0: wu.settledAt / 60, x1: wu.settledAt / 60, y0: 0, y1: 1, line: { color: MUT, width: 1, dash: "dot" } }] : [],
           annotations: [refLabel(`Max ${fmt(tmax)} °C`, { x: 0, y: tmax, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1, font: { size: 11, color: FL, family: CHART_FONT } }),
