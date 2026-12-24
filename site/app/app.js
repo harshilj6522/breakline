@@ -601,7 +601,7 @@
         tile("Peak", `${fmt(st.peak)} A`),
         tile("Mean |I|", `${fmt(st.mean)} A`),
         tile("Pulses above RMS", String(st.pulses.length), st.pulses.length ? `longest ${dur(Math.max(...st.pulses.map((p) => p.dur)))}` : "steady load"),
-        tile("Cyclic pulse factor B", fmt(B, 2), `Eaton Fig. 8 at T = ${fmt(st.period / 60, 1)} min`));
+        tile("Cyclic pulse factor B", fmt(B, 2), `pulse curve at T = ${fmt(st.period / 60, 1)} min`));
       if (window.Plotly) {
         chart.style.display = "block";
         const xs = [], ys = []; let t = 0;
@@ -728,7 +728,7 @@
     ];
     if (fz) {
       const rec = E.recommendedArea(fz.i_rated), ke = E.keConnection(S_, fz.i_rated);
-      tiles.push(tile("At the fuse terminals", `${fmt(100 * S_ / rec)} %`, `of Eaton's ${fmt(rec)} mm² for ${window.DetailTex ? DetailTex.verbatim(fz.part) : fz.part} (${fmt(fz.i_rated)} A) → Ke ${ke == null ? "below curve" : fmt(ke, 2)}`));
+      tiles.push(tile("At the fuse terminals", `${fmt(100 * S_ / rec)} %`, `of the recommended ${fmt(rec)} mm² for ${window.DetailTex ? DetailTex.verbatim(fz.part) : fz.part} (${fmt(fz.i_rated)} A) → Ke ${ke == null ? "below curve" : fmt(ke, 2)}`));
     }
     out.replaceChildren(...tiles.filter(Boolean));
 
