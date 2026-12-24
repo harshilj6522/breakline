@@ -64,7 +64,7 @@
     db: null, user: null, canWrite: null, sample: null, pdf: null, kind: "fuse", ready: false };
 
   // Number fields that may be negative (temperatures). Every other number field must be zero or more.
-  const SIGNED = new Set(["t_amb_max", "bb_ta", "bb_tmax", "bb_tf"]);
+  const SIGNED = new Set(["t_amb_max", "bb_ta", "bb_tmax"]);
   // Flags negative entries in one panel; returns a message naming them, or "" when there are none.
   function negativeMsg(panelId) {
     const bad = [];
@@ -632,7 +632,7 @@
   }
 
   // ---------------- busbar ----------------
-  const BB_KEYS = ["bb_mat", "bb_w", "bb_t", "bb_n", "bb_arr", "bb_l", "bb_src", "bb_i", "bb_ta", "bb_k2", "bb_k3", "bb_k4", "bb_tmax", "bb_dtmax", "bb_tf", "bb_i2t"];
+  const BB_KEYS = ["bb_mat", "bb_w", "bb_t", "bb_n", "bb_arr", "bb_l", "bb_src", "bb_i", "bb_ta", "bb_k2", "bb_k3", "bb_k4", "bb_tmax", "bb_dtmax"];
   const BB_STORE = "fuse-coord-busbar-v1";
   const selFuseObj = () => fuses().find((f) => f.part === S.selFuse) || null;
   // to-scale cross-section: width along the bottom, parallel bars stacked upward; spaced bars sit one thickness apart
@@ -687,12 +687,12 @@
     if (I == null) return clear(src === "profile" ? "No load profile yet. Add one on the Profile tab, or choose another current source." :
       src === "pack" ? "Fill the pack fields on the Check tab, or choose another current source." : "Enter the custom current.");
     msg.replaceChildren();
-    const tmax = num("bb_tmax") ?? 120, dtmax = num("bb_dtmax"), tf = num("bb_tf") ?? 200;
+    const tmax = num("bb_tmax") ?? 120, dtmax = num("bb_dtmax"), tf = 200; // common limit for bare copper joints and supports
     const S_ = E.barArea(bar), Tss = E.barSteady(bar, I, Ta);
     const tr = src === "profile" && S.prof ? E.barTransient(bar, S.prof.segs, Ta) : null;
     const hot = tr ? Math.max(tr.peak, Tss ?? -Infinity) : Tss;
-    const fz = selFuseObj(), i2tIn = num("bb_i2t"), i2t = i2tIn ?? (fz && fz.i2t_clearing != null ? fz.i2t_clearing : null);
-    const i2tSrc = i2tIn != null ? "entered" : fz ? `${fz.part} total clearing` : null;
+    const fz = selFuseObj(), i2t = fz && fz.i2t_clearing != null ? fz.i2t_clearing : null;
+    const i2tSrc = fz ? `${fz.part} total clearing` : null;
     const checks = [];
     const R2 = (name, status, detail) => ({ name, status, detail });
     if (Tss == null) checks.push(R2("Steady temperature (Melsom & Booth)", "FAIL", `no heat balance below 1000 °C at ${fmt(I)} A: thermal runaway`));
@@ -704,7 +704,7 @@
     else if (hot == null) checks.push(R2("Temperature rise", "FAIL", "thermal runaway"));
     else checks.push(R2("Temperature rise", hot - Ta <= dtmax ? "PASS" : "FAIL", `ΔT ${fmt(hot - Ta, 1)} K vs max ${fmt(dtmax)} K`));
     let lim = null, tEnd = null;
-    if (i2t == null) checks.push(R2("Short-circuit withstand (adiabatic)", "UNVERIFIED", "no fault I²t: select a fuse with a published clearing I²t on the Check tab, or enter one"));
+    if (i2t == null) checks.push(R2("Short-circuit withstand (adiabatic)", "UNVERIFIED", "no fault I²t: select a fuse with a published clearing I²t on the Check tab"));
     else if (hot == null) checks.push(R2("Short-circuit withstand (adiabatic)", "FAIL", "bar is in thermal runaway before the fault"));
     else if (hot >= tf) checks.push(R2("Short-circuit withstand (adiabatic)", "FAIL", `running temperature ${fmt(hot)} °C is already above the ${fmt(tf)} °C limit`));
     else {
