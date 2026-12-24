@@ -17,7 +17,7 @@ const root = path.join(__dirname, '..', 'site');
 const files = ['index.html', 'app/checker.html'];
 const unescape = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 // the cell's closing tag never appears inside KaTeX output, so a lazy match ends at the cell's own close
-const cell = /(<(p|td)\b[^>]*\sdata-tex="([^"]*)"[^>]*>)([\s\S]*?)(<\/\2>)/g;
+const cell = /(<(p|td|var)\b[^>]*\sdata-tex="([^"]*)"[^>]*>)([\s\S]*?)(<\/\2>)/g;
 
 let total = 0;
 for (const rel of files) {

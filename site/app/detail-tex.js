@@ -4,17 +4,17 @@
 (function (root) {
   "use strict";
   const SYM = { I_sc: "I_{\\mathrm{sc}}", I_RMS: "I_{\\mathrm{RMS}}", Ib: "I_b", It: "I_t", Kt: "K_t", Ke: "K_e", Kv: "K_v",
-    Ka: "K_a", Kb: "K_b", tau: "\\tau", k2S2: "k^2S^2", I2t: "I^2t" };
-  const UNIT = { kA: "\\mathrm{kA}", A2s: "\\mathrm{A^2s}", "A²s": "\\mathrm{A^2s}", "°C": "{}^{\\circ}\\mathrm{C}", J: "\\mathrm{J}", mm2: "\\mathrm{mm^2}", ms: "\\mathrm{ms}", min: "\\mathrm{min}",
+    Ka: "K_a", Kb: "K_b", tau: "\\tau", k2S2: "k^2S^2", I2t: "I^2t", "K²S²": "K^2S^2", "ΔT": "\\Delta T", "I²R": "I^2R", "I²t": "I^2t" };
+  const UNIT = { kA: "\\mathrm{kA}", A2s: "\\mathrm{A^2s}", "A²s": "\\mathrm{A^2s}", "°C": "{}^{\\circ}\\mathrm{C}", J: "\\mathrm{J}", mm2: "\\mathrm{mm^2}", "mm²": "\\mathrm{mm^2}", mm: "\\mathrm{mm}", K: "\\mathrm{K}", W: "\\mathrm{W}", ms: "\\mathrm{ms}", min: "\\mathrm{min}",
     A: "\\mathrm{A}", V: "\\mathrm{V}", s: "\\mathrm{s}", C: "{}^{\\circ}\\mathrm{C}", "%": "\\%" };
-  const OP = { "<=": "\\le", ">=": "\\ge", "<": "<", ">": ">", "=": "=", "+": "+", "^2": "^2", "@": "\\text{ @ }" };
+  const OP = { "<=": "\\le", ">=": "\\ge", "<": "<", ">": ">", "=": "=", "+": "+", "→": "\\to", "^2": "^2", "@": "\\text{ @ }" };
   // one token at a time; order matters (longest first)
   const RE = new RegExp([
-    "(?<sym>\\b(?:I_sc|I_RMS|Ib|It|Kt|Ke|Kv|Ka|Kb|tau|k2S2|I2t)\\b|\\b[GB](?= \\d))",
+    "(?<sym>\\b(?:I_sc|I_RMS|Ib|It|Kt|Ke|Kv|Ka|Kb|tau|k2S2|I2t)\\b|\\b[GBK](?= \\d)|(?<![\\w²])(?:K²S²|ΔT|I²R|I²t)(?![\\w²]))",
     // a number never starts inside a word ("EVR40-550", "STEV400A"), except after a multiply x or a range dash
-    "(?<num>(?:(?<![\\w.-])|(?<=(?<![A-Za-z])x)|(?<=(?<![\\w.-])\\d[\\d,.]*-))\\d[\\d,]*(?:\\.\\d+)?(?:e[+-]?\\d+)?)(?:(?<sp> ?)(?<unit>kA|A²s|A2s|mm2|ms|min|°C|A|V|s|C|J|%)(?![A-Za-z0-9²³]))?",
-    "(?<times>(?<![A-Za-z])x(?= ?[\\d(A-Z]))",
-    "(?<op><=|>=|\\^2|[<>=+@])",
+    "(?<num>(?:(?<![\\w.-])|(?<=(?<![A-Za-z])x)|(?<=(?<![\\w.-])\\d[\\d,.]*-))\\d[\\d,]*(?:\\.\\d+)?(?:e[+-]?\\d+)?)(?:(?<sp> ?)(?<unit>kA|A²s|A2s|mm2|mm²|mm|ms|min|°C|A|V|s|C|J|K|W|%)(?![A-Za-z0-9²³]))?",
+    "(?<times>(?<![A-Za-z])x(?= ?[\\d(A-Z])|×(?= ?[\\d(A-Z]))",
+    "(?<op><=|>=|\\^2|[<>=+@→])",
     "(?<open>\\()", "(?<close>\\))", "(?<dash>-(?=\\d))",
   ].join("|"), "y");
 

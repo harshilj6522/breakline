@@ -425,7 +425,7 @@
     const v = counted.some((x) => x.status === "FAIL") ? "FAIL" : counted.some((x) => x.status === "UNVERIFIED") ? "UNVERIFIED" : "PASS";
     return el("span", { class: `pill ${v}`, text: v });
   }
-  const tile = (k, v, s2) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), s2 ? el("div", { class: "s", text: s2 }) : null]);
+  const tile = (k, v, s2) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), s2 ? Object.assign(rich(s2, "div"), { className: "s" }) : null]);
   const dur = (sec) => (sec >= 120 ? `${fmt(sec / 60, sec >= 600 ? 0 : 1)} min` : `${fmt(sec, sec < 10 ? 1 : 0)} s`);
   // ---- chart theme: every Plotly chart takes its look from here, read from the design tokens ----
   // Colour jobs: accent = the fuse / the main measured quantity, contactor = the contactor, cable = grey reference,
@@ -716,7 +716,7 @@
     ];
     if (fz) {
       const rec = E.recommendedArea(fz.i_rated), ke = E.keConnection(S_, fz.i_rated);
-      tiles.push(tile("At the fuse terminals", `${fmt(100 * S_ / rec)} %`, `of Eaton's ${fmt(rec)} mm² for ${fz.part} (${fmt(fz.i_rated)} A) → Ke ${ke == null ? "below curve" : fmt(ke, 2)}`));
+      tiles.push(tile("At the fuse terminals", `${fmt(100 * S_ / rec)} %`, `of Eaton's ${fmt(rec)} mm² for ${window.DetailTex ? DetailTex.verbatim(fz.part) : fz.part} (${fmt(fz.i_rated)} A) → Ke ${ke == null ? "below curve" : fmt(ke, 2)}`));
     }
     out.replaceChildren(...tiles.filter(Boolean));
 
