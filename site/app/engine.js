@@ -199,6 +199,25 @@
     }
     return { ts, Ts, peak: Math.max(...Ts), cycles: maxCycles, tau, converged: false };
   }
+  // For the chart: the bar from ambient, the profile repeated back to back until a cycle ends within tol of
+  // the last one (settled) or 5 time constants pass. `settledAt` is the time that last cycle starts.
+  function barWarmup(b, segs, Ta, tol = 0.05, maxCycles = 500) {
+    const m = MATERIALS[b.mat], cap = m.dens * m.cp * barArea(b) * 1e-6, tau = barTau(b, Ta + 30, Ta);
+    const period = segs.reduce((a, [d]) => a + d, 0);
+    let T = Ta, t = 0, prev = null, start = 0;
+    const ts = [0], Ts = [T];
+    for (let cyc = 0; cyc < maxCycles; cyc++) {
+      start = t;
+      for (const [d, I] of segs) {
+        const n = Math.max(1, Math.ceil(d / (tau / 200))), dt = d / n, every = Math.max(1, Math.ceil(n / 20));
+        for (let k = 0; k < n; k++) { T += dt * barNet(b, I, T, Ta) / cap; t += dt; if ((k + 1) % every === 0 || k + 1 === n) { ts.push(t); Ts.push(T); } }
+      }
+      if (prev != null && Math.abs(T - prev) < tol) return { ts, Ts, settledAt: start, cycles: cyc + 1, period, settled: true };
+      if (t >= 5 * tau && cyc > 0) break;
+      prev = T;
+    }
+    return { ts, Ts, settledAt: start, cycles: Math.round(t / period), period, settled: false };
+  }
   const adiabaticK = (mat, ti, tf) => { const m = MATERIALS[mat]; return m.K * Math.sqrt(Math.log((tf + m.beta) / (ti + m.beta))); };
   const barAdiabatic = (b, ti, tf) => (adiabaticK(b.mat, ti, tf) * barArea(b)) ** 2;
 
@@ -480,7 +499,7 @@
   }
 
   const api = { meltCurrent, keConnection, recommendedArea, kv, ka, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
-    MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, adiabaticK, barAdiabatic, J_REC,
+    MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, barWarmup, adiabaticK, barAdiabatic, J_REC,
     sizePrecharge, checkPrecharge, nearestE12, faultCurrent, timeConstant, adiabaticLimit, meltTime, bandMinTime, derateFactor, ratingAt,
     screenContactor, screenFuse, runAll, verdict, PASS, FAIL, U, SKIP };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

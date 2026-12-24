@@ -426,6 +426,18 @@
     return el("span", { class: `pill ${v}`, text: v });
   }
   const tile = (k, v, s2) => el("div", { class: "tile" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), s2 ? Object.assign(rich(s2, "div"), { className: "s" }) : null]);
+  // shortcut: keeps the min and max of each bucket so peaks survive; ~2,000 points is plenty for a chart
+  function thin(xs, ys, n = 1000) {
+    if (xs.length <= 2 * n) return [xs, ys];
+    const ox = [], oy = [], step = xs.length / n;
+    for (let b = 0; b < n; b++) {
+      const lo = Math.floor(b * step), hi = Math.min(xs.length, Math.floor((b + 1) * step));
+      let a = lo, z = lo;
+      for (let i = lo; i < hi; i++) { if (ys[i] < ys[a]) a = i; if (ys[i] > ys[z]) z = i; }
+      for (const i of a < z ? [a, z] : [z, a]) { ox.push(xs[i]); oy.push(ys[i]); }
+    }
+    return [ox, oy];
+  }
   const dur = (sec) => (sec >= 120 ? `${fmt(sec / 60, sec >= 600 ? 0 : 1)} min` : `${fmt(sec, sec < 10 ? 1 : 0)} s`);
   // ---- chart theme: every Plotly chart takes its look from here, read from the design tokens ----
   // Colour jobs: accent = the fuse / the main measured quantity, contactor = the contactor, cable = grey reference,
@@ -723,20 +735,25 @@
     if (window.Plotly) {
       chart.style.display = "block";
       if (tr) {
-        const xs = [], ys = []; let tt = 0;
-        for (const [d, i] of S.prof.segs) { xs.push(tt, tt + d); ys.push(i, i); tt += d; }
+        // the bar from ambient until it settles, with the profile's current repeated underneath
+        const wu = E.barWarmup(bar, S.prof.segs, Ta), xs = [], ys = [];
+        let tt = 0;
+        for (let c = 0; c < wu.cycles; c++) for (const [d, i] of S.prof.segs) { xs.push(tt / 60, (tt + d) / 60); ys.push(i, i); tt += d; }
+        const [wx, wy] = thin(wu.ts.map((x) => x / 60), wu.Ts), [cx, cy] = thin(xs, ys), end = tt / 60;
         // temperature over the (input) current, stacked on one time axis rather than two y-scales on one plot
         const AC = css("--accent"), MUT = css("--muted"), FL = css("--fail");
         Plotly.react(chart, [
-          { x: tr.ts, y: tr.Ts, mode: "lines", name: "Busbar temperature", line: { color: AC, width: 2 }, hovertemplate: "Bar %{y:,.1f} °C<extra></extra>" },
-          { x: xs, y: ys, name: "Current", yaxis: "y2", mode: "lines", line: { color: MUT, width: 1.5 }, fill: "tozeroy", fillcolor: rgba(MUT, 0.12),
+          { x: wx, y: wy, mode: "lines", name: "Busbar temperature", line: { color: AC, width: 2 }, hovertemplate: "Bar %{y:,.1f} °C<extra></extra>" },
+          { x: cx, y: cy, name: "Current", yaxis: "y2", mode: "lines", line: { color: MUT, width: 1.5 }, fill: "tozeroy", fillcolor: rgba(MUT, 0.12),
             hovertemplate: "Current %{y:,.0f} A<extra></extra>" },
-          { x: [0, tt], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: FL, dash: "dash", width: 1.5 }, hoverinfo: "skip" },
+          { x: [0, end], y: [tmax, tmax], name: `Max ${fmt(tmax)} °C`, mode: "lines", line: { color: FL, dash: "dash", width: 1.5 }, hoverinfo: "skip" },
         ], plotBase(chart, {
-          xaxis: xAxis("Time in the settled cycle (s)", { anchor: "y2", range: [0, tt] }),
+          xaxis: xAxis("Time from ambient (min)", { anchor: "y2", range: [0, end] }),
           yaxis: axis("Temperature (°C)", { domain: [0.4, 1] }),
           yaxis2: axis("Current (A)", { domain: [0, 0.3], rangemode: "tozero" }),
-          annotations: [refLabel(`Max ${fmt(tmax)} °C`, { x: 0, y: tmax, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1, font: { size: 11, color: FL, family: CHART_FONT } })],
+          shapes: wu.settled && wu.settledAt > 0 ? [{ type: "line", xref: "x", yref: "paper", x0: wu.settledAt / 60, x1: wu.settledAt / 60, y0: 0, y1: 1, line: { color: MUT, width: 1, dash: "dot" } }] : [],
+          annotations: [refLabel(`Max ${fmt(tmax)} °C`, { x: 0, y: tmax, xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 1, font: { size: 11, color: FL, family: CHART_FONT } }),
+            wu.settled && wu.settledAt > 0 ? refLabel(`Settled at ${fmt(wu.settledAt / 60)} min`, { x: wu.settledAt / 60, y: 1, yref: "paper", xanchor: "left", yanchor: "top", xshift: 4, font: { size: 11, color: MUT, family: CHART_FONT } }) : null].filter(Boolean),
         }), PLOT_CFG);
       } else {
         const xs = Array.from({ length: 61 }, (_, i) => (2 * I * i) / 60), ys = xs.map((x) => E.barSteady(bar, x, Ta));
