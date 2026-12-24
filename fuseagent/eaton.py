@@ -47,16 +47,6 @@ def ke_connection(area_mm2: float | None, i_n: float) -> float | None:
     return _lin(KE_CONNECTION, pct)
 
 
-def kv(air_speed: float) -> float:
-    """Cooling air factor: 1 + 0.05 per m/s, capped at 1.25 from 5 m/s."""
-    return min(1.0 + 0.05 * max(air_speed, 0.0), 1.25)
-
-
-def ka(altitude_m: float) -> float:
-    """Altitude factor: 0.5 % less per 100 m above 2000 m."""
-    return 1.0 if altitude_m <= 2000 else 1.0 - 0.005 * (altitude_m - 2000) / 100.0
-
-
 def b_factor(period_min: float) -> float:
     """Cyclic pulse factor B from Fig. 8, log-interpolated on T; clamped to the chart ends."""
     pts = [(math.log10(t), b) for t, b in B_CURVE]

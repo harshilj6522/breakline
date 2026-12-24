@@ -37,8 +37,6 @@ class Criteria:
     # Eaton fuse installation (application guide BR132015EN Part 1-3, EV catalogue App. 1)
     fuse_conductor_mm2: float | None = None   # conductor at the fuse terminals; None = recommended size
     enclosure_factor: float = 1.0         # extra Ke for a fuse in a closed box (Eaton EV guide)
-    air_speed: float = 0.0                # m/s forced air over the fuse -> Kv
-    altitude_m: float = 0.0               # -> Ka
     kb: float = 1.0                       # fuse load constant (data sheet; fibre body 0.8)
     cyclic_g: float = 1.6                 # Part 3 cyclic load factor G (1.5-2)
     profile_window_s: float = 600.0       # RMS window: Eaton uses any 10 min period

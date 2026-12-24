@@ -23,8 +23,6 @@
    "cable_i2t_margin": 2.0,
    "fuse_conductor_mm2": null,
    "enclosure_factor": 1.0,
-   "air_speed": 0.0,
-   "altitude_m": 0.0,
    "kb": 1.0,
    "cyclic_g": 1.6,
    "profile_window_s": 600.0,

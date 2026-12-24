@@ -97,8 +97,6 @@
     const pct = 100 * area / recommendedArea(iN);
     return pct < KE_CONNECTION[0][0] ? null : lin(KE_CONNECTION, pct);
   }
-  const kv = (v) => Math.min(1 + 0.05 * Math.max(v || 0, 0), 1.25);
-  const ka = (h) => (h <= 2000 ? 1 : 1 - 0.005 * (h - 2000) / 100);
   const bFactor = (Tmin) => lin(B_CURVE.map(([t, b]) => [Math.log10(t), b]), Math.log10(Math.max(Tmin, 1e-9)));
   const overloadPf = (t) => OVERLOAD_PF[t > 1 ? 0 : 1];
 
@@ -295,11 +293,11 @@
     if (!f.derate || !Object.keys(f.derate).length) return { ib: null, why: `no temperature derating (Kt) published for ${fmt(tAmb)} C` };
     const kc = keConnection(k.fuse_conductor_mm2, f.i_rated);
     if (kc == null) return { ib: null, why: `conductor ${fmt(k.fuse_conductor_mm2)} mm2 is below 5 % of the recommended ${fmt(recommendedArea(f.i_rated))} mm2` };
-    const x = { kt: derateFactor(f.derate, tAmb), kc, enc: k.enclosure_factor ?? 0.8, kv: kv(k.air_speed || 0), ka: ka(k.altitude_m || 0), kb: k.kb ?? 1 };
-    return { ib: f.i_rated * x.kt * x.kc * x.enc * x.kv * x.ka * x.kb, k: x };
+    const x = { kt: derateFactor(f.derate, tAmb), kc, enc: k.enclosure_factor ?? 0.8, kb: k.kb ?? 1 };
+    return { ib: f.i_rated * x.kt * x.kc * x.enc * x.kb, k: x };
   }
   const ibText = (f, x, ib) => `Ib = ${fmt(f.i_rated)} A x Kt ${fmt(x.kt, 2)} x Ke ${fmt(x.kc, 2)} x ${fmt(x.enc, 2)} x ` +
-    `Kv ${fmt(x.kv, 2)} x Ka ${fmt(x.ka, 2)} x Kb ${fmt(x.kb, 2)} = ${fmt(ib)} A`;
+    `Kb ${fmt(x.kb, 2)} = ${fmt(ib)} A`;
 
   // Continuous carry by terminal conductor: the biggest conductor the datasheet lists sets the rating,
   // and the note names the smallest listed conductor that still carries `need`.
@@ -498,7 +496,7 @@
     return out;
   }
 
-  const api = { meltCurrent, keConnection, recommendedArea, kv, ka, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
+  const api = { meltCurrent, keConnection, recommendedArea, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
     MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, barWarmup, adiabaticK, barAdiabatic, J_REC,
     sizePrecharge, checkPrecharge, nearestE12, faultCurrent, timeConstant, adiabaticLimit, meltTime, bandMinTime, derateFactor, ratingAt,
     screenContactor, screenFuse, runAll, verdict, PASS, FAIL, U, SKIP };
