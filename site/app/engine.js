@@ -460,11 +460,7 @@
 
   function runAll(p, f, c, k, prof) {
     const res = [...checkVoltage(p, f, c), ...checkBreaking(p, f, k)];
-    for (const basis of ["repeatable", "one_time"]) {
-      const r = checkCoordination(p, f, c, basis);
-      if (basis !== k.contactor_break_basis) { r.name += " (info)"; r.info = true; }
-      res.push(r);
-    }
+    res.push(checkCoordination(p, f, c, k.contactor_break_basis));   // only the breaking basis the user chose
     res.push(checkWeld(f, c), checkCable(p, f, k), ...checkContinuous(p, f, c, k).map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)), ...[checkFuseOverload(p, f, k), checkPeak(p, c)].map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)),
       ...checkProfile(f, c, k, prof, p.t_amb_max));
     if (prof) res.push(checkContactorPulses(c, prof));

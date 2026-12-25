@@ -1,6 +1,5 @@
 """Pass/fail checks. Each returns a CheckResult; none of them guesses missing data."""
 from __future__ import annotations
-from dataclasses import replace
 
 from . import eaton
 from .calcs import (adiabatic_limit, band_min_time, derate_factor, fault_current, melt_current,
@@ -349,16 +348,11 @@ def check_aux(pack: PackSpec, fuse: Fuse, crit: Criteria) -> list:
 
 
 def run_all(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteria, prof=None) -> list:
-    """All checks. Coordination runs on both breaking bases; the one not selected in the
-    criteria is marked (info) and doesn't count toward the verdict."""
+    """All checks. Coordination runs only on the breaking basis selected in the criteria."""
     res = []
     res += check_voltage(pack, fuse, con)
     res += check_breaking_capacity(pack, fuse, crit)
-    for basis in ("repeatable", "one_time"):
-        r = check_coordination(pack, fuse, con, replace(crit, contactor_break_basis=basis))
-        if basis != crit.contactor_break_basis:
-            r.name += " (info)"
-        res.append(r)
+    res.append(check_coordination(pack, fuse, con, crit))
     res.append(check_weld(fuse, con, crit))
     res.append(check_cable(pack, fuse, crit))
     cont = check_continuous(pack, fuse, con, crit)

@@ -213,3 +213,10 @@ def test_cyclic_g_from_profile():
     assert abs(cyclic_g(swing, 400)[1] - 1.6) < 1e-9
     s, G = cyclic_g(swing, 800)                                              # bigger fuse cycles less
     assert abs(s - 0.25) < 1e-6 and abs(G - (1.25 + 0.35 * 0.25)) < 1e-6
+
+
+def test_coordination_only_selected_basis():
+    from fuseagent.checks import run_all
+    names = lambda basis: [r.name for r in run_all(PACK, fuse(), con(), Criteria(contactor_break_basis=basis))]
+    assert [n for n in names("one_time") if n.startswith("Coordination gap")] == ["Coordination gap (one_time break)"]
+    assert [n for n in names("repeatable") if n.startswith("Coordination gap")] == ["Coordination gap (repeatable break)"]
