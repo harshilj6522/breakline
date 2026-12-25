@@ -873,18 +873,24 @@
   }
 
   // ---------------- chart ----------------
+  const kA = (a) => (a >= 1000 ? `${+(a / 1e3).toPrecision(a >= 1e4 ? 3 : 2)} kA` : `${fmt(a)} A`);
   function drawChart(div, p, f, c, opts = {}) {
     if (!window.Plotly) { div.textContent = "The charting library didn't load. Check your connection and reload."; return; }
     const FU = css("--accent"), CO = css("--contactor"), CA = css("--cable"), INK = css("--ink");
     const tr = [], shapes = [], ann = [];
-    const vline = (x, color, dash, name, width = 1.5) => tr.push({ x: [x, x], y: [1e-4, 1e4], mode: "lines", name,
-      line: { color, dash, width }, hovertemplate: `${name}<extra></extra>` });
+    // a limit is a thin line named by a label at its foot, not a legend entry: the legend keeps only the curves
+    const vline = (x, color, dash, name, label, width = 1.25) => {
+      tr.push({ x: [x, x], y: [1e-4, 1e4], mode: "lines", name, showlegend: false, opacity: 0.85,
+        line: { color, dash, width }, hovertemplate: `${name}<extra></extra>` });
+      labs.push([x, label]);
+    };
+    const labs = [];
 
     if (f) {
       if (f.curve && f.curve.length) {
         const pts = [...f.curve].sort((a, b) => a[0] - b[0]);
-        tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "lines", name: `${f.part} melting curve`,
-          line: { color: FU, width: 2.5 }, hovertemplate: "%{x:,.0f} A melts in %{y:.3g} s<extra>" + f.part + "</extra>" });
+        tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "lines", name: `Fuse ${f.part}`,
+          line: { color: FU, width: 2.25, shape: "spline", smoothing: 0.3 }, hovertemplate: "%{x:,.0f} A melts in %{y:.3g} s<extra>" + f.part + "</extra>" });
       } else if (f.band && f.band.length) {
         for (const [i, tmin, tmax] of f.band) shapes.push({ type: "line", x0: i, x1: i, y0: tmin || 1e-4, y1: tmax || 1e4,
           line: { color: FU, width: 8 }, opacity: 0.3 });
@@ -894,8 +900,8 @@
         tr.push({ x: mx.map((b) => b[0]), y: mx.map((b) => b[2]), mode: "lines+markers", name: `${f.part} band, max time`,
           line: { color: FU, dash: "dot", width: 2 }, hovertemplate: "%{x:,.0f} A: no later than %{y:.3g} s<extra></extra>" });
       }
-      if (f.i_min_break) vline(f.i_min_break, FU, "dashdot", `Fuse min breaking ${fmt(f.i_min_break)} A`);
-      if (!opts.preview) vline(f.breaking_capacity, FU, "dot", `Fuse breaking capacity ${fmt(f.breaking_capacity / 1e3)} kA`, 1);
+      if (f.i_min_break) vline(f.i_min_break, FU, "dash", `Fuse min breaking ${fmt(f.i_min_break)} A`, `fuse min break ${kA(f.i_min_break)}`);
+      if (!opts.preview) vline(f.breaking_capacity, FU, "dot", `Fuse breaking capacity ${fmt(f.breaking_capacity / 1e3)} kA`, `fuse breaks ${kA(f.breaking_capacity)}`);
     }
     let rep = null;
     if (c) {
@@ -903,38 +909,41 @@
       if (pts.length) {
         const xs = [], ys = [];
         pts.forEach(([i, t], n) => { xs.push(i, i); ys.push(n ? pts[n - 1][1] : 1e4, t); });
-        tr.push({ x: xs, y: ys, mode: "lines", name: `${c.part} carry limit`, line: { color: CO, width: 2.5 }, hoverinfo: "skip" });
+        tr.push({ x: xs, y: ys, mode: "lines", name: `Contactor ${c.part}`, line: { color: CO, width: 2.25 }, hoverinfo: "skip" });
         tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "markers", showlegend: false, marker: { color: CO, size: 7, line: { color: css("--panel"), width: 1.5 } },
           hovertemplate: "Contactor carries %{x:,.0f} A for %{y:.3g} s<extra>" + c.part + "</extra>" });
-      } else vline(c.i_cont, CO, "solid", `${c.part} continuous ${fmt(c.i_cont)} A`, 2.5);
+      } else vline(c.i_cont, CO, "solid", `${c.part} continuous ${fmt(c.i_cont)} A`, `contactor ${kA(c.i_cont)} continuous`, 2.5);
       rep = E.ratingAt(c.break_repeatable, p.v_max);
       const one = E.ratingAt(c.break_one_time, p.v_max);
-      if (rep) vline(rep.current, CO, "dash", `Contactor repeatable break ${fmt(rep.current)} A @ ${fmt(rep.voltage)} V`);
-      if (one) vline(one.current, CO, "dot", `Contactor one-time break ${fmt(one.current)} A @ ${fmt(one.voltage)} V`);
+      if (rep) vline(rep.current, CO, "dash", `Contactor repeatable break ${fmt(rep.current)} A @ ${fmt(rep.voltage)} V`, `contactor breaks ${kA(rep.current)}`);
+      if (one) vline(one.current, CO, "dot", `Contactor one-time break ${fmt(one.current)} A @ ${fmt(one.voltage)} V`, `contactor breaks ${kA(one.current)} once`);
     }
     if (f && f.i_min_break && rep && rep.current < f.i_min_break)
       shapes.push({ type: "rect", xref: "x", yref: "paper", x0: rep.current, x1: f.i_min_break, y0: 0, y1: 1,
-        fillcolor: css("--fail"), opacity: 0.12, line: { width: 0 } });
+        fillcolor: css("--fail"), opacity: 0.09, line: { width: 0 }, layer: "below" });
 
     if (!opts.preview && p.cable_area_mm2 != null) {
       const k2s2 = E.adiabaticLimit(p.cable_k, p.cable_area_mm2), ilo = Math.sqrt(k2s2 / 5);
       const xs = Array.from({ length: 41 }, (_, n) => ilo * (1e5 / ilo) ** (n / 40));
-      tr.push({ x: xs, y: xs.map((x) => k2s2 / x / x), mode: "lines", name: `Cable ${fmt(p.cable_area_mm2)} mm² k²S²/I²`,
+      tr.push({ x: xs, y: xs.map((x) => k2s2 / x / x), mode: "lines", name: `Cable ${fmt(p.cable_area_mm2)} mm²`,
         line: { color: CA, width: 1.5 }, hovertemplate: "Cable limit: %{x:,.0f} A for %{y:.3g} s<extra></extra>" });
     }
     if (!opts.preview) {
       // the pack's own operating points wear ink: RMS current (dashed), peak (diamond), prospective fault (solid)
       shapes.push({ type: "line", xref: "x", yref: "paper", x0: p.i_cont, x1: p.i_cont, y0: 0, y1: 1,
-        line: { color: INK, width: 1.25, dash: "dash" }, opacity: 0.7 });
-      ann.push(refLabel(`${fmt(p.i_cont)} A RMS`, { x: Math.log10(p.i_cont), y: 0, yref: "paper", xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 4 }));
-      if (p.i_peak != null && p.t_peak != null) tr.push({ x: [p.i_peak], y: [p.t_peak], mode: "markers", name: `Peak ${fmt(p.i_peak)} A for ${fmt(p.t_peak)} s`,
-        marker: { symbol: "diamond", size: 11, color: INK, line: { color: css("--panel"), width: 1.5 } }, hovertemplate: "Peak %{x:,.0f} A for %{y} s<extra></extra>" });
+        line: { color: INK, width: 1, dash: "dash" }, opacity: 0.55 });
+      labs.push([p.i_cont, `pack ${kA(p.i_cont)} RMS`]);
+      if (p.i_peak != null && p.t_peak != null) {
+        tr.push({ x: [p.i_peak], y: [p.t_peak], mode: "markers", name: `Peak ${fmt(p.i_peak)} A for ${fmt(p.t_peak)} s`, showlegend: false,
+          marker: { symbol: "diamond", size: 10, color: INK, line: { color: css("--panel"), width: 2 } }, hovertemplate: "Peak %{x:,.0f} A for %{y} s<extra></extra>" });
+        ann.push(refLabel(`peak ${kA(p.i_peak)}, ${fmt(p.t_peak)} s`, { x: Math.log10(p.i_peak), y: Math.log10(p.t_peak), xanchor: "right", yanchor: "bottom", xshift: 2, yshift: 6,
+          bgcolor: "rgba(0,0,0,0)", font: { size: 10.5, color: css("--muted"), family: CHART_FONT } }));
+      }
       const isc = E.faultCurrent(p.v_max, p.r_pack, p.r_ext);
-      vline(isc, INK, "solid", `Prospective fault ${fmt(isc / 1e3, 1)} kA`, 1.5);
-      ann.push(refLabel(`${fmt(isc / 1e3, 1)} kA fault`, { x: Math.log10(isc), y: 0, yref: "paper", xanchor: "left", yanchor: "bottom", xshift: 4, yshift: 4 }));
+      vline(isc, INK, "solid", `Prospective fault ${fmt(isc / 1e3, 1)} kA`, `fault ${fmt(isc / 1e3, 1)} kA`, 1.5);
     }
     if (f && rep && f.i_min_break && rep.current < f.i_min_break)
-      tr.push({ x: [null], y: [null], mode: "markers", name: "Coordination gap (repeatable)", marker: { symbol: "square", size: 12, color: css("--fail"), opacity: 0.3 } });
+      tr.push({ x: [null], y: [null], mode: "markers", name: "Coordination gap", marker: { symbol: "square", size: 12, color: css("--fail"), opacity: 0.25 } });
 
     // datasheet graphs behind the curves; Plotly wants log10 units for images on log axes
     const images = [];
@@ -952,12 +961,23 @@
       const major = decades(lo, hi), minor = [];
       for (const d of major.slice(0, -1)) for (let m = 2; m <= 9; m++) minor.push(m * d);
       return axis(title, { type: "log", range: [lo, hi], tickmode: "array", tickvals: major, ticktext: major.map(decLabel),
-        gridcolor: gridInk(0.16), minor: { tickmode: "array", tickvals: minor, showgrid: true, gridcolor: gridInk(0.055), ticks: "" },
+        gridcolor: gridInk(0.12), minor: { tickmode: "array", tickvals: minor, showgrid: true, gridcolor: gridInk(0.035), ticks: "" },
+        showline: false, ticks: "outside", ticklen: 6, tickcolor: "rgba(0,0,0,0)",
         exponentformat: "none", ...extra });
     };
     const sm = isNarrow(div), base = plotBase(div);
+    // rotated labels at the foot of each line; one too close to its neighbour moves to the top of the plot
+    const pxDec = Math.max(1, (div.clientWidth || 800) - base.margin.l - base.margin.r) / 3;
+    let lastX = -Infinity, lastTop = false;
+    for (const [x, text] of labs.sort((a, b) => a[0] - b[0])) {
+      const top = Math.log10(x) * pxDec - lastX < 16 && !lastTop;
+      ann.push(refLabel(text, { x: Math.log10(x), y: top ? 1 : 0, yref: "paper", xanchor: "right", yanchor: top ? "top" : "bottom", textangle: -90,
+        xshift: -2, yshift: top ? -4 : 4, bgcolor: top ? rgba(css("--panel"), 0.85) : "rgba(0,0,0,0)", font: { size: 10.5, color: css("--muted"), family: CHART_FONT } }));
+      lastX = Math.log10(x) * pxDec; lastTop = top;
+    }
     // on a phone the pair is named in the heading above, so the key drops part numbers and values to fit two columns
     if (sm) for (const t of tr) if (t.name) t.name = t.name
+      .replace(f ? `Fuse ${f.part}` : "\u0000", "Fuse").replace(c ? `Contactor ${c.part}` : "\u0000", "Contactor")
       .replace(f ? f.part : "\u0000", "Fuse").replace(c ? c.part : "\u0000", "Contactor")
       .replace(/ @ [\d.,]+ V/, "").replace(" k²S²/I²", "").replace("Prospective fault", "Fault")
       .replace("breaking capacity", "breaking").replace("Contactor repeatable break", "Repeatable break")
@@ -965,14 +985,63 @@
       .replace(/ [\d.,]+ (k?A|mm²)( for [\d.]+ s)?$/, "");   // values stay in the hover text
     Plotly.react(div, tr, plotBase(div, {
       margin: { ...base.margin, t: 8 },
-      xaxis: logAxis("Current (A)", [2, 5]), yaxis: logAxis("Time (s)", [-4, 4]),
+      xaxis: logAxis("Current (A)", [2, 5], { showspikes: true, spikemode: "across", spikesnap: "cursor", spikethickness: 1, spikecolor: gridInk(0.45), spikedash: "solid" }), yaxis: logAxis("Time (s)", [-4, 4], { showspikes: true, spikemode: "across", spikesnap: "cursor", spikethickness: 1, spikecolor: gridInk(0.45), spikedash: "solid" }),
       // the key sits above the plot, never over the curves: three columns on a wide chart, two on a medium one
       // (long contactor labels would run into each other), one entry per row from the left edge on a phone
-      showlegend: true, legend: { ...base.legend, entrywidthmode: "fraction",
-        entrywidth: sm ? 0.5 : (div.clientWidth || 0) >= 1000 ? 0.33 : 0.5, font: { ...base.legend.font, size: sm ? 10 : 12 },
+      showlegend: true, legend: { ...base.legend, ...(sm ? { entrywidthmode: "fraction", entrywidth: 0.5 } : {}), font: { ...base.legend.font, size: sm ? 10 : 12 },
         x: sm ? -Math.min(1.5, (base.margin.l - 2) / Math.max(1, (div.clientWidth || 320) - base.margin.l - base.margin.r)) : 0 },
       shapes, annotations: ann, images, hovermode: "closest", hoverdistance: 20,
     }), PLOT_CFG);
+    if (!opts.preview) chartReadout(div, p, f, c, rep);
+  }
+
+  // live readout: at the current under the cursor, what each part does (log-log interpolation of the curves)
+  function chartReadout(div, p, f, c, rep) {
+    let out = div.previousElementSibling;
+    if (!out || !out.classList.contains("readout")) {
+      out = document.createElement("p"); out.className = "readout"; out.setAttribute("aria-live", "polite"); div.before(out);
+    }
+    const idle = TOUCH ? "Tap the chart to read what each part does at that current." : "Point at the chart to read what each part does at that current.";
+    out.textContent = idle;
+    const curve = f && f.curve && f.curve.length ? [...f.curve].sort((a, b) => a[0] - b[0]) : null;
+    const carry = c && (c.overcurrent || []).length ? [...c.overcurrent].sort((a, b) => a[0] - b[0]) : null;
+    const k2s2 = p.cable_area_mm2 != null ? E.adiabaticLimit(p.cable_k, p.cable_area_mm2) : null;
+    const secs = (t) => (t >= 3600 ? `${fmt(t / 3600, 1)} h` : t >= 60 ? `${fmt(t / 60, 1)} min` : t >= 1 ? `${+t.toPrecision(2)} s` : `${+(t * 1e3).toPrecision(2)} ms`);
+    const melt = (i) => {
+      if (!curve) return null;
+      if (i < curve[0][0]) return "doesn't melt";
+      if (i > curve[curve.length - 1][0]) return "melts in under " + secs(curve[curve.length - 1][1]);
+      for (let n = 1; n < curve.length; n++) if (i <= curve[n][0]) {
+        const [[i0, t0], [i1, t1]] = [curve[n - 1], curve[n]], u = Math.log(i / i0) / Math.log(i1 / i0);
+        return "melts in " + secs(Math.exp(Math.log(t0) + u * Math.log(t1 / t0)));
+      }
+    };
+    const carries = (i) => {
+      if (!carry) return null;
+      if (i < carry[0][0]) return "carries it continuously";
+      let t = null; for (const [ci, ct] of carry) if (i >= ci) t = ct;
+      return i > carry[carry.length - 1][0] ? "beyond its carry rating" : `carries it for ${secs(t)}`;
+    };
+    const zone = (i) => {
+      if (!f || !f.i_min_break) return "";
+      if (rep && i <= rep.current) return "Contactor can break this.";
+      if (i < f.i_min_break) return "Gap: nothing is rated to break this.";
+      return i <= f.breaking_capacity ? "Fuse clears this." : "Above the fuse's breaking capacity.";
+    };
+    const show = (ev) => {
+      const xa = div._fullLayout && div._fullLayout.xaxis;
+      if (!xa) return;
+      const r = div.getBoundingClientRect(), px = ev.clientX - r.left - xa._offset;
+      if (px < 0 || px > xa._length) { out.textContent = idle; return; }
+      const i = 10 ** xa.p2l(px), parts = [`At ${kA(i)}:`];
+      const m = melt(i), cc = carries(i);
+      if (m) parts.push(`fuse ${m};`);
+      if (cc) parts.push(`contactor ${cc};`);
+      if (k2s2) parts.push(`cable survives ${secs(k2s2 / i / i)}.`);
+      out.textContent = parts.join(" ").replace(/;$/, ".") + " " + zone(i);
+    };
+    div.onpointermove = show; div.onpointerdown = show;
+    div.onpointerleave = (ev) => { if (ev.pointerType === "mouse") out.textContent = idle; };
   }
 
   // ---------------- datasheet graph overlay ----------------
