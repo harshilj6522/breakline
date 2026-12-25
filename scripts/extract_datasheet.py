@@ -92,10 +92,10 @@ def parse_issue(body: str) -> dict:
     return fields
 
 
-def upload_request(key: str, method: str = "GET") -> urllib.request.Request:
+def upload_request(key: str, method: str = "GET", base: str = UPLOADS) -> urllib.request.Request:
     if not re.fullmatch(r"[0-9a-f-]{36}", key):
         raise ValueError("The uploaded PDF reference is invalid.")
-    return urllib.request.Request(UPLOADS + key, method=method, headers={
+    return urllib.request.Request(base + key, method=method, headers={
         "Authorization": f"Bearer {os.environ['BREAKLINE_FILE_SECRET']}", "User-Agent": "breakline-workflow"})
 
 
@@ -108,6 +108,15 @@ def fetch_upload(key: str) -> bytes:
     if not data.startswith(b"%PDF"):
         raise ValueError("The uploaded file isn't a PDF.")
     return data
+
+
+def fetch_answer(key: str) -> dict | None:
+    """Claude's reading saved by the website's instant read, so the review doesn't pay for a second one."""
+    try:
+        with urllib.request.urlopen(upload_request(key, base=UPLOADS.replace("/file/", "/answer/")), timeout=60) as r:
+            return json.loads(r.read())
+    except Exception:
+        return None
 
 
 def delete_upload(key: str) -> None:
@@ -262,7 +271,7 @@ def main() -> int:
         pdf = download(url)
     else:
         raise ValueError("Upload the PDF or paste a link to it.")
-    answer = ask_claude(pdf, kind, parts)
+    answer = (fetch_answer(upload) if upload else None) or ask_claude(pdf, kind, parts)
     if not answer["is_datasheet"]:
         raise ValueError(f"Claude says this document isn't a {kind} datasheet.")
     title = answer["document_title"].strip() or "Datasheet"

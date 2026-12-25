@@ -636,12 +636,12 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
   <!-- ADD -->
   <section class="view" id="view-add" role="tabpanel" aria-labelledby="tab-add" tabindex="0" hidden>
     <section class="panel" aria-labelledby="share-h" style="margin-bottom:16px">
-      <h2 id="share-h">Share a part</h2>
-      <p class="note">Upload the maker's PDF datasheet or paste a link to it. Claude reads the ratings and cites the page for each one, a maintainer checks every value, and the part then joins the shared library for everyone. No account needed.</p>
+      <h2 id="share-h">Add a part</h2>
+      <p class="note">Upload the maker's PDF datasheet. Claude reads the ratings in about a minute and cites the page for each one; you check them and test the part straight away. A maintainer also reviews the values before the part joins the shared library for everyone. No account needed.</p>
       <form id="sub-form" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px">
         <div class="field"><label for="sub-pdf">Upload the PDF</label>
           <input id="sub-pdf" type="file" accept="application/pdf,.pdf"></div>
-        <div class="field"><label for="sub-url">…or paste a link to it</label>
+        <div class="field"><label for="sub-url">…or a link (review only)</label>
           <input id="sub-url" type="url" placeholder="https://www.maker.com/datasheets/part.pdf" maxlength="490"></div>
         <div class="field"><label for="sub-kind">Part type <span class="req">*</span></label>
           <select id="sub-kind" required><option value="">Choose…</option><option value="fuse">Fuse</option><option value="contactor">Contactor</option></select></div>
@@ -653,7 +653,8 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
           <textarea id="sub-notes" rows="2" maxlength="1000" placeholder="e.g. use the table on page 3"></textarea></div>
         <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAGnQ8_QKDi53wU-y"></div>
-          <button class="btn primary" type="submit" id="sub-send">Submit datasheet</button>
+          <button class="btn primary" type="submit" id="sub-send">Read with Claude</button>
+          <button class="btn" type="button" id="by-hand" hidden>Enter values by hand</button>
         </div>
       </form>
       <div id="sub-msg" aria-live="polite" style="margin-top:10px"></div>
@@ -685,11 +686,13 @@ h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span
 
       <section class="panel" aria-labelledby="form-h">
         <h2 id="form-h">2. Check &amp; save</h2>
-        <p class="note" id="form-intro" hidden>Enter the ratings from the datasheet. The part joins the Check tab at once, marked “yours”, and is saved in this browser only. Blank values make their checks read unverified. To add a part for everyone, use Share a part above.</p>
+        <p class="note" id="form-intro" hidden>Check the ratings, then add the part. It joins the Check tab at once, marked “yours”, and is saved in this browser only. Blank values make their checks read unverified.</p>
         <div class="seg" role="group" aria-label="Part type" style="margin-bottom:12px">
           <button type="button" data-kind="fuse" aria-pressed="true">Fuse</button>
           <button type="button" data-kind="contactor" aria-pressed="false">Contactor</button>
         </div>
+        <div id="read-parts" class="seg" role="group" aria-label="Parts Claude read" hidden style="margin-bottom:12px"></div>
+        <div id="read-checks"></div>
         <form id="part-form" novalidate></form>
         <div id="form-msg" aria-live="polite" style="margin-top:10px"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">

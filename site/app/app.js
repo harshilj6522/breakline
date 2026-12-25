@@ -1145,16 +1145,17 @@
 
   function buildForm() {
     const f = $("part-form"); f.replaceChildren();
-    const grid = el("div", { class: "fields two" });
+    // the ratings every check needs stay in view; the rest fold away
+    const grid = el("div", { class: "fields two" }), more = el("div", { class: "fields two" });
     for (const [key, label, type] of FORM[S.kind]) {
       const id = `pf-${key}`;
       const input = type === "area" ? el("textarea", { id, rows: "5" }) : el("input", { id, type, step: "any" });
       input.addEventListener("input", previewPart);
       const wrap = el("div", { class: "field", style: type === "area" || key === "source" || key === "datasheet_url" || key === "source_short" ? "grid-column:1/-1" : "" },
         [el("label", { for: id, text: label + (REQUIRED[S.kind].includes(key) ? " *" : "") }), input]);
-      grid.append(wrap);
+      (REQUIRED[S.kind].includes(key) ? grid : more).append(wrap);
     }
-    f.append(grid);
+    f.append(grid, el("details", { class: "optional" }, [el("summary", { text: "More from the datasheet (optional)" }), more]));
     previewPart();
   }
 
@@ -1236,7 +1237,9 @@
       recompute(); renderLibrary();
       const go = el("a", { href: "#check", text: "See it on the Check tab" });
       msg.replaceChildren(el("div", { class: "ok" }, [`Added ${x.part} to your checks${kept ? " (saved in this browser)" : " for this visit (this browser won't store it)"}. `, go,
-        el("div", { class: "note", style: "margin-top:4px", text: "Only you see it. To add it for everyone, send the datasheet with Share a part above." })]));
+        el("div", { class: "note", style: "margin-top:4px", text: S.lastExtraction === "claude"
+          ? "Only you see it, and its values aren't reviewed yet. It joins the shared library once a maintainer has checked them."
+          : "Only you see it. To add it for everyone, upload the datasheet above." })]));
       return;
     }
     const id = (kind + "-" + x.part).replace(/[^A-Za-z0-9_.~:@+-]+/g, "-").slice(0, 120);
@@ -1446,7 +1449,8 @@
     }));
     $("save-part").addEventListener("click", savePart);
     $("copy-json").addEventListener("click", copyJSON);
-    $("clear-form").addEventListener("click", () => { S.lastExtraction = null; buildForm(); $("form-msg").replaceChildren(); });
+    $("clear-form").addEventListener("click", () => { S.lastExtraction = null; buildForm(); $("form-msg").replaceChildren(); $("read-checks").replaceChildren(); $("read-parts").hidden = true; });
+    document.addEventListener("breakline:parts", (e) => showRead(e.detail));
     $("pdf-file").addEventListener("change", async (ev) => {
       const file = ev.target.files[0]; S.pdf = null; $("pdf-read").disabled = $("pdf-curve").disabled = true;
       if (!file) return;
@@ -1546,14 +1550,34 @@
     } else publicAddPart();
   }
 
+  // Claude's instant read (submit.js): fill the form with the first part, let the person switch parts, list what to check
+  function showRead({ kind, parts }) {
+    const box = $("view-add").querySelector(".two-col");
+    box.hidden = false; $("by-hand").hidden = true;
+    document.querySelector(`[data-kind="${kind}"]`).click();
+    const pick = (p, btn) => {
+      S.lastExtraction = "claude"; fillForm(p); $("form-msg").replaceChildren();
+      $("read-parts").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const items = [...p.checks.map((t) => el("li", { text: t })), ...p.cites.map((t) => el("li", { class: "note", text: t }))];
+      $("read-checks").replaceChildren(el("div", { class: "warn" }, [el("div", { text: "Read by Claude: check each value against the datasheet page before you rely on it." }),
+        el("ul", { style: "margin:4px 0 0;padding-left:18px" }, items)]));
+    };
+    $("read-parts").replaceChildren(...parts.map((p) => { const b = el("button", { type: "button", text: p.part || "Part" }); b.addEventListener("click", () => pick(p, b)); return b; }));
+    $("read-parts").hidden = parts.length < 2;
+    pick(parts[0], $("read-parts").firstChild);
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   // public site: no datasheet reader and no team store, so the form adds a part to this browser's checks
   function publicAddPart() {
     $("pdf-h").closest("section").hidden = true;
-    $("view-add").querySelector(".two-col").classList.add("is-single");
+    const box = $("view-add").querySelector(".two-col");
+    box.classList.add("is-single"); box.hidden = true;   // shown once Claude has read a datasheet, or by hand
+    $("by-hand").hidden = false; $("copy-json").hidden = true;
+    $("by-hand").addEventListener("click", () => { box.hidden = false; $("by-hand").hidden = true; S.lastExtraction = null; box.scrollIntoView({ behavior: "smooth", block: "start" }); });
     $("form-h").textContent = "Add a part to your checks";
     $("form-intro").hidden = false;
     $("save-part").textContent = "Add to my checks";
-    $("copy-json").textContent = "Copy part data";
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

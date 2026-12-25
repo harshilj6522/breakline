@@ -1,5 +1,6 @@
-/* "Share a part": sends an uploaded datasheet PDF or a link to the Breakline submission
-   service (worker/src/index.js), which opens the GitHub submission so people don't need a GitHub account. */
+/* "Share a part": an uploaded PDF goes to the Breakline service's /extract (worker/src/index.js), where Claude
+   reads it at once; the values fill the part form for testing and the service also opens the review submission.
+   A link alone goes to the plain submission (review only). No GitHub account needed either way. */
 (function () {
   "use strict";
   const SUBMIT_URL = "https://breakline-submit.breakline.workers.dev";
@@ -40,13 +41,20 @@
     if (file) data.append("pdf", file, file.name);
 
     $("sub-send").disabled = true;
-    msg("note", file ? "Uploading…" : "Sending…");
+    msg("note", file ? "Claude is reading the datasheet. This takes about a minute…" : "Sending…");
     try {
-      const r = await fetch(SUBMIT_URL, { method: "POST", body: data });
+      const r = await fetch(SUBMIT_URL + (file ? "/extract" : ""), { method: "POST", body: data });
       const out = await r.json().catch(() => ({}));
       if (!r.ok || !out.ok) throw new Error(out.error || "The submission couldn't be sent. Please try again.");
       form.reset();
-      msg("ok", `Thanks! Submission #${out.number} received. Claude is reading the datasheet now, and the part goes live once a maintainer has checked the values.`, out.url);
+      if (file) {
+        const n = out.parts.length;
+        msg("ok", `Claude read ${n} part${n === 1 ? "" : "s"}. Check the values below against the datasheet, then add the part to your checks.` +
+          (out.number ? ` A maintainer is also reviewing it for the shared library (#${out.number}).` : ""), out.url);
+        document.dispatchEvent(new CustomEvent("breakline:parts", { detail: out }));
+      } else {
+        msg("ok", `Thanks! Submission #${out.number} received. Claude is reading the datasheet now, and the part goes live once a maintainer has checked the values. Upload the PDF instead to test the part straight away.`, out.url);
+      }
     } catch (err) {
       msg("err", err.message || "The submission couldn't be sent. Check your connection and try again.");
     } finally {
