@@ -152,6 +152,7 @@
     $(aux ? "aux_yes" : "aux_no").checked = true;
     $(cable === false ? "cable_no" : "cable_yes").checked = true;
     for (const k of [...PACK_KEYS, ...CRIT_KEYS]) $(k).value = fields[k] != null ? fields[k] : (k === "cable_k" ? "143" : "");
+    if ($("enclosure_factor").selectedIndex < 0) $("enclosure_factor").value = "1"; // old saved values from the number box
     if (!$("i_cont").value && fields.i_cont_nom) $("i_cont").value = fields.i_cont_nom;   // inputs saved before the one-field change
     document.querySelectorAll("[data-basis]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.basis === (basis || S.lib.reference.criteria.contactor_break_basis))));
   }

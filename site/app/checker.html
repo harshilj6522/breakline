@@ -328,12 +328,12 @@ figure.xs { justify-content: center; }
             <div class="field"><label for="contactor_margin">Contactor I ×</label><input id="contactor_margin" type="number" min="0" step="0.05"></div>
           </div>
           <h3>Fuse install &amp; ageing</h3>
-          <p class="note" style="margin:0 0 6px">Ib = In·Kt·Ke·Kb. Kt comes from each fuse's datasheet. See “Formulas used”.</p>
+          <p class="note" style="margin:0 0 6px">Ib = In·Kt·Ke·Kb. Kt comes from each fuse's datasheet. Cyclic margin G: about 1.25 for steady loads up to 1.6 for harsh duty such as towing. See “Formulas used”.</p>
           <div class="fields">
             <div class="field"><label for="fuse_conductor_mm2">Conductor at fuse (mm²)</label><input id="fuse_conductor_mm2" type="number" min="0" step="any" placeholder="recommended"></div>
-            <div class="field"><label for="enclosure_factor">Enclosure Ke</label><input id="enclosure_factor" type="number" min="0" step="0.05"></div>
+            <div class="field"><label for="enclosure_factor">Fuse enclosure</label><select id="enclosure_factor"><option value="1">Open / vented (Ke 1.0)</option><option value="0.8">Closed box, no vents (Ke 0.8)</option></select></div>
             <div class="field"><label for="kb">Kb</label><input id="kb" type="number" min="0" step="0.05"></div>
-            <div class="field"><label for="cyclic_g">Cyclic G</label><input id="cyclic_g" type="number" min="0" step="0.1"></div>
+            <div class="field"><label for="cyclic_g">Cyclic margin G</label><input id="cyclic_g" type="number" min="0" step="0.1"></div>
           </div>
         </details>
         <div class="field" style="margin-top:12px">

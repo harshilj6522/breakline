@@ -293,7 +293,7 @@
     if (!f.derate || !Object.keys(f.derate).length) return { ib: null, why: `no temperature derating (Kt) published for ${fmt(tAmb)} C` };
     const kc = keConnection(k.fuse_conductor_mm2, f.i_rated);
     if (kc == null) return { ib: null, why: `conductor ${fmt(k.fuse_conductor_mm2)} mm2 is below 5 % of the recommended ${fmt(recommendedArea(f.i_rated))} mm2` };
-    const x = { kt: derateFactor(f.derate, tAmb), kc, enc: k.enclosure_factor ?? 0.8, kb: k.kb ?? 1 };
+    const x = { kt: derateFactor(f.derate, tAmb), kc, enc: k.enclosure_factor ?? 1, kb: k.kb ?? 1 };
     return { ib: f.i_rated * x.kt * x.kc * x.enc * x.kb, k: x };
   }
   const ibText = (f, x, ib) => `Ib = ${fmt(f.i_rated)} A x Kt ${fmt(x.kt, 2)} x Ke ${fmt(x.kc, 2)} x ${fmt(x.enc, 2)} x ` +
