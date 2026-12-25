@@ -107,6 +107,9 @@
     for (let n = 0; n < pts.length - 1; n++) if (pts[n + 1][0] > pts[n][0]) out.push([pts[n + 1][0] - pts[n][0], pts[n][1]]);
     return out;
   }
+  const SWING_WINDOW = 60;
+  // Breakline's estimate: G = 1.25 (steady load) + 0.35 x share of the fuse's allowed heating that cycles, max 1.6
+  const cyclicG = (prof, ib) => { const s = Math.min(1, Math.max(0, (prof.i_hi ** 2 - prof.i_lo ** 2) / ib ** 2)); return { s, G: 1.25 + 0.35 * s }; };
   function profileStats(segsIn, window = 600) {
     const segs = segsIn.map(([d, i]) => [+d, +i]).filter(([d]) => d > 0);
     if (!segs.length) throw new Error("empty profile");
@@ -138,7 +141,11 @@
       pulses.unshift(last);
     }
     for (const p of pulses) p.i_rms = Math.sqrt(p.segs.reduce((a, [, d, i]) => a + i * i * d, 0) / p.dur);
-    return { period: T, rms, rms_window: Math.sqrt(best), window: W, peak: Math.max(...segs.map(([, i]) => Math.abs(i))),
+    // 60 s RMS steps (how fast a large fuse element heats and cools), 5th and 95th percentile: the cyclic swing
+    const Ws = Math.min(SWING_WINDOW, T), n = Math.min(20000, Math.max(200, Math.ceil(T)));
+    const iw = Array.from({ length: n }, (_, k) => Math.sqrt(Math.max(0, Fp(k * T / n) - Fp(k * T / n - Ws)) / Ws)).sort((a, b) => a - b);
+    const pc = (q) => iw[Math.min(n - 1, Math.floor(q * n))];
+    return { period: T, rms, i_hi: pc(0.95), i_lo: pc(0.05), rms_window: Math.sqrt(best), window: W, peak: Math.max(...segs.map(([, i]) => Math.abs(i))),
       mean: segs.reduce((a, [d, i]) => a + Math.abs(i) * d, 0) / T, pulses, segs };
   }
 
@@ -345,12 +352,13 @@
     const names = ["Fuse RMS, worst window", "Fuse cyclic load G",
       "Fuse pulse ageing B", "Contactor RMS, worst window"];
     if (!prof) return names.map((n) => R(n, SKIP, null, null, "no load profile entered, so this check is skipped", []));
-    const win = `${gs(prof.window / 60)} min`, out = [], r = fuseIb(f, tAmb, k), G = k.cyclic_g ?? 1.6;
+    const win = `${gs(prof.window / 60)} min`, out = [], r = fuseIb(f, tAmb, k);
     if (r.ib == null) out.push(R(names[0], U, prof.rms_window, null, r.why, [f.source]), R(names[1], U, prof.rms, null, r.why, [f.source]));
     else {
       out.push(R(names[0], prof.rms_window <= r.ib ? PASS : FAIL, prof.rms_window, r.ib, `worst ${win} RMS ${fmt(prof.rms_window)} A vs Ib ${fmt(r.ib)} A`, [f.source]));
-      const need = G * prof.rms;
-      out.push(R(names[1], need <= r.ib ? PASS : FAIL, need, r.ib, `G ${fmt(G, 2)} x RMS ${fmt(prof.rms)} A = ${fmt(need)} A vs Ib ${fmt(r.ib)} A`, [f.source]));
+      const { s, G } = cyclicG(prof, r.ib), need = G * prof.rms;
+      out.push(R(names[1], need <= r.ib ? PASS : FAIL, need, r.ib, `60 s RMS swings ${fmt(prof.i_lo)} to ${fmt(prof.i_hi)} A, ` +
+        `${fmt(s * 100)} % of Ib squared, so G = ${fmt(G, 2)}; G ${fmt(G, 2)} x RMS ${fmt(prof.rms)} A = ${fmt(need)} A vs Ib ${fmt(r.ib)} A`, [f.source]));
     }
     const [pts, basis] = meltPts(f), Tmin = prof.period / 60, B = bFactor(Tmin);
     if (!prof.pulses.length) out.push(R(names[2], PASS, null, null, "no pulses above the profile RMS (steady load)", [f.source]));
@@ -495,7 +503,7 @@
     return out;
   }
 
-  const api = { meltCurrent, keConnection, recommendedArea, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
+  const api = { cyclicG, meltCurrent, keConnection, recommendedArea, bFactor, overloadPf, fuseIb, fromTimeSeries, profileStats,
     MATERIALS, barArea, barK1, barK, mbCurrent, barResistance, barSteady, barTau, barTransient, barWarmup, adiabaticK, barAdiabatic, J_REC,
     sizePrecharge, checkPrecharge, nearestE12, faultCurrent, timeConstant, adiabaticLimit, meltTime, bandMinTime, derateFactor, ratingAt,
     screenContactor, screenFuse, runAll, verdict, PASS, FAIL, U, SKIP };

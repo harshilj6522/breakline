@@ -23,7 +23,6 @@
    "cable_i2t_margin": 2.0,
    "fuse_conductor_mm2": null,
    "enclosure_factor": 1.0,
-   "cyclic_g": 1.6,
    "profile_window_s": 600.0,
    "contactor_margin": 1.0,
    "aux_fuse": false,

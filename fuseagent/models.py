@@ -37,7 +37,6 @@ class Criteria:
     # Eaton fuse installation (application guide BR132015EN Part 1-3, EV catalogue App. 1)
     fuse_conductor_mm2: float | None = None   # conductor at the fuse terminals; None = recommended size
     enclosure_factor: float = 1.0         # extra Ke for a fuse in a closed box (Eaton EV guide)
-    cyclic_g: float = 1.6                 # Part 3 cyclic load factor G (1.5-2)
     profile_window_s: float = 600.0       # RMS window: Eaton uses any 10 min period
     contactor_margin: float = 1.0         # contactor rating >= margin x current (SAE 2026-26-0165 suggests 1.2-1.25)
     aux_fuse: bool = False                # user answered "yes, add an aux fuse"

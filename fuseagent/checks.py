@@ -5,6 +5,7 @@ from dataclasses import replace
 from . import eaton
 from .calcs import (adiabatic_limit, band_min_time, derate_factor, fault_current, melt_current,
                     melt_time, time_constant)
+from .profile import cyclic_g
 from .models import CheckResult, Contactor, Criteria, Fuse, PackSpec, Rating, Status
 
 U = Status.UNVERIFIED
@@ -199,9 +200,11 @@ def check_profile(fuse: Fuse, con: Contactor, crit: Criteria, prof, t_amb: float
     else:
         out.append(CheckResult(names[0], Status.PASS if prof.rms_window <= ib else Status.FAIL, prof.rms_window, ib,
                                f"worst {win} RMS {prof.rms_window:.0f} A vs Ib {ib:.0f} A", [fuse.source]))
-        need = crit.cyclic_g * prof.rms
+        s, G = cyclic_g(prof, ib)
+        need = G * prof.rms
         out.append(CheckResult(names[1], Status.PASS if need <= ib else Status.FAIL, need, ib,
-                               f"G {crit.cyclic_g:.2f} x RMS {prof.rms:.0f} A = {need:.0f} A vs Ib {ib:.0f} A",
+                               f"60 s RMS swings {prof.i_lo:.0f} to {prof.i_hi:.0f} A, {s * 100:.0f} % of Ib squared, "
+                               f"so G = {G:.2f}; G {G:.2f} x RMS {prof.rms:.0f} A = {need:.0f} A vs Ib {ib:.0f} A",
                                [fuse.source]))
     pts, basis = _melt_curve(fuse)
     T_min = prof.period / 60

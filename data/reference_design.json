@@ -20,7 +20,6 @@
     "breaking_margin": 1.2,
     "cable_i2t_margin": 2.0,
     "enclosure_factor": 1.0,
-    "cyclic_g": 1.6,
     "contactor_break_basis": "one_time"
   }
 }

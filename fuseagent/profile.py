@@ -24,6 +24,10 @@ class ProfileStats:
     peak: float                # A
     mean: float                # A, mean of |I|
     pulses: list               # [Pulse]: runs of segments above the period RMS
+    i_hi: float = 0.0          # A, 95th percentile of the 60 s RMS (cyclic swing, top)
+    i_lo: float = 0.0          # A, 5th percentile of the 60 s RMS (cyclic swing, bottom)
+
+SWING_WINDOW = 60.0            # s, about how fast a large fuse element heats and cools
 
 
 def from_time_series(points) -> list:
@@ -68,5 +72,14 @@ def stats(segs, window: float = 600.0) -> ProfileStats:
         pulses.insert(0, last)
     for p in pulses:
         p.i_rms = math.sqrt(sum(i * i * d for _, d, i in p.segs) / p.dur)
+    Ws = min(SWING_WINDOW, T); n = min(20000, max(200, math.ceil(T)))
+    iw = sorted(math.sqrt(max(0.0, Fp(k * T / n) - Fp(k * T / n - Ws)) / Ws) for k in range(n))
+    pc = lambda q: iw[min(n - 1, math.floor(q * n))]
     return ProfileStats(T, rms, math.sqrt(best), W, max(abs(i) for _, i in segs),
-                        sum(abs(i) * d for d, i in segs) / T, pulses)
+                        sum(abs(i) * d for d, i in segs) / T, pulses, pc(0.95), pc(0.05))
+
+
+def cyclic_g(prof: ProfileStats, ib: float):
+    """Breakline's estimate: G = 1.25 (steady load) + 0.35 x share of the fuse's allowed heating that cycles, max 1.6."""
+    s = min(1.0, max(0.0, (prof.i_hi ** 2 - prof.i_lo ** 2) / ib ** 2))
+    return s, 1.25 + 0.35 * s

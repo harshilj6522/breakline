@@ -202,3 +202,14 @@ def test_peak_uses_biggest_conductor_rating_and_names_min_conductor():
     assert "min conductor 203 mm2" in _carry("x", con, 300, 10).detail
     assert _carry("x", con, 1200, 10).status.name == "UNVERIFIED"   # above every continuous row: no guess
 
+
+
+def test_cyclic_g_from_profile():
+    from fuseagent.profile import stats, cyclic_g
+    steady = stats([(600, 200)])
+    assert abs(steady.i_hi - 200) < 1e-6 and abs(steady.i_lo - 200) < 1e-6
+    assert cyclic_g(steady, 400) == (0.0, 1.25)                              # steady load: G 1.25
+    swing = stats([(300, 400), (300, 0)])                                    # cold to fully loaded
+    assert abs(cyclic_g(swing, 400)[1] - 1.6) < 1e-9
+    s, G = cyclic_g(swing, 800)                                              # bigger fuse cycles less
+    assert abs(s - 0.25) < 1e-6 and abs(G - (1.25 + 0.35 * 0.25)) < 1e-6
