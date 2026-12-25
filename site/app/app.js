@@ -913,10 +913,11 @@
         tr.push({ x: pts.map((q) => q[0]), y: pts.map((q) => q[1]), mode: "markers", showlegend: false, marker: { color: CO, size: 7, line: { color: css("--panel"), width: 1.5 } },
           hovertemplate: "Contactor carries %{x:,.0f} A for %{y:.3g} s<extra>" + c.part + "</extra>" });
       } else vline(c.i_cont, CO, "solid", `${c.part} continuous ${fmt(c.i_cont)} A`, `contactor ${kA(c.i_cont)} continuous`, 2.5);
-      rep = E.ratingAt(c.break_repeatable, p.v_max);
-      const one = E.ratingAt(c.break_one_time, p.v_max);
-      if (rep) vline(rep.current, CO, "dash", `Contactor repeatable break ${fmt(rep.current)} A @ ${fmt(rep.voltage)} V`, `contactor breaks ${kA(rep.current)}`);
+      const rpt = E.ratingAt(c.break_repeatable, p.v_max), one = E.ratingAt(c.break_one_time, p.v_max);
+      if (rpt) vline(rpt.current, CO, "dash", `Contactor repeatable break ${fmt(rpt.current)} A @ ${fmt(rpt.voltage)} V`, `contactor breaks ${kA(rpt.current)}`);
       if (one) vline(one.current, CO, "dot", `Contactor one-time break ${fmt(one.current)} A @ ${fmt(one.voltage)} V`, `contactor breaks ${kA(one.current)} once`);
+      // the gap band and readout follow the breaking basis selected in the inputs, as the results do
+      rep = document.querySelector("[data-basis][aria-pressed=true]")?.dataset.basis === "one_time" ? one : rpt;
     }
     if (f && f.i_min_break && rep && rep.current < f.i_min_break)
       shapes.push({ type: "rect", xref: "x", yref: "paper", x0: rep.current, x1: f.i_min_break, y0: 0, y1: 1,
