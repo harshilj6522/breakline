@@ -179,6 +179,10 @@ html, body { font-size: 15px; line-height: 1.5; }
 header { align-items: center; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 500 21px/1 var(--display); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; margin-right: 8px; min-height: var(--fa-tap); }
 .brand:hover { color: var(--accent); }
+/* the logo's switch closes on hover, as on the landing page (breakline-motion.js), in CSS so this page needs no GSAP */
+.brand svg path { transform-box: view-box; transform-origin: 4.5px 15.5px; transition: transform .45s ease-out; }
+.brand:hover svg path, .brand:focus-visible svg path { transform: rotate(34.6deg); transition: transform .28s cubic-bezier(.34, 1.8, .64, 1); }
+@media (prefers-reduced-motion: reduce) { .brand svg path { transition: none; } }
 header h1 { font-weight: var(--fa-display-weight); letter-spacing: var(--fa-display-tracking); padding-left: 16px; border-left: 1px solid var(--line); }
 nav button { min-height: var(--fa-tap); }
 nav button:hover { color: var(--ink); }
