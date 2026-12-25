@@ -327,18 +327,25 @@ def screen_fuse(pack: PackSpec, fuse: Fuse) -> list:
     return why
 
 
-def check_aux_selectivity(fuse: Fuse, crit: Criteria) -> CheckResult:
-    """Aux (branch) fault must clear before the main fuse melts: adiabatic, so compare I2t."""
-    name = "Aux fuse selectivity (I²t)"
-    if crit.aux_i2t_clearing is None:
-        return CheckResult(name, Status.SKIPPED, None, None,
-                           "aux fuse clearing I²t not entered, so this check is skipped", [])
-    if fuse.i2t_prearc is None:
-        return _missing(name, "main fuse pre-arc I²t", fuse.source)
-    need = crit.aux_i2t_margin * crit.aux_i2t_clearing
-    return CheckResult(name, Status.PASS if fuse.i2t_prearc >= need else Status.FAIL, fuse.i2t_prearc, need,
-                       f"main pre-arc {fuse.i2t_prearc:.3g} A²s vs {crit.aux_i2t_margin:.2f} x aux clearing "
-                       f"{crit.aux_i2t_clearing:.3g} A²s ({fuse.i2t_prearc / crit.aux_i2t_clearing:.1f}x)", [fuse.source])
+AUX_RATIO = 1.6   # main / aux rated current: the usual minimum for fuse selectivity
+
+
+def check_aux(pack: PackSpec, fuse: Fuse, crit: Criteria) -> list:
+    """Aux (branch) fuse: it sees nearly the full fault, and should be well below the main fuse."""
+    nb, nr = "Aux fuse breaking capacity", "Aux fuse rating ratio"
+    need = fault_current(pack.v_max, pack.r_pack, pack.r_ext) * crit.breaking_margin
+    if crit.aux_breaking_capacity is None:
+        b = CheckResult(nb, Status.SKIPPED, None, None, "aux fuse breaking capacity not entered, so this check is skipped", [])
+    else:
+        b = CheckResult(nb, Status.PASS if crit.aux_breaking_capacity >= need else Status.FAIL, crit.aux_breaking_capacity, need,
+                        f"I_sc x{crit.breaking_margin} margin = {need/1e3:.2f} kA; aux fuse breaks {crit.aux_breaking_capacity/1e3:.1f} kA", [])
+    if crit.aux_i_rated is None:
+        r = CheckResult(nr, Status.SKIPPED, None, None, "aux fuse rated current not entered, so this check is skipped", [])
+    else:
+        q = fuse.i_rated / crit.aux_i_rated
+        r = CheckResult(nr, Status.PASS if q >= AUX_RATIO else Status.FAIL, q, AUX_RATIO,
+                        f"main {fuse.i_rated:.0f} A / aux {crit.aux_i_rated:.0f} A = {q:.1f} x vs {AUX_RATIO} x minimum", [fuse.source])
+    return [b, r]
 
 
 def run_all(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteria, prof=None) -> list:
@@ -368,5 +375,5 @@ def run_all(pack: PackSpec, fuse: Fuse, con: Contactor, crit: Criteria, prof=Non
     if prof is not None:
         res.append(check_contactor_pulses(con, prof))
     if crit.aux_fuse:
-        res.append(check_aux_selectivity(fuse, crit))
+        res += check_aux(pack, fuse, crit)
     return res

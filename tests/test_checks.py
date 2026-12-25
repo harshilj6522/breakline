@@ -132,16 +132,17 @@ def test_profile_eaton_example_3():
 
 
 
-def test_aux_selectivity():
-    from fuseagent.checks import check_aux_selectivity, run_all
-    f = fuse(i2t_prearc=119080)
-    assert check_aux_selectivity(f, Criteria(aux_i2t_clearing=50000)).status == Status.PASS
-    assert check_aux_selectivity(f, Criteria(aux_i2t_clearing=50000, aux_i2t_margin=3)).status == Status.FAIL
-    assert check_aux_selectivity(fuse(), Criteria(aux_i2t_clearing=5e4)).status == Status.UNVERIFIED
-    assert check_aux_selectivity(f, Criteria()).status == Status.SKIPPED
-    names = lambda crit: [r.name for r in run_all(PACK, f, con(), crit)]
-    assert "Aux fuse selectivity (I²t)" not in names(CRIT)                  # "no aux fuse": no row at all
-    assert "Aux fuse selectivity (I²t)" in names(Criteria(aux_fuse=True))
+def test_aux_fuse():
+    from fuseagent.checks import check_aux, run_all
+    f = fuse(i_rated=550)
+    b, r = check_aux(PACK, f, Criteria(aux_i_rated=50, aux_breaking_capacity=1e6))
+    assert b.status == Status.PASS and r.status == Status.PASS                # 11x, huge breaking
+    b, r = check_aux(PACK, f, Criteria(aux_i_rated=400, aux_breaking_capacity=1.0))
+    assert b.status == Status.FAIL and r.status == Status.FAIL                # 1.4x, 1 A breaking
+    assert [x.status for x in check_aux(PACK, f, Criteria())] == [Status.SKIPPED, Status.SKIPPED]
+    names = lambda crit: [x.name for x in run_all(PACK, f, con(), crit)]
+    assert "Aux fuse rating ratio" not in names(CRIT)                        # "no aux fuse": no rows at all
+    assert "Aux fuse rating ratio" in names(Criteria(aux_fuse=True, contactor_break_basis="repeatable"))
 
 
 def test_contactor_margin():

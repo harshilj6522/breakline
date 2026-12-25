@@ -39,8 +39,8 @@ class Criteria:
     profile_window_s: float = 600.0       # RMS window: Eaton uses any 10 min period
     contactor_margin: float = 1.0         # contactor rating >= margin x current (SAE 2026-26-0165 suggests 1.2-1.25)
     aux_fuse: bool = False                # user answered "yes, add an aux fuse"
-    aux_i2t_clearing: float | None = None # A^2 s, aux (branch) fuse total clearing I2t at V max
-    aux_i2t_margin: float = 1.0           # main pre-arc I2t must be >= margin x aux clearing I2t
+    aux_i_rated: float | None = None      # A, aux (branch) fuse rated current
+    aux_breaking_capacity: float | None = None  # A, aux fuse breaking capacity at V max
     contactor_break_basis: str = "one_time"  # or "repeatable"
 
 

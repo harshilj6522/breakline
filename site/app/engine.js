@@ -444,13 +444,18 @@
     return why;
   }
 
-  function checkAuxSelectivity(f, k) {
-    const n = "Aux fuse selectivity (I²t)";
-    if (blank(k.aux_i2t_clearing)) return R(n, SKIP, null, null, "aux fuse clearing I²t not entered, so this check is skipped", []);
-    if (f.i2t_prearc == null) return missing(n, "main fuse pre-arc I²t", f.source);
-    const m = k.aux_i2t_margin ?? 1, need = m * k.aux_i2t_clearing;
-    return R(n, f.i2t_prearc >= need ? PASS : FAIL, f.i2t_prearc, need,
-      `main pre-arc ${g3(f.i2t_prearc)} A²s vs ${fmt(m, 2)} x aux clearing ${g3(k.aux_i2t_clearing)} A²s (${fmt(f.i2t_prearc / k.aux_i2t_clearing, 1)}x)`, [f.source]);
+  // aux (branch) fuse: it sees nearly the full fault, and should be well below the main fuse
+  const AUX_RATIO = 1.6;
+  function checkAux(p, f, k) {
+    const nb = "Aux fuse breaking capacity", nr = "Aux fuse rating ratio";
+    const need = faultCurrent(p.v_max, p.r_pack, p.r_ext) * k.breaking_margin;
+    const b = blank(k.aux_breaking_capacity) ? R(nb, SKIP, null, null, "aux fuse breaking capacity not entered, so this check is skipped", [])
+      : R(nb, k.aux_breaking_capacity >= need ? PASS : FAIL, k.aux_breaking_capacity, need,
+        `I_sc x${pf(k.breaking_margin)} margin = ${fmt(need / 1e3, 2)} kA; aux fuse breaks ${fmt(k.aux_breaking_capacity / 1e3, 1)} kA`, []);
+    const r = blank(k.aux_i_rated) ? R(nr, SKIP, null, null, "aux fuse rated current not entered, so this check is skipped", [])
+      : R(nr, f.i_rated / k.aux_i_rated >= AUX_RATIO ? PASS : FAIL, f.i_rated / k.aux_i_rated, AUX_RATIO,
+        `main ${fmt(f.i_rated)} A / aux ${fmt(k.aux_i_rated)} A = ${fmt(f.i_rated / k.aux_i_rated, 1)} x vs ${pf(AUX_RATIO)} x minimum`, [f.source]);
+    return [b, r];
   }
 
   function runAll(p, f, c, k, prof) {
@@ -463,7 +468,7 @@
     res.push(checkWeld(f, c), checkCable(p, f, k), ...checkContinuous(p, f, c, k).map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)), ...[checkFuseOverload(p, f, k), checkPeak(p, c)].map((r) => (prof ? { ...r, name: `${r.name} (info)`, info: true } : r)),
       ...checkProfile(f, c, k, prof, p.t_amb_max));
     if (prof) res.push(checkContactorPulses(c, prof));
-    if (k.aux_fuse) res.push(checkAuxSelectivity(f, k));
+    if (k.aux_fuse) res.push(...checkAux(p, f, k));
     return res;
   }
 

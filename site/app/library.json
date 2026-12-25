@@ -25,8 +25,8 @@
    "profile_window_s": 600.0,
    "contactor_margin": 1.0,
    "aux_fuse": false,
-   "aux_i2t_clearing": null,
-   "aux_i2t_margin": 1.0,
+   "aux_i_rated": null,
+   "aux_breaking_capacity": null,
    "contactor_break_basis": "one_time"
   }
  },
