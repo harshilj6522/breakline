@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breakline: blow the fuse, not the pack</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #111317; --muted: #5d636e; --line: #e3e5e9; --accent: #2b45e0; --chip: #f3f4f7; --pass: #1f7a46; --fail: #b4232b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 210mm; height: 297mm; padding: 12mm 18mm 11mm; font: 10.5pt/1.45 "Instrument Sans", system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; gap: 5.5mm; }
+  p { margin: 0; }
+  h2 { font-size: 13pt; font-weight: 600; margin: 0 0 2mm; letter-spacing: -0.01em; }
+  .muted { color: var(--muted); }
+  .brand { display: flex; align-items: center; gap: 2.5mm; font-size: 15pt; font-weight: 500; letter-spacing: -0.02em; }
+  .hero h1 { font-size: 30pt; line-height: 1.04; font-weight: 500; letter-spacing: -0.035em; margin: 5mm 0 3mm; }
+  .hero p { font-size: 13pt; line-height: 1.45; max-width: 160mm; color: #2a2e35; }
+  .profile { background: #eef1ff; border-radius: 2.5mm; padding: 4.5mm 5mm; }
+  .profile h2 { color: var(--accent); }
+  .problem { border-left: 3px solid var(--fail); padding: 1mm 0 1mm 5mm; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .step { background: var(--chip); border-radius: 2.5mm; padding: 4mm; }
+  .step b { display: block; font-size: 12pt; font-weight: 600; margin-bottom: 1.5mm; }
+  .step .n { font-family: "DM Mono", monospace; color: var(--accent); font-size: 10pt; display: block; margin-bottom: 2mm; }
+  .verdict { border: 1px solid var(--line); border-radius: 2.5mm; padding: 4mm 5mm; display: grid; gap: 2mm; font-size: 10.5pt; }
+  .row { display: grid; grid-template-columns: 22mm 1fr; align-items: baseline; }
+  .pill { font-family: "DM Mono", monospace; font-size: 9pt; font-weight: 500; padding: .5mm 2mm; border-radius: 1mm; justify-self: start; }
+  .PASS { background: #e3f3ea; color: var(--pass); } .FAIL { background: #fbe7e8; color: var(--fail); }
+  .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; font-size: 10pt; } .why b { display: block; font-size: 11pt; margin-bottom: 1mm; }
+  ul { margin: 0; padding-left: 5mm; } li { margin: 1mm 0; }
+  .cta { margin-top: auto; background: var(--ink); color: #fff; border-radius: 3mm; padding: 5mm 7mm; display: flex; justify-content: space-between; align-items: center; gap: 5.5mm; }
+  .cta p { font-size: 12pt; line-height: 1.4; }
+  .cta b { font-family: "DM Mono", monospace; font-weight: 500; font-size: 17pt; color: #9aa8ff; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="4.5" cy="15.5" r="3" fill="#111317"/><circle cx="19.5" cy="15.5" r="3" fill="#111317"/><path d="M4.5 15.5 17.4 6.6" stroke="#2b45e0" stroke-width="2.8" stroke-linecap="round"/></svg>
+    Breakline
+  </div>
+  <h1>Blow the fuse,<br>not the pack.</h1>
+  <p>Breakline tells engineers designing EV, truck, marine and storage batteries, in minutes, whether the fuse and switches they picked will protect their pack through the way it's really driven, before anything is built.</p>
+</section>
+
+<section class="problem">
+  <h2>The problem</h2>
+  <p>Every high-voltage battery has a fuse and heavy-duty switches (contactors) that cut power when something goes wrong. They're usually sized for a single current number, but real packs are driven in bursts: hill climbs, hard launches, fast charging. Parts that look fine on paper can overheat or wear out early.</p>
+</section>
+
+<section class="profile">
+  <h2>Designed around your load profile</h2>
+  <p>Upload a drive cycle (a simple time and current file, or a built-in example such as a towing climb or EPA city driving) and Breakline checks the parts against every second of it: how hot the fuse, switches and busbars get as the cycle repeats, and whether the repeated peaks slowly age the fuse until it blows when it shouldn't.</p>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><b>Describe the pack</b>A few known numbers, plus how the pack is used: its drive cycle.</div>
+    <div class="step"><span class="n">02</span><b>Pick the parts</b>From a shared library of real datasheets, or upload one and AI reads it.</div>
+    <div class="step"><span class="n">03</span><b>Get a clear answer</b>Pass or fail for every check, with the reason and a chart showing why.</div>
+  </div>
+</section>
+
+<section class="verdict" aria-label="Example result">
+  <div class="row"><span class="pill PASS">PASS</span><span>The fuse can stop the worst possible short circuit.</span></div>
+  <div class="row"><span class="pill PASS">PASS</span><span>The fuse won't wear out from the repeated peaks in your drive cycle.</span></div>
+  <div class="row"><span class="pill FAIL">FAIL</span><span>There's a range of fault current neither part can safely cut. Pick a bigger switch.</span></div>
+</section>
+
+<section class="why">
+  <div><b>Nothing is guessed.</b> Every number comes from a datasheet; missing data is flagged, never filled in.</div>
+  <div><b>Shows its working.</b> Each answer links to its formula and its source.</div>
+  <div><b>Gets better with use.</b> Every datasheet someone adds is there for everyone.</div>
+</section>
+
+<section class="cta">
+  <p>Free to use. No sign-up. Runs in your browser,<br>and your numbers stay on your computer.</p>
+  <b>breakline.dev</b>
+</section>
+
+</body>
+</html>

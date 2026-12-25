@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breakline: technical summary</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink: #111317; --muted: #5d636e; --line: #e3e5e9; --accent: #2b45e0; --chip: #f3f4f7; --tint: #eef1ff; --pass: #1f7a46; --fail: #b4232b; --warn: #8a5a00; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { width: 210mm; height: 297mm; padding: 11mm 13mm 9mm; font: 8.3pt/1.34 "Instrument Sans", system-ui, sans-serif; color: var(--ink); display: flex; flex-direction: column; gap: 3mm; }
+  i { font-family: "Times New Roman", Georgia, serif; font-size: 1.07em; }
+  sub, sup { font-size: .72em; line-height: 0; }
+  h2 { font-size: 10pt; font-weight: 600; margin: 0 0 1.4mm; }
+  h3 { font-size: 8.6pt; font-weight: 600; margin: 0 0 .6mm; }
+  p { margin: 0; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid var(--ink); padding-bottom: 3mm; }
+  .brand { display: flex; align-items: center; gap: 2.5mm; font-size: 14pt; font-weight: 500; letter-spacing: -0.02em; }
+  .tag { font-size: 16pt; font-weight: 500; letter-spacing: -0.025em; margin-top: 1.2mm; }
+  .url { text-align: right; font-family: "DM Mono", monospace; font-size: 8.5pt; }
+  .url b { color: var(--accent); font-weight: 500; font-size: 10.5pt; display: block; }
+  .lede { font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 7.8pt; border-bottom: 1px solid var(--ink); padding: 1mm 2mm 1mm 0; }
+  td { border-bottom: 1px solid var(--line); padding: .75mm 2mm .75mm 0; vertical-align: top; }
+  td:first-child { font-weight: 500; white-space: nowrap; }
+  td.fx { white-space: nowrap; }
+  .profile { background: var(--tint); border-radius: 2mm; padding: 3mm 3.6mm; }
+  .profile > h2 { color: var(--accent); }
+  .profile .intro { margin-bottom: 2mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm 5mm; }
+  .grid > div { background: #fff; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+  .eq { display: block; margin: .8mm 0; white-space: nowrap; }
+  .n { font-family: "DM Mono", monospace; color: var(--accent); margin-right: 1mm; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .pill { display: inline-block; font-family: "DM Mono", monospace; font-size: 7.2pt; font-weight: 500; padding: .2mm 1.5mm; border-radius: 1mm; margin-right: 1mm; }
+  .PASS { background: #e3f3ea; color: var(--pass); } .FAIL { background: #fbe7e8; color: var(--fail); }
+  .UNV { background: #fbf0d9; color: var(--warn); } .SKIP, .NOTE { background: #eceef2; color: var(--muted); }
+  .status p { margin: .4mm 0; }
+  footer { margin-top: auto; border-top: 1px solid var(--line); padding-top: 2mm; display: flex; justify-content: space-between; font-size: 7.4pt; color: var(--muted); gap: 6mm; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="4.5" cy="15.5" r="3" fill="#111317"/><circle cx="19.5" cy="15.5" r="3" fill="#111317"/><path d="M4.5 15.5 17.4 6.6" stroke="#2b45e0" stroke-width="2.8" stroke-linecap="round"/></svg>
+      Breakline
+    </div>
+    <div class="tag">Technical summary</div>
+  </div>
+  <div class="url"><b>breakline.dev</b>Fuse and contactor coordination</div>
+</header>
+
+<p class="lede">Breakline checks the main fuse, main contactors, HV cable and busbars of a battery pack from a bolted short circuit down to the real drive cycle. Inputs are a few pack numbers, two parts from a shared datasheet library, and optionally a load profile. Every row shows its formula, its numbers and its datasheet source; nothing is estimated when a datasheet is silent.</p>
+
+<section>
+  <h2>Pack checks</h2>
+  <table>
+    <thead><tr><th style="width:34mm">Check</th><th style="width:74mm">Passes when</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Voltage rating</td><td class="fx"><i>V</i><sub>fuse</sub>, <i>V</i><sub>contactor</sub> ≥ <i>V</i><sub>max</sub></td><td>Both parts rated for full pack voltage.</td></tr>
+      <tr><td>Fuse breaking capacity</td><td class="fx"><i>I</i><sub>bc</sub> ≥ 1.2 × <i>I</i><sub>sc</sub>, &nbsp;<i>I</i><sub>sc</sub> = <i>V</i><sub>max</sub> / (<i>R</i><sub>pack</sub> + <i>R</i><sub>ext</sub>)</td><td>Worst bolted fault with margin.</td></tr>
+      <tr><td>Fuse time constant</td><td class="fx"><i>τ</i><sub>tested</sub> ≥ <i>L</i> / <i>R</i></td><td>Circuit no more inductive than the fuse's test.</td></tr>
+      <tr><td>Coordination gap</td><td class="fx"><i>I</i><sub>break, contactor</sub>(≥ <i>V</i><sub>max</sub>) ≥ <i>I</i><sub>min break, fuse</sub></td><td>No current neither part can interrupt. Repeatable or one-time rating.</td></tr>
+      <tr><td>Contactor weld</td><td class="fx"><i>I</i><sup>2</sup><i>t</i><sub>clearing, fuse</sub> ≤ <i>I</i><sup>2</sup><i>t</i><sub>withstand, contactor</sub></td><td>Published values only.</td></tr>
+      <tr><td>HV cable</td><td class="fx"><i>k</i><sup>2</sup><i>S</i><sup>2</sup> ≥ 2 × <i>I</i><sup>2</sup><i>t</i><sub>clearing, fuse</sub></td><td>Adiabatic withstand of the smallest cable in the fault path.</td></tr>
+      <tr><td>Fuse continuous</td><td class="fx"><i>I</i><sub>b</sub> = <i>I</i><sub>n</sub> × <i>K</i><sub>t</sub> × <i>K</i><sub>e</sub> ≥ <i>I</i><sub>cont</sub></td><td><i>K</i><sub>t</sub> ambient derating from the datasheet; <i>K</i><sub>e</sub> 1.0 open, 0.8 closed box.</td></tr>
+      <tr><td>Contactor continuous</td><td class="fx"><i>I</i><sub>rated</sub> ≥ <i>I</i><sub>cont</sub></td><td>At the biggest listed terminal conductor.</td></tr>
+      <tr><td>Fuse overload</td><td class="fx"><i>I</i><sub>peak</sub> &lt; <i>p</i> × <i>I</i><sub>t</sub>(<i>t</i><sub>peak</sub>), &nbsp;<i>p</i> = 0.60 (&gt; 1 s), 0.50 (≤ 1 s)</td><td><i>I</i><sub>t</sub>: melting current at that time; peaks several times a day.</td></tr>
+      <tr><td>Contactor peak</td><td class="fx"><i>I</i><sub>peak</sub> within the carry curve at <i>t</i><sub>peak</sub></td><td>From the contactor's overcurrent table.</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:1mm; color:var(--muted)">With a load profile, the single-number continuous and peak rows become reference notes and the profile checks below decide the verdict.</p>
+</section>
+
+<section class="profile">
+  <h2>Load profile physics</h2>
+  <p class="intro">The profile is a time–current file (one drive cycle) treated as repeating back to back, so every check sees the steady state the pack actually reaches, not a cold start. Built-in examples: a Davis Dam towing climb with regen descent, and EPA city, highway and aggressive cycles.</p>
+  <div class="grid">
+    <div>
+      <h3><span class="n">1</span>Heating: RMS and worst window</h3>
+      <span class="eq"><i>I</i><sub>RMS</sub> = √( (1/<i>T</i>) ∫ <i>i</i>(<i>t</i>)<sup>2</sup> d<i>t</i> ), &nbsp;over the whole cycle <i>T</i></span>
+      <span class="eq"><i>I</i><sub>win</sub> = max over all start times of the 10-min RMS</span>
+      <p>The worst window catches a long climb inside an otherwise gentle cycle. Fuse: <i>I</i><sub>win</sub> ≤ <i>I</i><sub>b</sub>. Contactor: <i>I</i><sub>win</sub> ≤ <i>I</i><sub>rated</sub>.</p>
+    </div>
+    <div>
+      <h3><span class="n">2</span>Thermal cycling: factor <i>G</i></h3>
+      <span class="eq"><i>G</i> = 1.25 + 0.35 · min(1, (<i>I</i><sub>95</sub><sup>2</sup> − <i>I</i><sub>5</sub><sup>2</sup>) / <i>I</i><sub>b</sub><sup>2</sup>)</span>
+      <span class="eq">Pass when <i>G</i> × <i>I</i><sub>RMS</sub> ≤ <i>I</i><sub>b</sub></span>
+      <p><i>I</i><sub>95</sub>, <i>I</i><sub>5</sub>: 95th and 5th percentile of the 60 s RMS, roughly how fast a large fuse element heats and cools. A steady load gets 1.25; a load that swings across the full rating gets 1.6.</p>
+    </div>
+    <div>
+      <h3><span class="n">3</span>Pulse ageing: factor <i>B</i></h3>
+      <span class="eq">Each pulse: <i>I</i><sub>pulse</sub> &lt; <i>B</i>(<i>T</i>) × <i>I</i><sub>t</sub>(<i>t</i><sub>pulse</sub>)</span>
+      <p>A pulse is any run above the cycle RMS, checked both as a whole (its own RMS and length) and step by step. <i>I</i><sub>t</sub> comes from the fuse's melting curve. <i>B</i> falls as pulses repeat more often: 0.22 at a 1 min cycle, 0.25 at 10 min, 0.56 at 2 h, 0.64 at 1000 min (log-interpolated). Stops the element fatiguing and blowing below its rating.</p>
+    </div>
+    <div>
+      <h3><span class="n">4</span>Contactor pulses</h3>
+      <p>Every pulse, at its current and duration, against the contactor's carry curve (the same table as the peak check). The worst pulse is reported, with how many fail.</p>
+      <h3 style="margin-top:1.6mm"><span class="n">5</span>Busbar temperature over the cycle</h3>
+      <span class="eq"><i>m c</i> · d<i>T</i>/d<i>t</i> = <i>I</i><sup>2</sup><i>R</i>(<i>T</i>) − <i>K</i><sup>2</sup><i>C</i> (<i>T</i> − <i>T</i><sub>a</sub>)<sup>1.22</sup> <i>p</i><sup>0.78</sup></span>
+      <p>Melsom &amp; Booth cooling, resistance rising with temperature. The cycle repeats until the temperature settles; the peak is checked against the max, then the fault <i>I</i><sup>2</sup><i>t</i> ≤ <i>K</i><sup>2</sup><i>S</i><sup>2</sup> from that temperature to 150 °C.</p>
+    </div>
+  </div>
+</section>
+
+<div class="three">
+  <div>
+    <h2>Also in the tool</h2>
+    <p><b>Precharge:</b> charge time to the target voltage, resistor energy ½<i>CV</i><sup>2</sup>, peak relay current. <b>Aux fuse:</b> breaking capacity ≥ 1.2 × <i>I</i><sub>sc</sub>, main/aux rating ≥ 1.6. <b>Library:</b> every fuse and contactor pair ranked for your pack.</p>
+  </div>
+  <div class="status">
+    <h2>Result statuses</h2>
+    <p><span class="pill PASS">PASS</span>meets the requirement</p>
+    <p><span class="pill FAIL">FAIL</span>doesn't; reason shown</p>
+    <p><span class="pill UNV">UNVERIFIED</span>datasheet doesn't publish it</p>
+    <p><span class="pill SKIP">SKIPPED</span>optional input left blank</p>
+    <p><span class="pill NOTE">NOTE</span>for reference, not counted</p>
+  </div>
+  <div>
+    <h2>Data</h2>
+    <p>Parts come from public datasheets, each value linked to its page. New datasheets can be uploaded; values read by Claude are marked unreviewed until checked. Calculations run in the browser.</p>
+  </div>
+</div>
+
+<footer>
+  <span>A screening tool for design reviews. It doesn't replace the manufacturers' application guidance, standards compliance or testing of the real pack.</span>
+  <span style="white-space:nowrap">breakline.dev</span>
+</footer>
+
+</body>
+</html>
