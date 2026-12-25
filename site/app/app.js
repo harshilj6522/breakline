@@ -25,7 +25,7 @@
   const SCALE = { r_pack: 1e-3, r_ext: 1e-3, l_loop: 1e-6 };
   const PACK_KEYS = ["v_min", "v_nom", "v_max", "i_cont", "r_pack", "r_ext", "l_loop",
     "i_peak", "t_peak", "t_amb_max", "cable_area_mm2", "cable_k"];
-  const CRIT_KEYS = ["breaking_margin", "cable_i2t_margin", "contactor_margin", "aux_i2t_clearing", "aux_i2t_margin", "fuse_conductor_mm2", "enclosure_factor"];
+  const CRIT_KEYS = ["breaking_margin", "cable_i2t_margin", "contactor_margin", "aux_i2t_clearing", "aux_i2t_margin", "enclosure_factor"];
   const REQUIRED_IN = { v_nom: "nominal voltage", i_cont: "RMS current", r_pack: "pack resistance", t_amb_max: "max ambient" };
   // Blank optional fields take these values (worst case where it matters); null = skip that check
   const AUTO = {
@@ -106,7 +106,7 @@
     const c = { ...S.lib.reference.criteria };
     for (const k of CRIT_KEYS) {
       const v = parseFloat($(k).value);
-      if (k === "fuse_conductor_mm2" || k === "aux_i2t_clearing") c[k] = !isNaN(v) && v > 0 ? v : null;
+      if (k === "aux_i2t_clearing") c[k] = !isNaN(v) && v > 0 ? v : null;
       else if (!isNaN(v) && v > 0) c[k] = v;
     }
     c.aux_fuse = $("aux_yes").checked;

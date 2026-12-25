@@ -35,7 +35,6 @@ class Criteria:
     breaking_margin: float = 1.2          # fuse breaking capacity / prospective fault current
     cable_i2t_margin: float = 2.0         # cable k^2 S^2 / fuse let-through I^2t
     # Eaton fuse installation (application guide BR132015EN Part 1-3, EV catalogue App. 1)
-    fuse_conductor_mm2: float | None = None   # conductor at the fuse terminals; None = recommended size
     enclosure_factor: float = 1.0         # extra Ke for a fuse in a closed box (Eaton EV guide)
     profile_window_s: float = 600.0       # RMS window: Eaton uses any 10 min period
     contactor_margin: float = 1.0         # contactor rating >= margin x current (SAE 2026-26-0165 suggests 1.2-1.25)

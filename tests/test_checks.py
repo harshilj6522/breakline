@@ -115,7 +115,6 @@ def test_ib_k_factors():
     ib, k, _ = fuse_ib(f, 40, Criteria(enclosure_factor=0.8))
     assert abs(ib - 200 * 0.9 * 0.8) < 1e-9
     assert fuse_ib(fuse(), 40, CRIT)[0] is None                              # no Kt table
-    assert fuse_ib(f, 40, Criteria(fuse_conductor_mm2=5))[0] is None         # 5 mm2 < 5 % of 154 mm2
 
 
 def test_profile_eaton_example_3():

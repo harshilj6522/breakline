@@ -298,12 +298,11 @@
 
   function fuseIb(f, tAmb, k) {
     if (!f.derate || !Object.keys(f.derate).length) return { ib: null, why: `no temperature derating (Kt) published for ${fmt(tAmb)} C` };
-    const kc = keConnection(k.fuse_conductor_mm2, f.i_rated);
-    if (kc == null) return { ib: null, why: `conductor ${fmt(k.fuse_conductor_mm2)} mm2 is below 5 % of the recommended ${fmt(recommendedArea(f.i_rated))} mm2` };
-    const x = { kt: derateFactor(f.derate, tAmb), kc, enc: k.enclosure_factor ?? 1 };
-    return { ib: f.i_rated * x.kt * x.kc * x.enc, k: x };
+    // conductor at the fuse assumed at the maker's recommended size (Busbar tab checks the bar against it)
+    const x = { kt: derateFactor(f.derate, tAmb), enc: k.enclosure_factor ?? 1 };
+    return { ib: f.i_rated * x.kt * x.enc, k: x };
   }
-  const ibText = (f, x, ib) => `Ib = ${fmt(f.i_rated)} A x Kt ${fmt(x.kt, 2)} x Ke ${fmt(x.kc, 2)} x ${fmt(x.enc, 2)} = ${fmt(ib)} A`;
+  const ibText = (f, x, ib) => `Ib = ${fmt(f.i_rated)} A x Kt ${fmt(x.kt, 2)} x Ke ${fmt(x.enc, 2)} = ${fmt(ib)} A`;
 
   // Continuous carry by terminal conductor: the biggest conductor the datasheet lists sets the rating,
   // and the note names the smallest listed conductor that still carries `need`.
