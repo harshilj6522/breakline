@@ -104,7 +104,7 @@ def check_cable(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResult:
 
 
 def fuse_ib(fuse: Fuse, t_amb: float, crit: Criteria):
-    """Eaton Part 1: Ib = In x Kt x Ke x Kb (no forced air, below 2000 m: Kv = Ka = 1).
+    """Eaton Part 1: Ib = In x Kt x Ke (no forced air, below 2000 m: Kv = Ka = 1).
     Ke = connection factor (conductor size) x enclosure factor.
     Returns (Ib, factors, why_missing)."""
     if not fuse.derate:
@@ -113,14 +113,13 @@ def fuse_ib(fuse: Fuse, t_amb: float, crit: Criteria):
     if kc is None:
         return None, None, (f"conductor {crit.fuse_conductor_mm2:.0f} mm2 is below 5 % of the "
                             f"recommended {eaton.recommended_area(fuse.i_rated):.0f} mm2")
-    k = dict(kt=derate_factor(fuse.derate, t_amb), kc=kc, enc=crit.enclosure_factor, kb=crit.kb)
-    ib = fuse.i_rated * k["kt"] * k["kc"] * k["enc"] * k["kb"]
+    k = dict(kt=derate_factor(fuse.derate, t_amb), kc=kc, enc=crit.enclosure_factor)
+    ib = fuse.i_rated * k["kt"] * k["kc"] * k["enc"]
     return ib, k, None
 
 
 def _ib_text(fuse, k, ib):
-    return (f"Ib = {fuse.i_rated:.0f} A x Kt {k['kt']:.2f} x Ke {k['kc']:.2f} x {k['enc']:.2f} x "
-            f"Kb {k['kb']:.2f} = {ib:.0f} A")
+    return (f"Ib = {fuse.i_rated:.0f} A x Kt {k['kt']:.2f} x Ke {k['kc']:.2f} x {k['enc']:.2f} = {ib:.0f} A")
 
 
 def _cont_rating(con: Contactor, need: float) -> tuple:
