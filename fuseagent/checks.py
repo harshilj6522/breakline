@@ -91,7 +91,7 @@ def check_weld(fuse: Fuse, con: Contactor, crit: Criteria | None = None) -> Chec
 
 
 def check_cable(pack: PackSpec, fuse: Fuse, crit: Criteria) -> CheckResult:
-    name = "Cable adiabatic withstand"
+    name = "HV cable adiabatic withstand"
     if fuse.i2t_clearing is None:
         return _missing(name, "fuse total clearing I2t", fuse.source)
     limit = adiabatic_limit(pack.cable_k, pack.cable_area_mm2)

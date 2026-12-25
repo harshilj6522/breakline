@@ -687,7 +687,7 @@
     if (I == null) return clear(src === "profile" ? "No load profile yet. Add one on the Profile tab, or choose another current source." :
       src === "pack" ? "Fill the pack fields on the Check tab, or choose another current source." : "Enter the custom current.");
     msg.replaceChildren();
-    const tmax = num("bb_tmax") ?? 120, dtmax = num("bb_dtmax"), tf = 200; // common limit for bare copper joints and supports
+    const tmax = num("bb_tmax") ?? 120, dtmax = num("bb_dtmax"), tf = 150; // IEC 60364-5-54 bare-conductor limit where nearby insulation could be damaged
     const S_ = E.barArea(bar), Tss = E.barSteady(bar, I, Ta);
     const tr = src === "profile" && S.prof ? E.barTransient(bar, S.prof.segs, Ta) : null;
     const hot = tr ? Math.max(tr.peak, Tss ?? -Infinity) : Tss;
@@ -926,8 +926,8 @@
     if (!opts.preview && p.cable_area_mm2 != null) {
       const k2s2 = E.adiabaticLimit(p.cable_k, p.cable_area_mm2), ilo = Math.sqrt(k2s2 / 5);
       const xs = Array.from({ length: 41 }, (_, n) => ilo * (1e5 / ilo) ** (n / 40));
-      tr.push({ x: xs, y: xs.map((x) => k2s2 / x / x), mode: "lines", name: `Cable ${fmt(p.cable_area_mm2)} mm²`,
-        line: { color: CA, width: 1.5 }, hovertemplate: "Cable limit: %{x:,.0f} A for %{y:.3g} s<extra></extra>" });
+      tr.push({ x: xs, y: xs.map((x) => k2s2 / x / x), mode: "lines", name: `HV cable ${fmt(p.cable_area_mm2)} mm²`,
+        line: { color: CA, width: 1.5 }, hovertemplate: "HV cable limit: %{x:,.0f} A for %{y:.3g} s<extra></extra>" });
     }
     if (!opts.preview) {
       // the pack's own operating points wear ink: RMS current (dashed), peak (diamond), prospective fault (solid)
@@ -1038,7 +1038,7 @@
       const m = melt(i), cc = carries(i);
       if (m) parts.push(`fuse ${m};`);
       if (cc) parts.push(`contactor ${cc};`);
-      if (k2s2) parts.push(`cable survives ${secs(k2s2 / i / i)}.`);
+      if (k2s2) parts.push(`HV cable survives ${secs(k2s2 / i / i)}.`);
       out.textContent = parts.join(" ").replace(/;$/, ".") + " " + zone(i);
     };
     div.onpointermove = show; div.onpointerdown = show;

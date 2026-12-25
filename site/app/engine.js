@@ -286,9 +286,9 @@
   }
 
   function checkCable(p, f, k) {
-    const n = "Cable adiabatic withstand";
-    if (p.cable_off) return R(n, SKIP, null, null, "Cable check turned off, so this check is skipped", []);
-    if (blank(p.cable_area_mm2)) return skip(n, "Cable size");
+    const n = "HV cable adiabatic withstand";
+    if (p.cable_off) return R(n, SKIP, null, null, "HV cable check turned off, so this check is skipped", []);
+    if (blank(p.cable_area_mm2)) return skip(n, "HV cable size");
     if (f.i2t_clearing == null) return missing(n, "fuse total clearing I2t", f.source);
     const lim = adiabaticLimit(p.cable_k, p.cable_area_mm2), need = f.i2t_clearing * k.cable_i2t_margin;
     return R(n, lim >= need ? PASS : FAIL, lim, need,
