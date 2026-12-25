@@ -1534,6 +1534,15 @@
     });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recompute);
     new MutationObserver(() => recompute()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    // light/dark switch: the choice is saved and wins over the system setting from then on
+    const sw = $("theme-switch"), root = document.documentElement;
+    const syncSwitch = () => sw.setAttribute("aria-checked", String(root.dataset.theme === "dark"));
+    syncSwitch();
+    new MutationObserver(syncSwitch).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    sw.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("bl-theme", root.dataset.theme); } catch (e) { /* storage unavailable */ }
+    });
 
     // Platform capabilities light up later, if this view has them
     if (window.claude && claude.use) {
